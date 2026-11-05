@@ -1,7 +1,8 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword } from "@/lib/auth/password";
+import { getDummyPasswordHash, verifyPassword } from "@/lib/auth/password";
+import { isClientAccessBlocked } from "@/lib/auth/client-access";
 import type { UserRole } from "@prisma/client";
 
 const USER_RECHECK_INTERVAL_MS = 60_000;
@@ -66,24 +67,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         try {
-          const user = await prisma.user.findUnique({ where: { email } });
+          const user = await prisma.user.findUnique({
+            where: { email },
+            include: { customer: { select: { status: true } } },
+          });
 
-          // Always perform a hash comparison to prevent timing attacks
-          // even if user is not found
+          // Every path does one real compare, so timing doesn't reveal which accounts exist or are active.
           if (!user || !user.passwordHash) {
-            // Dummy comparison to prevent timing attacks
-            await verifyPassword(password, "$2a$12$dummyhashfordummycomparison.dummydummydummy");
-            recordFailedLogin(email);
-            return null;
-          }
-
-          if (user.status !== "ACTIVE") {
+            await verifyPassword(password, await getDummyPasswordHash());
             recordFailedLogin(email);
             return null;
           }
 
           const valid = await verifyPassword(password, user.passwordHash);
-          if (!valid) {
+          if (!valid || user.status !== "ACTIVE" || isClientAccessBlocked(user)) {
             recordFailedLogin(email);
             return null;
           }
@@ -130,9 +127,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       try {
         const current = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { name: true, role: true, status: true, customerId: true },
+          select: { name: true, role: true, status: true, customerId: true, customer: { select: { status: true } } },
         });
-        if (!current || current.status !== "ACTIVE") return null;
+        if (!current || current.status !== "ACTIVE" || isClientAccessBlocked(current)) return null;
         token.name = current.name;
         token.role = current.role;
         token.customerId = current.customerId;

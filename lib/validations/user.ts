@@ -12,6 +12,10 @@ export const userFormSchema = z.object({
     .max(100, "Password is too long")
     .optional()
     .or(z.literal("")),
+}).superRefine((data, ctx) => {
+  if (data.role === "CLIENT" && !data.customerId) {
+    ctx.addIssue({ code: "custom", path: ["customerId"], message: "Select the customer this client login belongs to." });
+  }
 });
 
 export type UserFormValues = z.infer<typeof userFormSchema>;

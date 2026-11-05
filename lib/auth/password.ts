@@ -16,3 +16,11 @@ export async function hashPassword(plain: string): Promise<string> {
 export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
   return bcrypt.compare(plain, hash);
 }
+
+let dummyHash: Promise<string> | null = null;
+
+/** A real hash at the same cost, compared when no usable account exists so login timing doesn't reveal that. */
+export function getDummyPasswordHash(): Promise<string> {
+  dummyHash ??= hashPassword("not-a-real-password");
+  return dummyHash;
+}
