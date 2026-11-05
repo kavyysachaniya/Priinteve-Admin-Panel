@@ -31,7 +31,7 @@ type EntryInput = {
 };
 
 /** A running entry shows only that work is happening. Approved entries were shared with the client deliberately. */
-function redactTimeEntry(e: EntryInput) {
+function redactTimeEntry(e: EntryInput, sharedTaskIds: Set<string>) {
   const base = {
     id: e.id,
     projectId: e.projectId,
@@ -43,17 +43,21 @@ function redactTimeEntry(e: EntryInput) {
     notes: null,
   };
   if (e.status === "RUNNING") return { ...base, userId: null, taskId: null, taskDescription: null, user: null, task: null };
+  // Approved time on an unshared task still counts, but says nothing about that task.
+  const taskHidden = Boolean(e.taskId) && !sharedTaskIds.has(e.taskId as string);
   return {
     ...base,
     userId: e.userId,
-    taskId: e.taskId ?? null,
-    taskDescription: e.taskDescription ?? null,
+    taskId: taskHidden ? null : e.taskId ?? null,
+    taskDescription: taskHidden ? null : e.taskDescription ?? null,
     user: nameOnly(e.user),
-    task: e.task ? { id: e.task.id, title: e.task.title } : null,
+    task: !taskHidden && e.task ? { id: e.task.id, title: e.task.title } : null,
   };
 }
 
 function redactProjectBase(p: ProjectListItem | ProjectDetail) {
+  const sharedTasks = p.tasks.filter((t) => t.clientVisible);
+  const sharedTaskIds = new Set(sharedTasks.map((t) => t.id));
   return {
     id: p.id,
     name: p.name,
@@ -73,8 +77,8 @@ function redactProjectBase(p: ProjectListItem | ProjectDetail) {
     assignedTo: nameOnly(p.assignedTo),
     createdBy: null,
     assignments: p.assignments.map((a) => ({ employeeId: a.employeeId, employee: nameOnly(a.employee) })),
-    tasks: p.tasks.map((t) => ({ id: t.id, title: t.title, status: t.status, priority: t.priority })),
-    timeEntries: (p.timeEntries as unknown as EntryInput[]).map(redactTimeEntry),
+    tasks: sharedTasks.map((t) => ({ id: t.id, title: t.title, status: t.status, priority: t.priority, clientVisible: true })),
+    timeEntries: (p.timeEntries as unknown as EntryInput[]).map((e) => redactTimeEntry(e, sharedTaskIds)),
     totalDurationSeconds: p.totalDurationSeconds,
     timerStatus: p.timerStatus,
     myTimerStatus: p.myTimerStatus,
@@ -95,7 +99,7 @@ type TaskScalars = Pick<
   BoardTask,
   | "id" | "title" | "description" | "status" | "priority" | "dueDate" | "dueTime" | "position"
   | "estimatedMinutes" | "completedAt" | "tags" | "createdAt" | "updatedAt" | "projectId"
-  | "assignedToId" | "createdById" | "createdByRole"
+  | "assignedToId" | "createdById" | "createdByRole" | "clientVisible"
 >;
 
 function redactTaskScalars(t: TaskScalars) {
@@ -117,6 +121,7 @@ function redactTaskScalars(t: TaskScalars) {
     assignedToId: t.assignedToId,
     createdById: t.createdById,
     createdByRole: t.createdByRole,
+    clientVisible: t.clientVisible,
     customerId: null,
     orderId: null,
     quotationId: null,

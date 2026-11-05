@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AtSign, CheckCircle2, Loader2, Trash2 } from "lucide-react";
+import { AtSign, CheckCircle2, Eye, EyeOff, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,6 +41,7 @@ export function TaskWorkspace({
   projects,
   canEdit,
   canDelete,
+  canShare,
   aside,
 }: {
   taskId: string;
@@ -49,6 +50,8 @@ export function TaskWorkspace({
   projects: ProjectOption[];
   canEdit: boolean;
   canDelete: boolean;
+  /** Staff on a task whose project has a client. */
+  canShare: boolean;
   aside: React.ReactNode;
 }) {
   const router = useRouter();
@@ -126,6 +129,12 @@ export function TaskWorkspace({
             )}
             {state === "error" && <span className="text-destructive">Not saved</span>}
           </span>
+          {canShare && (
+            <Button size="sm" variant={values.clientVisible ? "default" : "outline"} onClick={() => commit({ clientVisible: !values.clientVisible })}>
+              {values.clientVisible ? <Eye className="mr-1 size-3.5" /> : <EyeOff className="mr-1 size-3.5" />}
+              {values.clientVisible ? "Shared with client" : "Share with client"}
+            </Button>
+          )}
           {canEdit && (
             <Button
               size="sm"
@@ -157,7 +166,7 @@ export function TaskWorkspace({
 
       {!canEdit && (
         <p className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          You can read and comment on this task, but only its creator or the team can change it.
+          You can read and comment on this task, and add files. Only the team can change it.
         </p>
       )}
 

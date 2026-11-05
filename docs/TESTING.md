@@ -60,6 +60,8 @@ Cleanup:
 - `npx tsx scripts/test-client-redaction.ts` and `npx tsx scripts/test-login-hardening.ts` need no database.
 - `scripts/test-client-access.ts` signs in over HTTP and checks what each role receives, including page payloads. It needs `npm run dev` running on the same database, a Neon branch, and `ALLOW_TEST_WRITES=yes`. It removes its data afterwards.
 
+Run `npx tsx scripts/backfill-client-visibility.ts` once on a database that existed before task sharing, so clients keep seeing what they created.
+
 ### `scripts/test-project-timer.ts`
 
 ```bash

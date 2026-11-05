@@ -5,10 +5,10 @@ import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
 import { flattenZodError, friendlyError, type FormActionResult } from "@/lib/actions/utils";
 import { taskCommentEditSchema, taskCommentSchema, type TaskCommentValues } from "@/lib/validations/task-comments";
-import { addTaskComment, deleteTaskComment, updateTaskComment } from "@/lib/services/task-comments";
+import { addTaskComment, deleteTaskComment, setTaskCommentInternal, updateTaskComment } from "@/lib/services/task-comments";
 
 // Commenting needs only `tasks:view`: the service checks the user can actually see the task.
-// Clients can discuss tasks in their own projects even though they can't edit team tasks.
+// Clients can discuss tasks shared with them even though they can't edit tasks.
 
 export async function addTaskCommentAction(values: TaskCommentValues): Promise<FormActionResult> {
   const user = await requirePermission("tasks:view");
@@ -20,6 +20,19 @@ export async function addTaskCommentAction(values: TaskCommentValues): Promise<F
     const id = await addTaskComment(user, parsed.data);
     revalidatePath(`/tasks/${parsed.data.taskId}`);
     return { success: true, id };
+  } catch (err) {
+    return { success: false, message: friendlyError(err) };
+  }
+}
+
+export async function setTaskCommentInternalAction(commentId: string, internal: boolean): Promise<FormActionResult> {
+  const user = await requirePermission("tasks:edit");
+  const parsed = z.object({ commentId: z.string().trim().min(1).max(40), internal: z.boolean() }).safeParse({ commentId, internal });
+  if (!parsed.success) return { success: false, message: "Invalid comment." };
+  try {
+    const taskId = await setTaskCommentInternal(user, parsed.data);
+    revalidatePath(`/tasks/${taskId}`);
+    return { success: true };
   } catch (err) {
     return { success: false, message: friendlyError(err) };
   }

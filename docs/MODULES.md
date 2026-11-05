@@ -209,23 +209,23 @@ Services live in `lib/services/`, actions in `lib/actions/`, and module componen
 - **The task page (`/tasks/[id]`) is the editor.** There is no separate edit page or modal.
   - Title, description, status, priority, project, assignee, due date and time, reminder, tags and tagged people save in place: text on blur, selects and dates on change. They use `updateTaskAction` and the shared `taskFormSchema`.
   - The page loads the task for the signed-in user (`getTaskDetail(id, user)`), so employees and clients only open tasks they can see.
-  - Users who can't edit (clients on team-owned tasks) get the same page read-only, with comments still open.
+  - Clients get the same page read-only, with comments and file uploads open. Staff share a task with **Share with client** (when its project has a client), and choose per comment and file whether the client sees it.
   - Beside the fields: **Time tracking**, **Comments**, **Attachments** and **Activity**.
 - **Done checkbox.** Ticking the box on a card (or "Mark Complete" on the task page) completes the task and moves it to Completed. Unticking reopens it as To Do. It uses `toggleTaskStatusAction`, so the usual rules apply.
 - **Layout.** `/tasks` uses the full screen width (`AppShell` drops the 1400 px limit for that route), and the board columns stretch evenly to fill it, scrolling sideways only on narrow screens.
 - **Move to another status.** Each card has a "Move to…" menu (the ⋯ button) next to drag and drop. It calls `moveTaskAction`, so the same rules apply, and it works with a click or on touch screens. The task page has a Status field too.
-- **Add a task in any status.** The "+" in a column header opens the create dialog with that status. Clients can only add to To Do.
+- **Add a task in any status.** The "+" in a column header opens the create dialog with that status. Clients can't add tasks.
 - **Timer on a task.**
   - The panel shows the running clock, with Stop for your own timer.
   - **Starting a timer on one task stops your timer on any other** (`startProjectTimer` with `autoStopPrevious`). The panel and the dialog say so.
   - "Start the timer on this task now" in the create dialog starts it right after the task is created.
   - Clients can see timers but not start them. Only the person who started a timer can stop it ([PROJECTS.md](./PROJECTS.md#timer-ownership)).
 - **Comments** (`lib/services/task-comments.ts`):
-  - Anyone who can see the task can read and post, clients included. This is deliberately wider than edit.
+  - Anyone who can see the task can read and post, clients included, but clients never see internal comments. This is deliberately wider than edit.
   - Authors edit their own; the author or an admin deletes.
   - A new comment notifies the assignee, the creator, tagged people and earlier commenters (not the author), and is logged as `task.commented`.
 - **Other rules:**
-  - Dragging calls `moveTaskAction` → `moveTask()`: it sets the status and a fractional `position` between the neighbouring cards. Clients can move only tasks they created; employees need access to the task's project; admins can move anything.
+  - Dragging calls `moveTaskAction` → `moveTask()`: it sets the status and a fractional `position` between the neighbouring cards. Clients can't move tasks; employees need access to the task's project; admins can move anything.
   - A task's assignee (and tagged people) can be an active admin, an employee assigned to the project, or a client user linked to the project's customer. See [BUSINESS-LOGIC.md](./BUSINESS-LOGIC.md#tasks-notes-and-calendar).
   - **Attachments** (images, PDF, DOC/DOCX, XML, up to 25 MB) are stored in S3. See [STORAGE.md](./STORAGE.md).
   - Deleting a task deletes its comments (cascade) and attachments.

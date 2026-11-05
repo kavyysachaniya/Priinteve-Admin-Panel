@@ -222,7 +222,7 @@ async function run() {
 
   // 7. Test Task Creation, Mentions, and Assignment (Spec 4.3)
   console.log("7) Testing task creation, mentions, and client restrictions...");
-  // Client creates a task on Project A and tags assigned employee
+  // Employee creates a shared task on Project A and tags themselves
   const clientTask = await taskService.createTask(
     {
       title: "Please update the branding color palette",
@@ -243,10 +243,9 @@ async function run() {
       tags: "",
       reminder: "",
     },
-    clientUserA
+    adminUser
   );
-  assert(clientTask.id, "Client task should be created");
-  assert(clientTask.createdByRole === "CLIENT", "Task creator role should be CLIENT");
+  assert(clientTask.id, "Task should be created");
 
   // Verify notification was sent for mention and task assignment
   const notifsAfterTask = await notificationService.listUserNotifications(assignedEmployee.id);
@@ -278,7 +277,7 @@ async function run() {
         tags: "",
         reminder: "",
       },
-      clientUserA
+      adminUser
     );
   } catch (err: any) {
     invalidAssigneeError = true;
@@ -319,10 +318,15 @@ async function run() {
   }
   assert(clientStatusError, "Client should NOT be able to change status of employee-created task");
 
-  // Client CAN toggle status of client's own task
-  const toggledClientTask = await taskService.toggleTaskStatus(clientTask.id, clientUserA);
-  assert(toggledClientTask.status === "COMPLETED", "Client can toggle status of their own task");
-  console.log("   OK: Client successfully toggled status of their own task.");
+  // Clients are read-only on every task, including ones they raised before sharing existed.
+  let ownTaskError = false;
+  try {
+    await taskService.toggleTaskStatus(clientTask.id, clientUserA);
+  } catch {
+    ownTaskError = true;
+  }
+  assert(ownTaskError, "Client must not change any task");
+  console.log("   OK: Clients cannot change tasks.");
 
   // 8. Test Client Time Entries View (Spec 4.5: Redacted, no rates/costs)
   console.log("8) Testing Client Time Entries endpoint view...");

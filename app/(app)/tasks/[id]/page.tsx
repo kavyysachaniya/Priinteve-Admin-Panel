@@ -29,7 +29,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   const task = user.role === "CLIENT" ? redactTaskDetailForClient(rawTask) : rawTask;
 
   const [attachments, comments, projectsData, timer, timeSummary] = await Promise.all([
-    listTaskAttachments(task.id),
+    listTaskAttachments(task.id, user),
     listTaskComments(task.id, user),
     listProjects({ pageSize: 100 }, user),
     getTaskTimerContext(task.id, user.id, user.role),
@@ -42,10 +42,10 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
     return { id: p.id, name: p.name, assignedEmployees: team };
   });
 
-  // Same rule as the server: clients may only change tasks they created.
-  const isOwnerClient = user.role === "CLIENT" && task.createdById === user.id;
-  const canEdit = roleHasPermission(user.role, "tasks:edit") && (user.role !== "CLIENT" || isOwnerClient);
-  const canDelete = roleHasPermission(user.role, "tasks:delete") && (user.role !== "CLIENT" || isOwnerClient);
+  const canEdit = roleHasPermission(user.role, "tasks:edit");
+  const canDelete = roleHasPermission(user.role, "tasks:delete");
+  // Only tasks on a project with a client can be shared; that decides whether sharing controls show.
+  const canShare = canEdit && Boolean(rawTask.project?.customerId);
 
   const extraPeople = [
     ...(task.assignedTo ? [{ id: task.assignedTo.id, name: task.assignedTo.name }] : []),
@@ -59,6 +59,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
       projects={projects}
       canEdit={canEdit}
       canDelete={canDelete}
+      canShare={canShare}
       info={{
         customer: task.customer,
         order: task.order,
@@ -82,9 +83,11 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
             taskId={task.id}
             viewerId={user.id}
             isAdmin={user.role === "ADMIN"}
+            canManageSharing={canShare && task.clientVisible}
             comments={comments.map((c) => ({
               id: c.id,
               body: c.body,
+              internal: c.internal,
               authorId: c.authorId,
               authorName: c.author.name,
               authorRole: c.author.role,
@@ -94,7 +97,8 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
           />
           <TaskAttachments
             taskId={task.id}
-            canUpload={canEdit}
+            canUpload={canEdit || user.role === "CLIENT"}
+            canManageSharing={canShare && task.clientVisible}
             currentUserId={user.id}
             isAdmin={user.role === "ADMIN"}
             storageConfigured={isStorageConfigured()}

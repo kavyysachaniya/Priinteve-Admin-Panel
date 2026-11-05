@@ -6,12 +6,14 @@ import { FileText, ImageIcon, Paperclip, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DeleteRowButton } from "@/components/shared/row-actions";
 import {
   confirmTaskAttachmentAction,
   deleteTaskAttachmentAction,
   requestTaskAttachmentUploadAction,
+  setTaskAttachmentInternalAction,
 } from "@/lib/actions/attachments";
 import { ATTACHMENT_ACCEPT, ATTACHMENT_MAX_BYTES } from "@/lib/validations/attachments";
 import { formatDate } from "@/lib/format";
@@ -22,6 +24,7 @@ export interface TaskAttachmentView {
   fileSize: number | null;
   mimeType: string | null;
   uploadedById: string | null;
+  internal: boolean;
   createdAt: string;
 }
 
@@ -47,6 +50,7 @@ export function TaskAttachments({
   taskId,
   attachments,
   canUpload,
+  canManageSharing,
   currentUserId,
   isAdmin,
   storageConfigured,
@@ -54,6 +58,8 @@ export function TaskAttachments({
   taskId: string;
   attachments: TaskAttachmentView[];
   canUpload: boolean;
+  /** Staff on a task shared with the client. */
+  canManageSharing: boolean;
   currentUserId: string;
   isAdmin: boolean;
   storageConfigured: boolean;
@@ -61,6 +67,16 @@ export function TaskAttachments({
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<string | null>(null);
+  const [shareWithClient, setShareWithClient] = useState(false);
+
+  async function toggleSharing(file: TaskAttachmentView) {
+    const result = await setTaskAttachmentInternalAction(file.id, !file.internal);
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
+    router.refresh();
+  }
 
   async function uploadOne(file: File): Promise<boolean> {
     if (file.size > ATTACHMENT_MAX_BYTES) {
@@ -79,7 +95,12 @@ export function TaskAttachments({
       toast.error(`${file.name}: upload to storage failed. Check the bucket's CORS settings allow this site.`);
       return false;
     }
-    const confirmed = await confirmTaskAttachmentAction({ taskId, key: ticket.key, fileName: file.name });
+    const confirmed = await confirmTaskAttachmentAction({
+      taskId,
+      key: ticket.key,
+      fileName: file.name,
+      internal: canManageSharing ? !shareWithClient : undefined,
+    });
     if (!confirmed.success) {
       toast.error(`${file.name}: ${confirmed.message}`);
       return false;
@@ -125,7 +146,13 @@ export function TaskAttachments({
           </>
         )}
       </CardHeader>
-      <CardContent className="text-xs">
+      <CardContent className="space-y-2 text-xs">
+        {canManageSharing && canUpload && storageConfigured && (
+          <label className="flex cursor-pointer items-center gap-2">
+            <Checkbox checked={shareWithClient} onCheckedChange={(v) => setShareWithClient(v === true)} />
+            New files are visible to client
+          </label>
+        )}
         {attachments.length === 0 ? (
           <p className="italic text-muted-foreground">
             {storageConfigured ? "No files yet. Images, PDF, Word and XML files up to 25 MB." : "File storage isn't configured on the server yet."}
@@ -150,6 +177,11 @@ export function TaskAttachments({
                 <span className="shrink-0 text-muted-foreground">
                   {formatSize(file.fileSize)} · {formatDate(file.createdAt)}
                 </span>
+                {canManageSharing && (
+                  <button type="button" onClick={() => toggleSharing(file)} className="shrink-0 rounded border px-1 text-[10px] font-medium text-muted-foreground hover:text-foreground">
+                    {file.internal ? "Internal · Share" : "Shared · Make internal"}
+                  </button>
+                )}
                 {(isAdmin || file.uploadedById === currentUserId) && (
                   <RemoveAttachmentItem attachmentId={file.id} taskId={taskId} fileName={file.fileName} />
                 )}

@@ -63,7 +63,7 @@ export default async function TasksPage({
         title={isClient ? "My Project Tasks" : "Operational Tasks"}
         description={
           isClient
-            ? "Tasks, requests, and milestones across your projects."
+            ? "Tasks and milestones shared with you across your projects."
             : "To-dos, follow-ups, prepress checks, and delivery action items."
         }
         actions={
@@ -80,8 +80,8 @@ export default async function TasksPage({
                 </Link>
               </Button>
             </div>
-            {isBoard ? (
-              <TaskCreateDialog projects={projects} canStartTimer={!isClient} />
+            {isClient ? null : isBoard ? (
+              <TaskCreateDialog projects={projects} canStartTimer />
             ) : (
               <Button asChild size="sm">
                 <Link href="/tasks/new">

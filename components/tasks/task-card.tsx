@@ -92,8 +92,8 @@ export function TaskCardView({
     task.status !== "CANCELLED";
 
   // Ticking the box completes the task (moves it to Completed); unticking reopens it as To Do.
-  // The server applies the same rules as elsewhere (clients can only change tasks they created).
-  const canCheck = viewer.role !== "CLIENT" || task.createdById === viewer.id;
+  // Clients are read-only; the server applies the same rule.
+  const canCheck = viewer.role !== "CLIENT";
   const checked = task.status === "COMPLETED";
   const toggleDone = async () => {
     setBusy(true);
@@ -227,6 +227,11 @@ export function TaskCardView({
         </p>
       )}
 
+      {viewer.role !== "CLIENT" && task.clientVisible && (
+        <span className="mr-1 mt-1.5 inline-block rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+          Shared
+        </span>
+      )}
       {task.createdByRole === "CLIENT" && (
         <span className="mt-1.5 inline-block rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-600 dark:text-sky-400">
           Client request
@@ -278,7 +283,7 @@ export function TaskCardView({
           ) : (
             <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
               <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {running.user?.name ?? "Someone"}
+              {running.user?.name ?? "A team member"}
               {viewer.role === "CLIENT" ? " is working" : <> · <ElapsedTime startedAt={running.startedAt} /></>}
             </span>
           )

@@ -5,11 +5,12 @@ import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
 import { friendlyError, type FormActionResult } from "@/lib/actions/utils";
 import { attachmentConfirmSchema, attachmentUploadRequestSchema } from "@/lib/validations/attachments";
-import { confirmTaskAttachment, deleteTaskAttachment, requestTaskAttachmentUpload } from "@/lib/services/attachments";
+import { confirmTaskAttachment, deleteTaskAttachment, requestTaskAttachmentUpload, setTaskAttachmentInternal } from "@/lib/services/attachments";
 import { isStorageConfigured } from "@/lib/services/storage";
 
 // Task attachments are uploaded in two steps: the browser asks for a presigned S3 URL,
-// uploads the file directly to S3, then confirms so the attachment is recorded.
+// uploads the file directly to S3, then confirms so the attachment is recorded. Adding and
+// removing files needs only `tasks:view`: the service checks the user can see the task.
 
 export type AttachmentUploadTicket =
   | { success: true; key: string; uploadUrl: string; contentType: string }
@@ -21,7 +22,7 @@ export async function requestTaskAttachmentUploadAction(values: {
   mimeType: string;
   size: number;
 }): Promise<AttachmentUploadTicket> {
-  const user = await requirePermission("tasks:edit");
+  const user = await requirePermission("tasks:view");
   const parsed = attachmentUploadRequestSchema.safeParse(values);
   if (!parsed.success) return { success: false, message: parsed.error.issues[0]?.message ?? "Invalid file." };
   if (!isStorageConfigured()) return { success: false, message: "File storage isn't configured on the server." };
@@ -32,8 +33,8 @@ export async function requestTaskAttachmentUploadAction(values: {
   }
 }
 
-export async function confirmTaskAttachmentAction(values: { taskId: string; key: string; fileName: string }): Promise<FormActionResult> {
-  const user = await requirePermission("tasks:edit");
+export async function confirmTaskAttachmentAction(values: { taskId: string; key: string; fileName: string; internal?: boolean }): Promise<FormActionResult> {
+  const user = await requirePermission("tasks:view");
   const parsed = attachmentConfirmSchema.safeParse(values);
   if (!parsed.success) return { success: false, message: "Invalid upload." };
   try {
@@ -45,8 +46,21 @@ export async function confirmTaskAttachmentAction(values: { taskId: string; key:
   }
 }
 
-export async function deleteTaskAttachmentAction(attachmentId: string, taskId: string): Promise<FormActionResult> {
+export async function setTaskAttachmentInternalAction(attachmentId: string, internal: boolean): Promise<FormActionResult> {
   const user = await requirePermission("tasks:edit");
+  const parsed = z.object({ attachmentId: z.string().min(1).max(40), internal: z.boolean() }).safeParse({ attachmentId, internal });
+  if (!parsed.success) return { success: false, message: "Invalid file." };
+  try {
+    const taskId = await setTaskAttachmentInternal(user, parsed.data);
+    revalidatePath(`/tasks/${taskId}`);
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: friendlyError(err) };
+  }
+}
+
+export async function deleteTaskAttachmentAction(attachmentId: string, taskId: string): Promise<FormActionResult> {
+  const user = await requirePermission("tasks:view");
   const parsed = z.object({ attachmentId: z.string().min(1).max(40), taskId: z.string().min(1).max(40) }).safeParse({ attachmentId, taskId });
   if (!parsed.success) return { success: false, message: "Invalid file." };
   try {

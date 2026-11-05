@@ -32,8 +32,10 @@ export function ProjectDetails({
   availableEmployees = [],
   boardTasks = [],
   sessionUser,
+  initialTab = "overview",
 }: {
   project: ProjectDetail;
+  initialTab?: "overview" | "tasks" | "timer";
   boardTasks?: BoardTask[];
   availableEmployees?: Array<{ id: string; name: string; email: string; role: string }>;
   sessionUser?: SessionUser;
@@ -85,7 +87,7 @@ export function ProjectDetails({
       />
 
       {/* Tabs Layout: Overview, Tasks, Timer (Spec 7) */}
-      <Tabs defaultValue="overview" className="space-y-6">
+      <Tabs defaultValue={initialTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-3 sm:w-auto sm:inline-flex">
           <TabsTrigger value="overview" className="gap-2">
             <FolderKanban className="size-4" />

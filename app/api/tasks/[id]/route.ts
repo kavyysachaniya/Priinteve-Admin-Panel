@@ -55,11 +55,6 @@ export async function PATCH(
     }
 
     const updated = await taskService.updateTask(id, parsed.data as any, user);
-    if (user.role === "CLIENT") {
-      const fresh = await taskService.getTaskDetail(id, user);
-      if (!fresh) return NextResponse.json({ error: "Task not found" }, { status: 404 });
-      return NextResponse.json(redactTaskDetailForClient(fresh));
-    }
     return NextResponse.json(updated);
   } catch (err) {
     return toApiErrorResponse(err);

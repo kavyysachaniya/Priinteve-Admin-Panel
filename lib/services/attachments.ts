@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/services/activity";
-import { getTaskDetail } from "@/lib/services/tasks";
+import { getTaskDetail, listTaskStaffRecipients } from "@/lib/services/tasks";
+import { createNotification } from "@/lib/services/notifications";
 import {
   createDownloadUrl,
   createUploadUrl,
@@ -15,9 +16,9 @@ import {
 } from "@/lib/services/storage";
 import { ATTACHMENT_MAX_BYTES, ATTACHMENT_TYPES, resolveAttachmentType } from "@/lib/validations/attachments";
 
-// Task attachments stored in S3. Access follows the task: whoever can see a task can see
-// and download its files. Admins and employees who can see the task can add files; a
-// client can add files only to tasks they created. Admins or the uploader can remove a file.
+// Task attachments stored in S3. Access follows the task: whoever can see a task can add files
+// and download them, except that clients never receive internal files. Staff files are internal
+// unless shared; clients' files are always shared. Admins or the uploader can remove a file.
 
 const ENTITY = "task";
 
@@ -27,16 +28,12 @@ async function visibleTask(taskId: string, user: SessionUser) {
   return task;
 }
 
-function canAddFiles(user: SessionUser, task: { createdById: string | null }) {
-  return user.role !== "CLIENT" || task.createdById === user.id;
-}
-
 const taskPrefix = (taskId: string) => storageKey("tasks", taskId);
 
-export async function listTaskAttachments(taskId: string) {
+export async function listTaskAttachments(taskId: string, user: SessionUser) {
   return prisma.attachment.findMany({
-    where: { entityType: ENTITY, entityId: taskId, storageKey: { not: null } },
-    select: { id: true, fileName: true, fileSize: true, mimeType: true, uploadedById: true, createdAt: true },
+    where: { entityType: ENTITY, entityId: taskId, storageKey: { not: null }, ...(user.role === "CLIENT" ? { internal: false } : {}) },
+    select: { id: true, fileName: true, fileSize: true, mimeType: true, uploadedById: true, internal: true, createdAt: true },
     orderBy: { createdAt: "asc" },
   });
 }
@@ -49,7 +46,6 @@ export async function requestTaskAttachmentUpload(
   input: { taskId: string; fileName: string; mimeType: string; size: number },
 ) {
   const task = await visibleTask(input.taskId, user);
-  if (!canAddFiles(user, task)) throw new Error("You can only add files to tasks you created.");
   const contentType = resolveAttachmentType(input.fileName, input.mimeType);
   if (!contentType) throw new Error("Only images (PNG, JPG, WebP, GIF), PDF, Word (DOC, DOCX) and XML files can be attached.");
 
@@ -58,9 +54,11 @@ export async function requestTaskAttachmentUpload(
 }
 
 /** Step 2: after the browser upload, verify the object and record it. */
-export async function confirmTaskAttachment(user: SessionUser, input: { taskId: string; key: string; fileName: string }) {
+export async function confirmTaskAttachment(
+  user: SessionUser,
+  input: { taskId: string; key: string; fileName: string; internal?: boolean },
+) {
   const task = await visibleTask(input.taskId, user);
-  if (!canAddFiles(user, task)) throw new Error("You can only add files to tasks you created.");
   if (!isPanelKey(input.key) || !input.key.startsWith(`${taskPrefix(task.id)}/`)) {
     throw new Error("That upload doesn't belong to this task.");
   }
@@ -84,6 +82,7 @@ export async function confirmTaskAttachment(user: SessionUser, input: { taskId: 
       entityId: task.id,
       storageKey: input.key,
       uploadedById: user.id,
+      internal: user.role === "CLIENT" ? false : input.internal ?? true,
     },
   });
   await logActivity({
@@ -94,12 +93,27 @@ export async function confirmTaskAttachment(user: SessionUser, input: { taskId: 
     taskId: task.id,
     userId: user.id,
   });
+  if (user.role === "CLIENT") {
+    await Promise.all(
+      (await listTaskStaffRecipients(task)).map((userId) =>
+        createNotification({
+          userId,
+          title: "New file on a task",
+          message: `${user.name} added "${fileName}" to "${task.title}"`,
+          type: "TASK_COMMENT",
+          link: `/tasks/${task.id}`,
+        }),
+      ),
+    );
+  }
   return attachment.id;
 }
 
 async function attachmentForUser(user: SessionUser, attachmentId: string) {
   const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } });
-  if (!attachment || attachment.entityType !== ENTITY || !attachment.storageKey) throw new Error("That file could not be found.");
+  if (!attachment || attachment.entityType !== ENTITY || !attachment.storageKey || (user.role === "CLIENT" && attachment.internal)) {
+    throw new Error("That file could not be found.");
+  }
   await visibleTask(attachment.entityId, user);
   return attachment as typeof attachment & { storageKey: string };
 }
@@ -112,6 +126,14 @@ export async function getTaskAttachmentDownloadUrl(user: SessionUser, attachment
     inline,
     contentType: attachment.mimeType ?? undefined,
   });
+}
+
+/** Staff choose whether an existing file is shared with the client. */
+export async function setTaskAttachmentInternal(user: SessionUser, input: { attachmentId: string; internal: boolean }) {
+  if (user.role === "CLIENT") throw new Error("Only the team can change who sees a file.");
+  const attachment = await attachmentForUser(user, input.attachmentId);
+  await prisma.attachment.update({ where: { id: attachment.id }, data: { internal: input.internal } });
+  return attachment.entityId;
 }
 
 export async function deleteTaskAttachment(user: SessionUser, attachmentId: string) {

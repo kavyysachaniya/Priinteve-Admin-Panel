@@ -63,7 +63,7 @@ Storage features switch on only when the bucket, region and both keys are set. O
 | Types | PNG, JPEG, WebP, GIF, PDF, DOC, DOCX, XML. The extension and the browser-reported type must match (an empty or generic type falls back to the extension). SVG and HTML are refused because they can carry scripts. |
 | Size | Up to 25 MB per file |
 | Who can see and download | Anyone who can see the task (`getTaskDetail(taskId, user)`), checked in `/api/attachments/[id]` on every download |
-| Who can add | Users with `tasks:edit` who can see the task; clients only on tasks they created |
+| Who can add | Users who can see the task. Staff files are internal unless shared; clients' files are always shared |
 | Who can remove | Admins, or the person who added the file |
 | Opening | Images and PDFs open in the browser; other types download. The file name is preserved. |
 | Deleting a task | `deleteTask()` removes the task's attachment records in the same transaction, then deletes the objects (best effort) |

@@ -85,7 +85,7 @@ Calls `requireAuth()` and redirects to `/login` if there is no live session. Thi
 
 ## Roles and permissions
 
-`ADMIN` has every permission. `EMPLOYEE` has the staff operational subset below. `CLIENT` is strictly scoped to their own projects, task requests, and read-only timer tracking.
+`ADMIN` has every permission. `EMPLOYEE` has the staff operational subset below. `CLIENT` has only `projects:view` and `tasks:view`: their own customer's projects, the tasks staff share with them (read, comment and add files), and approved time.
 
 | Area | Permission | Admin | Employee | Client |
 |---|---|:-:|:-:|:-:|
@@ -259,8 +259,8 @@ Implemented in `lib/services/projects.ts`; details in [PROJECTS.md](./PROJECTS.m
 - **Project form pages:** `/projects/new` needs `projects:create`. `/projects/[id]/edit` needs `projects:edit` and the normal project scope, so employees get a 404 on projects they aren't assigned to.
 - **Revenue chart:** `getRevenueSeriesAction` refuses `CLIENT` users.
 - **iCal feed:** `/api/calendar/feed` has no permission check of its own. Because `proxy.ts` requires a session cookie, external calendar apps that fetch the URL without the cookie are redirected to `/login` rather than receiving the feed.
-- **Task page is scoped:** `app/(app)/tasks/[id]/page.tsx` calls `getTaskDetail(id, user)`, so clients only open tasks in their own projects and employees only tasks in projects they're assigned to (or assigned to or tagged on). This replaced an earlier unscoped lookup.
-- **Comments:** `tasks:view` plus the same visibility check. Clients can comment on tasks they can see even though they can't edit team tasks. Authors edit their own comments; the author or an admin deletes.
+- **Task page is scoped:** `app/(app)/tasks/[id]/page.tsx` calls `getTaskDetail(id, user)`, so clients only open shared tasks (`clientVisible`) in their own projects and employees only tasks in projects they're assigned to (or assigned or tagged on).
+- **Comments and files:** `tasks:view` plus the same visibility check. Clients can comment and add files on shared tasks. Staff comments and files are internal by default (`internal`), and clients never receive internal ones, by list, download or notification. Authors edit their own comments; the author or an admin deletes. Task services also refuse every client write (`assertNotClient`), whatever the caller's permissions.
 - **My account:** `/account` actions use `requireAuth()` (any role) and always act on the session's own user id. Changing the password re-checks the current password.
 - **Companion:**
   - Device tokens are stored as SHA-256 hashes and compared in constant time.

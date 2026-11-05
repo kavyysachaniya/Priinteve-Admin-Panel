@@ -10,6 +10,44 @@ import type { Prisma, Task, TaskPriority, TaskStatus, UserRole } from "@prisma/c
 
 const PAGE_SIZE = 15;
 
+const CLIENT_READ_ONLY = "Clients can read and comment on shared tasks, but only the team can change them.";
+
+function assertNotClient(user?: SessionUser) {
+  if (user?.role === "CLIENT") throw new Error(CLIENT_READ_ONLY);
+}
+
+/** A client must not learn the title of a task that isn't shared with them. */
+async function withoutHiddenClients(userIds: string[], shared: boolean) {
+  if (shared || userIds.length === 0) return userIds;
+  const clients = await prisma.user.findMany({ where: { id: { in: userIds }, role: "CLIENT" }, select: { id: true } });
+  const hidden = new Set(clients.map((c) => c.id));
+  return userIds.filter((id) => !hidden.has(id));
+}
+
+/**
+ * Staff who should hear about client activity on a task: its assignee and creator, tagged
+ * people, and the project team. If that's nobody, every active admin, so it can't go unseen.
+ */
+export async function listTaskStaffRecipients(task: {
+  assignedToId: string | null;
+  createdById: string | null;
+  mentions: Array<{ employeeId: string }>;
+  project: { assignedToId: string | null; assignments: Array<{ employeeId: string }> } | null;
+}) {
+  const ids = new Set<string>(task.mentions.map((m) => m.employeeId));
+  if (task.assignedToId) ids.add(task.assignedToId);
+  if (task.createdById) ids.add(task.createdById);
+  if (task.project?.assignedToId) ids.add(task.project.assignedToId);
+  for (const a of task.project?.assignments ?? []) ids.add(a.employeeId);
+  const staff = await prisma.user.findMany({
+    where: { id: { in: [...ids] }, status: "ACTIVE", role: { not: "CLIENT" } },
+    select: { id: true },
+  });
+  if (staff.length > 0) return staff.map((u) => u.id);
+  const admins = await prisma.user.findMany({ where: { role: "ADMIN", status: "ACTIVE" }, select: { id: true } });
+  return admins.map((u) => u.id);
+}
+
 /** Active users who can be assigned to / tagged on a project's tasks: admins, assigned employees, and the project's client users. */
 export async function listAssignableUsers(projectId: string) {
   const project = await prisma.project.findUnique({
@@ -114,6 +152,7 @@ function buildTaskWhere(params: ListTasksParams, user?: SessionUser): Prisma.Tas
   if (user?.role === "CLIENT") {
     if (!user.customerId) return null;
     where.project = { customerId: user.customerId };
+    where.clientVisible = true;
   } else if (user?.role === "EMPLOYEE") {
     if (params.assignedToMe) {
       where.assignedToId = user.id;
@@ -292,7 +331,7 @@ export async function getTaskDetail(id: string, user?: SessionUser) {
 
     if (user) {
       if (user.role === "CLIENT") {
-        if (!user.customerId || task.project?.customerId !== user.customerId) {
+        if (!user.customerId || task.project?.customerId !== user.customerId || !task.clientVisible) {
           return null; // Don't leak existence
         }
       } else if (user.role === "EMPLOYEE" && task.project) {
@@ -331,6 +370,7 @@ export function taskToFormValues(task: Task & { mentions?: Array<{ employeeId: s
     tags: task.tags ?? "",
     reminder: task.reminder ? new Date(task.reminder).toISOString().slice(0, 16) : "",
     estimatedMinutes: task.estimatedMinutes ? String(task.estimatedMinutes) : "",
+    clientVisible: task.clientVisible,
   };
 }
 
@@ -346,6 +386,8 @@ function parseEstimatedMinutes(raw: string | undefined) {
 }
 
 export async function createTask(data: TaskFormValues, user?: SessionUser) {
+  assertNotClient(user);
+
   const assigneeId =
     data.assigneeId ||
     (data.assignedToId && data.assignedToId !== "unassigned" ? data.assignedToId : null);
@@ -391,6 +433,7 @@ export async function createTask(data: TaskFormValues, user?: SessionUser) {
       status: data.status,
       completedAt: data.status === "COMPLETED" ? new Date() : null,
       estimatedMinutes: parseEstimatedMinutes(data.estimatedMinutes),
+      clientVisible: data.clientVisible ?? false,
       priority: data.priority,
       projectId: targetProjectId,
       createdById: user?.id ?? null,
@@ -414,8 +457,12 @@ export async function createTask(data: TaskFormValues, user?: SessionUser) {
     },
   });
 
+  const notifiable = new Set(
+    await withoutHiddenClients([...(assigneeId ? [assigneeId] : []), ...(data.mentionUserIds ?? [])], task.clientVisible)
+  );
+
   // Spec 4.3: Tag/assign triggers a notification to the employee
-  if (assigneeId && assigneeId !== user?.id) {
+  if (assigneeId && assigneeId !== user?.id && notifiable.has(assigneeId)) {
     await createNotification({
       userId: assigneeId,
       title: "Task Assigned",
@@ -427,7 +474,7 @@ export async function createTask(data: TaskFormValues, user?: SessionUser) {
 
   if (data.mentionUserIds && data.mentionUserIds.length > 0) {
     for (const uid of data.mentionUserIds) {
-      if (uid !== user?.id && uid !== assigneeId) {
+      if (uid !== user?.id && uid !== assigneeId && notifiable.has(uid)) {
         await createNotification({
           userId: uid,
           title: "Tagged in Task",
@@ -439,34 +486,23 @@ export async function createTask(data: TaskFormValues, user?: SessionUser) {
     }
   }
 
-  // If created by a client, notify assigned employees or project owner
-  if (user?.role === "CLIENT" && targetProjectId) {
-    await logActivity({
-      type: "client.task_created",
-      message: `Client created task: "${task.title}"`,
-      entityType: "task",
-      entityId: task.id,
-      projectId: targetProjectId,
-      customerId: task.customerId ?? undefined,
-      userId: user.id,
-    });
-  } else {
-    await logActivity({
-      type: "task.created",
-      message: `Task created: "${task.title}"`,
-      entityType: "task",
-      entityId: task.id,
-      projectId: targetProjectId ?? undefined,
-      customerId: task.customerId ?? undefined,
-      orderId: task.orderId ?? undefined,
-      userId: user?.id,
-    });
-  }
+  await logActivity({
+    type: "task.created",
+    message: `Task created: "${task.title}"`,
+    entityType: "task",
+    entityId: task.id,
+    projectId: targetProjectId ?? undefined,
+    customerId: task.customerId ?? undefined,
+    orderId: task.orderId ?? undefined,
+    userId: user?.id,
+  });
 
   return task;
 }
 
 export async function updateTask(id: string, data: TaskFormValues, user?: SessionUser) {
+  assertNotClient(user);
+
   const existing = await prisma.task.findUnique({
     where: { id },
     include: {
@@ -481,16 +517,6 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
 
   if (!existing) {
     throw new Error("Task not found");
-  }
-
-  // Spec 4.3: Client permissions
-  if (user?.role === "CLIENT") {
-    if (existing.createdById !== user.id) {
-      throw new Error("Clients can only edit or delete tasks they created themselves.");
-    }
-    if (data.status !== existing.status && existing.createdByRole !== "CLIENT") {
-      throw new Error("Clients cannot change the status of team-owned tasks.");
-    }
   }
 
   const assigneeId =
@@ -526,14 +552,9 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
     }
   }
 
-  // Clients don't receive staff tags or these links, so what they submit can't be trusted to keep them.
-  const isClient = user?.role === "CLIENT";
-
   // Update mentions
   const currentMentionIds = existing.mentions.map((m) => m.employeeId);
-  const newMentionIds = isClient
-    ? [...new Set([...currentMentionIds, ...(data.mentionUserIds ?? [])])]
-    : data.mentionUserIds || [];
+  const newMentionIds = data.mentionUserIds || [];
 
   const mentionsToAdd = newMentionIds.filter((id) => !currentMentionIds.includes(id));
   const mentionsToRemove = currentMentionIds.filter((id) => !newMentionIds.includes(id));
@@ -572,18 +593,23 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
       dueDate: data.dueDate ? new Date(data.dueDate) : null,
       dueTime: data.dueTime || null,
       assignedToId: assigneeId,
-      customerId: isClient ? existing.customerId : data.customerId || null,
-      orderId: isClient ? existing.orderId : data.orderId || null,
-      quotationId: isClient ? existing.quotationId : data.quotationId || null,
-      invoiceId: isClient ? existing.invoiceId : data.invoiceId || null,
-      productionJobId: isClient ? existing.productionJobId : data.productionJobId || null,
+      customerId: data.customerId || null,
+      orderId: data.orderId || null,
+      quotationId: data.quotationId || null,
+      invoiceId: data.invoiceId || null,
+      productionJobId: data.productionJobId || null,
       tags: data.tags || null,
-      reminder: isClient ? existing.reminder : data.reminder ? new Date(data.reminder) : null,
+      reminder: data.reminder ? new Date(data.reminder) : null,
+      clientVisible: data.clientVisible,
     },
   });
 
+  const notifiable = new Set(
+    await withoutHiddenClients([...(assigneeId ? [assigneeId] : []), ...mentionsToAdd], task.clientVisible)
+  );
+
   // Notify new assignee
-  if (assigneeId && assigneeId !== existing.assignedToId && assigneeId !== user?.id) {
+  if (assigneeId && assigneeId !== existing.assignedToId && assigneeId !== user?.id && notifiable.has(assigneeId)) {
     await createNotification({
       userId: assigneeId,
       title: "Task Assigned",
@@ -595,7 +621,7 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
 
   // Notify newly mentioned users
   for (const uid of mentionsToAdd) {
-    if (uid !== user?.id && uid !== assigneeId) {
+    if (uid !== user?.id && uid !== assigneeId && notifiable.has(uid)) {
       await createNotification({
         userId: uid,
         title: "Tagged in Task",
@@ -629,17 +655,15 @@ export interface MoveTaskInput {
 }
 
 export async function moveTask(id: string, input: MoveTaskInput, user?: SessionUser) {
+  assertNotClient(user);
+
   const existing = await prisma.task.findUnique({
     where: { id },
     include: { project: { include: { assignments: { select: { employeeId: true } } } } },
   });
   if (!existing) throw new Error("Task not found");
 
-  if (user?.role === "CLIENT") {
-    if (existing.createdById !== user.id) {
-      throw new Error("Clients can only move tasks they created themselves.");
-    }
-  } else if (user?.role === "EMPLOYEE") {
+  if (user?.role === "EMPLOYEE") {
     const hasAccess = existing.project
       ? canAccessProject(user, existing.project)
       : existing.assignedToId === user.id || existing.createdById === user.id;
@@ -704,14 +728,10 @@ export async function moveTask(id: string, input: MoveTaskInput, user?: SessionU
 }
 
 export async function toggleTaskStatus(id: string, user?: SessionUser) {
+  assertNotClient(user);
+
   const existing = await prisma.task.findUnique({ where: { id } });
   if (!existing) throw new Error("Task not found");
-
-  if (user?.role === "CLIENT") {
-    if (existing.createdById !== user.id) {
-      throw new Error("Clients cannot change the status of team-owned tasks.");
-    }
-  }
 
   const nextStatus: TaskStatus = existing.status === "COMPLETED" ? "TODO" : "COMPLETED";
   const updated = await prisma.task.update({
@@ -734,14 +754,10 @@ export async function toggleTaskStatus(id: string, user?: SessionUser) {
 }
 
 export async function deleteTask(id: string, user?: SessionUser) {
+  assertNotClient(user);
+
   const existing = await prisma.task.findUnique({ where: { id } });
   if (!existing) throw new Error("Task not found");
-
-  if (user?.role === "CLIENT") {
-    if (existing.createdById !== user.id) {
-      throw new Error("Clients can only edit or delete tasks they created themselves.");
-    }
-  }
 
   // Attachments link by entityType/entityId (no foreign key), so remove them with the task.
   const files = await prisma.attachment.findMany({ where: { entityType: "task", entityId: id }, select: { storageKey: true } });

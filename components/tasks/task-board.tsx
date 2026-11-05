@@ -41,7 +41,7 @@ function groupByStatus(tasks: BoardTask[]): Columns {
 }
 
 function canDrag(task: BoardTask, viewer: BoardViewer) {
-  return viewer.role !== "CLIENT" || task.createdById === viewer.id;
+  return viewer.role !== "CLIENT";
 }
 
 function SortableCard({ task, viewer }: { task: BoardTask; viewer: BoardViewer }) {
@@ -144,7 +144,7 @@ export function TaskBoard({
   const [addSeq, setAddSeq] = useState(0);
   // Clients can only raise new requests (To Do); everyone else can add to any column.
   const canAddIn = (status: TaskStatus) =>
-    Boolean(projects?.length) && (viewer.role !== "CLIENT" || status === "TODO");
+    Boolean(projects?.length) && viewer.role !== "CLIENT" && Boolean(status);
   const [cols, setCols] = useState<Columns>(() => groupByStatus(tasks));
   const [activeId, setActiveId] = useState<string | null>(null);
   const snapshot = useRef<Columns>(cols);

@@ -131,7 +131,7 @@ Every operation accepts `TimerOpOptions`:
 
 ### Time approval
 - Only admins (`projects:approve_time`) can approve. A completed entry (`endedAt` set) is approved or unapproved one at a time, or in bulk with "Approve all pending" on the Timer tab. Running entries can't be approved.
-- **Clients see approved time only.** `listProjectTimeEntries`, `getProjectById`, `listProjects` and `toClientProjectDto` drop unapproved entries for clients, and client totals and time-per-task count approved entries only. A running timer still shows as "someone is working now" but adds nothing to client totals.
+- **Clients see approved time only.** `listProjectTimeEntries`, `getProjectById`, `listProjects` and `toClientProjectDto` drop unapproved entries for clients, and client totals and time-per-task count approved entries only. A running timer still shows as "someone is working now" but adds nothing to client totals. Approved time on a task that isn't shared counts toward totals but shows no task title or description.
 - Staff see an Approved / Pending badge on every entry.
 
 ### Persistent Header Chip

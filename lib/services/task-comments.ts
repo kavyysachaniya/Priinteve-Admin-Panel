@@ -2,11 +2,12 @@ import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/services/activity";
 import { createNotification } from "@/lib/services/notifications";
-import { getTaskDetail } from "@/lib/services/tasks";
+import { getTaskDetail, listTaskStaffRecipients } from "@/lib/services/tasks";
 
 // Comments follow the task: anyone who can see a task (getTaskDetail applies the client,
 // employee and admin scoping) can read and post. Only the author edits; the author or an
-// admin deletes.
+// admin deletes. Staff comments are internal unless shared; clients never receive internal ones,
+// and their own comments are always shared.
 
 async function visibleTask(taskId: string, user: SessionUser) {
   const task = await getTaskDetail(taskId, user);
@@ -17,10 +18,11 @@ async function visibleTask(taskId: string, user: SessionUser) {
 export async function listTaskComments(taskId: string, user: SessionUser) {
   await visibleTask(taskId, user);
   return prisma.taskComment.findMany({
-    where: { taskId },
+    where: { taskId, ...(user.role === "CLIENT" ? { internal: false } : {}) },
     select: {
       id: true,
       body: true,
+      internal: true,
       authorId: true,
       editedAt: true,
       createdAt: true,
@@ -33,10 +35,11 @@ export async function listTaskComments(taskId: string, user: SessionUser) {
 
 export type TaskCommentRow = Awaited<ReturnType<typeof listTaskComments>>[number];
 
-export async function addTaskComment(user: SessionUser, input: { taskId: string; body: string }) {
+export async function addTaskComment(user: SessionUser, input: { taskId: string; body: string; internal?: boolean }) {
   const task = await visibleTask(input.taskId, user);
+  const internal = user.role === "CLIENT" ? false : input.internal ?? true;
   const comment = await prisma.taskComment.create({
-    data: { taskId: task.id, authorId: user.id, body: input.body },
+    data: { taskId: task.id, authorId: user.id, body: input.body, internal },
     select: { id: true },
   });
 
@@ -60,6 +63,20 @@ export async function addTaskComment(user: SessionUser, input: { taskId: string;
   if (task.assignedToId) recipients.add(task.assignedToId);
   if (task.createdById) recipients.add(task.createdById);
   for (const m of task.mentions) recipients.add(m.employeeId);
+  if (user.role === "CLIENT") {
+    for (const id of await listTaskStaffRecipients(task)) recipients.add(id);
+  }
+  const clientCanSee = !internal && task.clientVisible;
+  if (clientCanSee && task.project?.customerId) {
+    const clients = await prisma.user.findMany({
+      where: { role: "CLIENT", status: "ACTIVE", customerId: task.project.customerId },
+      select: { id: true },
+    });
+    for (const c of clients) recipients.add(c.id);
+  } else if (!clientCanSee) {
+    const clients = await prisma.user.findMany({ where: { id: { in: [...recipients] }, role: "CLIENT" }, select: { id: true } });
+    for (const c of clients) recipients.delete(c.id);
+  }
   recipients.delete(user.id);
 
   const preview = input.body.length > 120 ? `${input.body.slice(0, 117)}…` : input.body;
@@ -77,12 +94,22 @@ export async function addTaskComment(user: SessionUser, input: { taskId: string;
   return comment.id;
 }
 
+/** Staff choose whether an existing comment is shared with the client. */
+export async function setTaskCommentInternal(user: SessionUser, input: { commentId: string; internal: boolean }) {
+  if (user.role === "CLIENT") throw new Error("Only the team can change who sees a comment.");
+  const comment = await prisma.taskComment.findUnique({ where: { id: input.commentId }, select: { id: true, taskId: true } });
+  if (!comment) throw new Error("That comment could not be found.");
+  await visibleTask(comment.taskId, user);
+  await prisma.taskComment.update({ where: { id: comment.id }, data: { internal: input.internal } });
+  return comment.taskId;
+}
+
 export async function updateTaskComment(user: SessionUser, input: { commentId: string; body: string }) {
   const comment = await prisma.taskComment.findUnique({
     where: { id: input.commentId },
-    select: { id: true, taskId: true, authorId: true },
+    select: { id: true, taskId: true, authorId: true, internal: true },
   });
-  if (!comment) throw new Error("That comment could not be found.");
+  if (!comment || (user.role === "CLIENT" && comment.internal)) throw new Error("That comment could not be found.");
   await visibleTask(comment.taskId, user);
   if (comment.authorId !== user.id) throw new Error("You can only edit your own comments.");
   await prisma.taskComment.update({ where: { id: comment.id }, data: { body: input.body, editedAt: new Date() } });
@@ -92,9 +119,9 @@ export async function updateTaskComment(user: SessionUser, input: { commentId: s
 export async function deleteTaskComment(user: SessionUser, commentId: string) {
   const comment = await prisma.taskComment.findUnique({
     where: { id: commentId },
-    select: { id: true, taskId: true, authorId: true },
+    select: { id: true, taskId: true, authorId: true, internal: true },
   });
-  if (!comment) throw new Error("That comment could not be found.");
+  if (!comment || (user.role === "CLIENT" && comment.internal)) throw new Error("That comment could not be found.");
   await visibleTask(comment.taskId, user);
   if (comment.authorId !== user.id && user.role !== "ADMIN") {
     throw new Error("Only the author or an admin can delete this comment.");

@@ -7,6 +7,8 @@ import assert from "node:assert";
 import { prisma } from "../lib/prisma";
 import { hashPassword } from "../lib/auth/password";
 import * as taskService from "../lib/services/tasks";
+import { addTaskComment } from "../lib/services/task-comments";
+import { getTaskAttachmentDownloadUrl } from "../lib/services/attachments";
 import type { SessionUser } from "../lib/auth/session";
 
 const BASE = process.env.TEST_BASE_URL ?? "http://localhost:3000";
@@ -27,6 +29,10 @@ const S = {
   activity: `HIDDEN_ACTIVITY_${ts}`,
   mentioned: `HIDDEN_MENTIONED_${ts}`,
   otherNotes: `HIDDEN_OTHER_NOTES_${ts}`,
+  unsharedTask: `HIDDEN_UNSHARED_TASK_${ts}`,
+  unsharedWork: `HIDDEN_UNSHARED_WORK_${ts}`,
+  internalComment: `HIDDEN_INTERNAL_COMMENT_${ts}`,
+  internalFile: `HIDDEN_INTERNAL_FILE_${ts}.pdf`,
 };
 
 class Session {
@@ -55,12 +61,12 @@ class Session {
     const session = await this.get("/api/auth/session");
     return session.body.includes(email);
   }
-  async patch(path: string, body: unknown) {
+  async send(method: string, path: string, body?: unknown) {
     const res = await fetch(`${BASE}${path}`, {
-      method: "PATCH",
+      method,
       redirect: "manual",
       headers: { "content-type": "application/json", cookie: this.header() },
-      body: JSON.stringify(body),
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
     return { status: res.status, body: await res.text() };
   }
@@ -102,7 +108,15 @@ async function run() {
     ids.projects.push(projectA.id, projectB.id);
     await prisma.projectAssignment.create({ data: { projectId: projectA.id, employeeId: staff.id, assignedById: staff.id } });
 
-    const taskA = await prisma.task.create({ data: { title: `Task A ${ts}`, projectId: projectA.id, assignedToId: staff.id, customerId: customerA.id, createdById: client.id, createdByRole: "CLIENT" } });
+    const taskA = await prisma.task.create({ data: { title: `Task A ${ts}`, projectId: projectA.id, assignedToId: staff.id, customerId: customerA.id, clientVisible: true, createdById: staff.id, createdByRole: "EMPLOYEE" } });
+    const taskUnassigned = await prisma.task.create({ data: { title: `Task no assignee ${ts}`, projectId: projectA.id, clientVisible: true, createdById: staff.id, createdByRole: "EMPLOYEE" } });
+    const taskHidden = await prisma.task.create({ data: { title: S.unsharedTask, projectId: projectA.id, assignedToId: staff.id, createdById: staff.id, createdByRole: "EMPLOYEE" } });
+    await prisma.projectTimeEntry.create({ data: { projectId: projectA.id, taskId: taskHidden.id, userId: staff.id, taskDescription: S.unsharedWork, startedAt: new Date(ts - 3600000), endedAt: new Date(ts), durationSeconds: 3600, status: "COMPLETED", approvedAt: new Date() } });
+    await prisma.taskComment.create({ data: { taskId: taskA.id, authorId: staff.id, body: S.internalComment } });
+    await prisma.taskComment.create({ data: { taskId: taskA.id, authorId: staff.id, body: `Shared comment ${ts}`, internal: false } });
+    const mkFile = (fileName: string, internal: boolean) => prisma.attachment.create({ data: { fileName, fileUrl: "s3://test/x", entityType: "task", entityId: taskA.id, storageKey: `test/${fileName}`, uploadedById: staff.id, internal } });
+    const internalFile = await mkFile(S.internalFile, true);
+    await mkFile(`shared-${ts}.pdf`, false);
     await prisma.taskMention.create({ data: { taskId: taskA.id, employeeId: mentioned.id, taggedById: staff.id } });
     await prisma.activityLog.create({ data: { type: "test", message: S.activity, entityType: "task", entityId: taskA.id, taskId: taskA.id, projectId: projectA.id } });
     await prisma.projectTimeEntry.create({ data: { projectId: projectA.id, taskId: taskA.id, userId: worker.id, taskDescription: S.workDescription, startedAt: new Date(), status: "RUNNING" } });
@@ -114,7 +128,9 @@ async function run() {
       ["/projects", projectA.name],
       [`/projects/${projectA.id}`, projectA.name],
       ["/tasks", taskA.title],
-      [`/tasks/${taskA.id}`, taskA.title],
+      [`/tasks/${taskA.id}`, `Shared comment ${ts}`],
+      [`/tasks/${taskHidden.id}`, ""],
+      [`/api/projects/${projectA.id}/time-entries`, ""],
       [`/api/projects/${projectA.id}`, projectA.name],
       [`/api/projects/${projectA.id}/assignments`, ""],
       [`/api/projects/${projectA.id}/tasks`, taskA.title],
@@ -139,26 +155,40 @@ async function run() {
     assert(await u.login(unlinked.email, PASSWORD), "unlinked client can sign in");
     assert((await u.get("/projects")).body.includes("Welcome to Your Project Portal"), "unlinked client sees the empty portal");
 
-    // --- Review focus: saving as a client keeps a link hidden from the client ---
+    // --- Sharing: unshared tasks and internal items don't exist for clients ---
     const clientUser: SessionUser = { id: client.id, name: client.name, email: client.email, role: "CLIENT", customerId: customerA.id };
-    const raw = await taskService.getTaskDetail(taskA.id, clientUser);
-    assert(raw, "client can load own task");
-    const { redactTaskDetailForClient } = await import("../lib/auth/client-redaction");
-    const values = taskService.taskToFormValues(redactTaskDetailForClient(raw));
-    await taskService.updateTask(taskA.id, { ...values, title: `Task A edited ${ts}` }, clientUser);
-    const after = await prisma.task.findUniqueOrThrow({ where: { id: taskA.id } });
-    assert.strictEqual(after.customerId, customerA.id, "client save keeps the staff-set customer link");
-    assert.strictEqual(await prisma.taskMention.count({ where: { taskId: taskA.id, employeeId: mentioned.id } }), 1, "client save keeps staff tags");
+    const staffUser: SessionUser = { id: staff.id, name: staff.name, email: staff.email, role: "EMPLOYEE" };
+    assert((await c.get(`/tasks/${taskA.id}`)).body.includes(`shared-${ts}.pdf`), "client sees shared files");
+    assert.strictEqual((await c.get(`/api/tasks/${taskHidden.id}`)).status, 404, "unshared task is 404");
+    assert.strictEqual(await taskService.getTaskDetail(taskHidden.id, clientUser), null);
+    await assert.rejects(getTaskAttachmentDownloadUrl(clientUser, internalFile.id), "client can't download an internal file");
+    await assert.rejects(addTaskComment(clientUser, { taskId: taskHidden.id, body: "x" }), "client can't comment on an unshared task");
 
-    // --- PATCH response goes through the whitelist too ---
-    const patched = await c.patch(`/api/tasks/${taskA.id}`, { title: `Task A patched ${ts}` });
-    assert.strictEqual(patched.status, 200, "client can still patch own task");
-    assert(patched.body.includes(`Task A patched ${ts}`), "PATCH returns the updated task");
-    const patchedTask = JSON.parse(patched.body);
-    for (const key of ["customerId", "orderId", "quotationId", "invoiceId", "productionJobId", "reminder"]) {
-      assert.strictEqual(patchedTask[key], null, `PATCH response hides ${key}`);
-    }
-    assertNoSecrets("PATCH /api/tasks", patched.body);
+    // --- Client writes are refused on the server ---
+    assert.strictEqual((await c.send("PATCH", `/api/tasks/${taskA.id}`, { title: "x" })).status, 403, "PATCH refused");
+    assert.strictEqual((await c.send("DELETE", `/api/tasks/${taskA.id}`)).status, 403, "DELETE refused");
+    assert.strictEqual((await c.send("POST", `/api/projects/${projectA.id}/tasks`, { title: "x" })).status, 403, "POST refused");
+    const values = taskService.taskToFormValues(taskA);
+    await assert.rejects(taskService.createTask({ ...values, title: "x" }, clientUser), "service refuses create");
+    await assert.rejects(taskService.updateTask(taskA.id, { ...values, title: "x" }, clientUser), "service refuses update");
+    await assert.rejects(taskService.moveTask(taskA.id, { status: "COMPLETED" }, clientUser), "service refuses move");
+    await assert.rejects(taskService.toggleTaskStatus(taskA.id, clientUser), "service refuses toggle");
+    await assert.rejects(taskService.deleteTask(taskA.id, clientUser), "service refuses delete");
+
+    // --- Client comments reach the team and are visible; staff comments default to internal ---
+    const clientCommentId = await addTaskComment(clientUser, { taskId: taskUnassigned.id, body: `Client says ${ts}` });
+    const clientComment = await prisma.taskComment.findUniqueOrThrow({ where: { id: clientCommentId } });
+    assert.strictEqual(clientComment.internal, false, "client comments are never internal");
+    assert.strictEqual(await prisma.notification.count({ where: { userId: staff.id, message: { contains: `Client says ${ts}` } } }), 1, "project team hears about a client comment on an unassigned task");
+    const staffCommentId = await addTaskComment(staffUser, { taskId: taskUnassigned.id, body: `Staff private ${ts}` });
+    assert.strictEqual((await prisma.taskComment.findUniqueOrThrow({ where: { id: staffCommentId } })).internal, true, "staff comments default to internal");
+    assert.strictEqual(await prisma.notification.count({ where: { userId: client.id, message: { contains: `Staff private ${ts}` } } }), 0, "client isn't notified of internal comments");
+    await addTaskComment(staffUser, { taskId: taskUnassigned.id, body: `Staff shared ${ts}`, internal: false });
+    assert.strictEqual(await prisma.notification.count({ where: { userId: client.id, message: { contains: `Staff shared ${ts}` } } }), 1, "client who commented hears about shared replies");
+
+    // --- Assigning a client to an unshared task doesn't reveal its title ---
+    await taskService.createTask({ ...values, title: `Quiet ${ts}`, assigneeId: client.id, assignedToId: client.id, clientVisible: false, mentionUserIds: [] }, staffUser);
+    assert.strictEqual(await prisma.notification.count({ where: { userId: client.id, message: { contains: `Quiet ${ts}` } } }), 0, "no notification reveals an unshared task");
 
     // --- Employees: edit page is scoped to assigned projects ---
     const e = new Session();
@@ -172,7 +202,8 @@ async function run() {
 
     console.log("PASS: test-client-access");
   } finally {
-    await prisma.activityLog.deleteMany({ where: { projectId: { in: ids.projects } } });
+    await prisma.attachment.deleteMany({ where: { fileName: { contains: String(ts) } } });
+    await prisma.activityLog.deleteMany({ where: { OR: [{ projectId: { in: ids.projects } }, { userId: { in: ids.users } }] } });
     await prisma.projectTimeEntry.deleteMany({ where: { projectId: { in: ids.projects } } });
     await prisma.project.deleteMany({ where: { id: { in: ids.projects } } }); // cascades to tasks
     await prisma.notification.deleteMany({ where: { userId: { in: ids.users } } });

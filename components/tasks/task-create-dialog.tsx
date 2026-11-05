@@ -79,6 +79,7 @@ export function TaskCreateDialog({
   const [assigneeId, setAssigneeId] = useState("none");
   const [mentionIds, setMentionIds] = useState<string[]>([]);
   const [startTimer, setStartTimer] = useState(false);
+  const [shareWithClient, setShareWithClient] = useState(false);
   const [loaded, setLoaded] = useState<{ projectId: string; users: AssignableUser[] } | null>(null);
   const users = loaded && loaded.projectId === projectId ? loaded.users : [];
   const loadingUsers = open && Boolean(projectId) && loaded?.projectId !== projectId;
@@ -107,6 +108,7 @@ export function TaskCreateDialog({
     setAssigneeId("none");
     setMentionIds([]);
     setStartTimer(false);
+    setShareWithClient(false);
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -150,6 +152,7 @@ export function TaskCreateDialog({
           assignedToId: assigneeId !== "none" ? assigneeId : undefined,
           assigneeId: assigneeId !== "none" ? assigneeId : undefined,
           mentionUserIds: mentionIds,
+          clientVisible: shareWithClient,
         }),
       });
       if (!res.ok) {
@@ -327,6 +330,14 @@ export function TaskCreateDialog({
               </div>
             )}
           </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-xs">
+            <Checkbox checked={shareWithClient} onCheckedChange={(v) => setShareWithClient(v === true)} />
+            <span>
+              Share with client
+              <span className="text-muted-foreground"> (if this project has one)</span>
+            </span>
+          </label>
 
           {canStartTimer && (
             <label className="flex cursor-pointer items-center gap-2 pb-1 text-xs">

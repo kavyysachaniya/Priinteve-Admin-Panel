@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { addTaskCommentAction, deleteTaskCommentAction, updateTaskCommentAction } from "@/lib/actions/task-comments";
+import { Checkbox } from "@/components/ui/checkbox";
+import { addTaskCommentAction, deleteTaskCommentAction, setTaskCommentInternalAction, updateTaskCommentAction } from "@/lib/actions/task-comments";
 import { TASK_COMMENT_MAX } from "@/lib/validations/task-comments";
 import { relativeTime } from "@/lib/format";
 
 export interface CommentView {
   id: string;
   body: string;
+  internal: boolean;
   authorId: string;
   authorName: string;
   authorRole: "ADMIN" | "EMPLOYEE" | "CLIENT";
@@ -48,12 +50,23 @@ function DeleteCommentItem({ commentId }: { commentId: string }) {
   );
 }
 
-function Comment({ comment, viewerId, isAdmin }: { comment: CommentView; viewerId: string; isAdmin: boolean }) {
+function Comment({ comment, viewerId, isAdmin, canManageSharing }: { comment: CommentView; viewerId: string; isAdmin: boolean; canManageSharing: boolean }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(comment.body);
   const [pending, startTransition] = useTransition();
   const mine = comment.authorId === viewerId;
+
+  function toggleSharing() {
+    startTransition(async () => {
+      const result = await setTaskCommentInternalAction(comment.id, !comment.internal);
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+      router.refresh();
+    });
+  }
 
   function save() {
     startTransition(async () => {
@@ -80,6 +93,11 @@ function Comment({ comment, viewerId, isAdmin }: { comment: CommentView; viewerI
             {relativeTime(comment.createdAt)}
             {comment.editedAt ? " · edited" : ""}
           </span>
+          {canManageSharing && (
+            <button type="button" disabled={pending} onClick={toggleSharing} className="rounded border px-1 text-[10px] font-medium text-muted-foreground hover:text-foreground">
+              {comment.internal ? "Internal · Share" : "Shared · Make internal"}
+            </button>
+          )}
           {!editing && (mine || isAdmin) && (
             <span className="ml-auto flex items-center">
               {mine && (
@@ -125,25 +143,30 @@ export function TaskComments({
   comments,
   viewerId,
   isAdmin,
+  canManageSharing,
 }: {
   taskId: string;
   comments: CommentView[];
   viewerId: string;
   isAdmin: boolean;
+  /** Staff on a task shared with the client. */
+  canManageSharing: boolean;
 }) {
   const router = useRouter();
   const [text, setText] = useState("");
+  const [shareWithClient, setShareWithClient] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function post() {
     if (!text.trim()) return;
     startTransition(async () => {
-      const result = await addTaskCommentAction({ taskId, body: text });
+      const result = await addTaskCommentAction({ taskId, body: text, internal: canManageSharing ? !shareWithClient : undefined });
       if (!result.success) {
         toast.error(result.message);
         return;
       }
       setText("");
+      setShareWithClient(false);
       router.refresh();
     });
   }
@@ -161,7 +184,7 @@ export function TaskComments({
         ) : (
           <ul className="space-y-4">
             {comments.map((c) => (
-              <Comment key={c.id} comment={c} viewerId={viewerId} isAdmin={isAdmin} />
+              <Comment key={c.id} comment={c} viewerId={viewerId} isAdmin={isAdmin} canManageSharing={canManageSharing} />
             ))}
           </ul>
         )}
@@ -179,6 +202,12 @@ export function TaskComments({
               }
             }}
           />
+          {canManageSharing && (
+            <label className="flex cursor-pointer items-center gap-2 text-xs">
+              <Checkbox checked={shareWithClient} onCheckedChange={(v) => setShareWithClient(v === true)} />
+              Visible to client
+            </label>
+          )}
           <div className="flex items-center justify-between">
             <span className="text-[11px] text-muted-foreground">
               {text.length}/{TASK_COMMENT_MAX}

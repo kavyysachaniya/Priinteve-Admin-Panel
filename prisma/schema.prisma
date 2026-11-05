@@ -563,6 +563,8 @@ model Task {
   position    Float        @default(0)
   /// Planned effort in minutes (optional).
   estimatedMinutes Int?
+  /// Shared with the project's client. Clients see only shared tasks.
+  clientVisible Boolean @default(false)
   completedAt      DateTime?
 
   assignedToId String?
@@ -912,6 +914,8 @@ model Attachment {
   /// S3 object key (under the panel prefix). See lib/services/storage.ts.
   storageKey   String?
   uploadedById String?
+  /// Staff-only. Clients never receive internal files.
+  internal     Boolean  @default(true)
   createdAt    DateTime @default(now())
 
   @@index([entityType, entityId])
@@ -1244,6 +1248,8 @@ model TaskComment {
   authorId  String
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   body      String
+  /// Staff-only. Clients never receive internal comments.
+  internal  Boolean  @default(true)
   editedAt  DateTime?
   createdAt DateTime @default(now())
 

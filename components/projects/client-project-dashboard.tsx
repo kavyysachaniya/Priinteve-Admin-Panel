@@ -234,7 +234,7 @@ export function ClientProjectDashboard({
               </CardHeader>
               <CardContent className="pt-4 space-y-3 text-xs">
                 <div className="flex items-center justify-between py-1 border-b">
-                  <span className="text-muted-foreground">To Do / Requests</span>
+                  <span className="text-muted-foreground">To Do</span>
                   <span className="font-semibold text-foreground">{todoTasks}</span>
                 </div>
                 <div className="flex items-center justify-between py-1 border-b">

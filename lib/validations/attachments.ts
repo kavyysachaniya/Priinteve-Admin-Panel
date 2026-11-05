@@ -58,4 +58,6 @@ export const attachmentConfirmSchema = z.object({
   taskId: z.string().trim().min(1).max(40),
   key: z.string().trim().min(1).max(400),
   fileName: z.string().trim().min(1).max(200),
+  /** Staff choice; clients' files are always shared. */
+  internal: z.boolean().optional(),
 });

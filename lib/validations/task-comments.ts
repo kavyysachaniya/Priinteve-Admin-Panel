@@ -9,6 +9,8 @@ export const taskCommentSchema = z.object({
     .trim()
     .min(1, "Write a comment first")
     .max(TASK_COMMENT_MAX, `Comments can be up to ${TASK_COMMENT_MAX} characters`),
+  /** Staff choice; clients' comments are always shared. */
+  internal: z.boolean().optional(),
 });
 
 export const taskCommentEditSchema = z.object({

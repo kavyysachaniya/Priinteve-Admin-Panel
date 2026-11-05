@@ -23,6 +23,8 @@ export const taskFormSchema = z.object({
     .string()
     .regex(/^\d{0,5}$/, "Planned time must be a whole number of minutes")
     .optional(),
+  /** Shared with the project's client. */
+  clientVisible: z.boolean().optional(),
 });
 
 export type TaskFormValues = z.infer<typeof taskFormSchema>;
@@ -47,6 +49,7 @@ export function taskFormDefaults(overrides?: Partial<TaskFormValues>): TaskFormV
     tags: "",
     reminder: "",
     estimatedMinutes: "",
+    clientVisible: false,
     ...overrides,
   };
 }

@@ -17,6 +17,7 @@ const baseTask = {
   position: 1, estimatedMinutes: null, completedAt: null, tags: null, createdAt: now, updatedAt: now,
   projectId: "p1", assignedToId: "u1", createdById: "c1", createdByRole: "CLIENT",
   customerId: SECRET, orderId: SECRET, quotationId: SECRET, invoiceId: SECRET, productionJobId: SECRET, reminder: now,
+  clientVisible: true,
   futureInternalColumn: SECRET,
 };
 
@@ -28,9 +29,13 @@ const project = {
   assignedTo: secretUser,
   createdBy: { id: "s", name: SECRET },
   assignments: [{ id: "a", employeeId: "u1", assignedById: SECRET, assignedBy: { id: "s", name: SECRET }, employee: secretUser }],
-  tasks: [{ ...baseTask, assignedTo: secretUser, createdBy: { id: "s", name: "n" }, mentions: [{ employee: { id: "e", name: SECRET } }] }],
+  tasks: [
+    { ...baseTask, assignedTo: secretUser, createdBy: { id: "s", name: "n" }, mentions: [{ employee: { id: "e", name: SECRET } }] },
+    { ...baseTask, id: "hidden", title: SECRET, clientVisible: false, assignedTo: secretUser, createdBy: { id: "s", name: "n" }, mentions: [] },
+  ],
   timeEntries: [
     { id: "r", projectId: "p1", status: "RUNNING", startedAt: now, endedAt: null, durationSeconds: 0, approvedAt: null, userId: SECRET, taskId: SECRET, taskDescription: SECRET, notes: SECRET, flaggedForReview: SECRET, user: { id: SECRET, name: SECRET, email: SECRET }, task: { id: SECRET, title: SECRET } },
+    { id: "h", projectId: "p1", status: "COMPLETED", startedAt: now, endedAt: now, durationSeconds: 60, approvedAt: now, userId: "u1", taskId: "hidden", taskDescription: SECRET, notes: SECRET, flaggedForReview: SECRET, user: { id: "u1", name: "Assignee", email: SECRET }, task: { id: "hidden", title: SECRET } },
     { id: "d", projectId: "p1", status: "STOPPED", startedAt: now, endedAt: now, durationSeconds: 60, approvedAt: now, userId: "u1", taskId: "t1", taskDescription: "Shared work", notes: SECRET, flaggedForReview: SECRET, user: { id: "u1", name: "Assignee", email: SECRET }, task: { id: "t1", title: "Task" } },
   ],
   activityLogs: [{ id: "l", message: SECRET }],
@@ -48,7 +53,9 @@ assert(!JSON.stringify(redactedProject).includes(SECRET), "project detail has no
 assert.strictEqual(redactedProject.name, "P");
 assert.strictEqual(redactedProject.totalDurationSeconds, 60);
 assert.strictEqual(redactedProject.assignments[0].employee.name, "Assignee", "team names stay");
-assert.strictEqual(redactedProject.timeEntries[1].taskDescription, "Shared work", "approved work stays");
+assert.strictEqual(redactedProject.timeEntries[2].taskDescription, "Shared work", "approved work stays");
+assert.strictEqual(redactedProject.tasks.length, 1, "unshared tasks are removed");
+assert.strictEqual(redactedProject.timeEntries[1].taskDescription, null, "time on an unshared task says nothing about it");
 assert.deepStrictEqual(redactedProject.activityLogs, []);
 assert.strictEqual(redactedProject.activeTimers.length, 1, "someone is working stays");
 

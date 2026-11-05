@@ -1,5 +1,7 @@
 export const dynamic = "force-dynamic";
 
+import { redirect } from "next/navigation";
+import { roleHasPermission } from "@/lib/auth/permissions";
 import { PageHeader } from "@/components/shared/page-header";
 import { TaskForm } from "@/components/tasks/task-form";
 import { listProjects } from "@/lib/services/projects";
@@ -13,6 +15,7 @@ export default async function NewTaskPage({
   searchParams: Promise<{ projectId?: string }>;
 }) {
   const sessionUser = await requireAuth();
+  if (!roleHasPermission(sessionUser.role, "tasks:create")) redirect("/tasks");
   const params = await searchParams;
 
   const projectsData = await listProjects({ pageSize: 100 }, sessionUser);

@@ -51,7 +51,7 @@ export type ProjectListItem = Prisma.ProjectGetPayload<{
       };
     };
     tasks: {
-      select: { id: true; title: true; status: true; priority: true };
+      select: { id: true; title: true; status: true; priority: true; clientVisible: true };
     };
     timeEntries: {
       include: {
@@ -323,7 +323,7 @@ export async function listProjects(params: ListProjectsParams = {}, user?: Sessi
               },
             },
             tasks: {
-              select: { id: true, title: true, status: true, priority: true },
+              select: { id: true, title: true, status: true, priority: true, clientVisible: true },
             },
             timeEntries: {
               include: {
@@ -363,7 +363,7 @@ export async function listProjects(params: ListProjectsParams = {}, user?: Sessi
           },
         },
         tasks: {
-          select: { id: true, title: true, status: true, priority: true },
+          select: { id: true, title: true, status: true, priority: true, clientVisible: true },
         },
         timeEntries: {
           include: {
@@ -1786,7 +1786,7 @@ export async function listProjectTimeEntries(projectId: string, user?: SessionUs
     orderBy: { startedAt: "desc" },
     include: {
       user: { select: { id: true, name: true, email: true } },
-      task: { select: { id: true, title: true } },
+      task: { select: { id: true, title: true, clientVisible: true } },
     },
   });
 
@@ -1798,7 +1798,8 @@ export async function listProjectTimeEntries(projectId: string, user?: SessionUs
       endedAt: e.endedAt,
       durationSeconds: e.durationSeconds,
       status: e.status,
-      taskDescription: e.taskDescription || (e.task?.title ?? "General work"),
+      // Approved time on an unshared task still shows, but says nothing about that task.
+      taskDescription: e.taskId && !e.task?.clientVisible ? "General work" : e.taskDescription || (e.task?.title ?? "General work"),
       user: e.user ? { name: e.user.name } : null,
     }));
   }

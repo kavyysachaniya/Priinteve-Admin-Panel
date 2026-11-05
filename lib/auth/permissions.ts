@@ -144,9 +144,6 @@ const EMPLOYEE_PERMISSIONS: Permission[] = [
 const CLIENT_PERMISSIONS: Permission[] = [
   "projects:view",
   "tasks:view",
-  "tasks:create",
-  "tasks:edit",
-  "tasks:delete",
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
