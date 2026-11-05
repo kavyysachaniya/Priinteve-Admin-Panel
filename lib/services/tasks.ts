@@ -3,9 +3,10 @@ import { logActivity } from "@/lib/services/activity";
 import { createNotification } from "@/lib/services/notifications";
 import { canAccessProject } from "@/lib/auth/projects";
 import { deleteObjectQuietly } from "@/lib/services/storage";
+import { redactBoardTaskForClient, redactTaskListItemForClient } from "@/lib/auth/client-redaction";
 import type { SessionUser } from "@/lib/auth/session";
 import type { TaskFormValues } from "@/lib/validations/task";
-import type { Prisma, Task, TaskPriority, TaskStatus } from "@prisma/client";
+import type { Prisma, Task, TaskPriority, TaskStatus, UserRole } from "@prisma/client";
 
 const PAGE_SIZE = 15;
 
@@ -172,7 +173,8 @@ export async function listTasks(params: ListTasksParams, user?: SessionUser) {
       prisma.task.count({ where }),
     ]);
 
-    return { tasks, total, page, pageSize: PAGE_SIZE };
+    const visible = user?.role === "CLIENT" ? tasks.map((t) => redactTaskListItemForClient(t as TaskListItem) as typeof t) : tasks;
+    return { tasks: visible, total, page, pageSize: PAGE_SIZE };
   } catch (err) {
     console.error("Error in listTasks:", err);
     return { tasks: [], total: 0, page: 1, pageSize: PAGE_SIZE };
@@ -195,19 +197,20 @@ export async function listTasksForBoard(params: ListTasksParams, user?: SessionU
   try {
     const where = buildTaskWhere(params, user);
     if (!where) return [];
-    return await prisma.task.findMany({
+    const tasks = await prisma.task.findMany({
       where,
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
       take: 500,
       include: BOARD_INCLUDE,
     });
+    return user?.role === "CLIENT" ? tasks.map(redactBoardTaskForClient) : tasks;
   } catch (err) {
     console.error("Error in listTasksForBoard:", err);
     return [];
   }
 }
 
-export type BoardTask = Awaited<ReturnType<typeof listTasksForBoard>>[number];
+export type BoardTask = Prisma.TaskGetPayload<{ include: typeof BOARD_INCLUDE }>;
 
 /**
  * Open tasks (to do / in progress) due before `before`, overdue ones included, for the
@@ -551,6 +554,9 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
       : []),
   ]);
 
+  // Clients don't receive these links, so what they submit can't be trusted to keep them.
+  const isClient = user?.role === "CLIENT";
+
   const task = await prisma.task.update({
     where: { id },
     data: {
@@ -564,13 +570,13 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
       dueDate: data.dueDate ? new Date(data.dueDate) : null,
       dueTime: data.dueTime || null,
       assignedToId: assigneeId,
-      customerId: data.customerId || null,
-      orderId: data.orderId || null,
-      quotationId: data.quotationId || null,
-      invoiceId: data.invoiceId || null,
-      productionJobId: data.productionJobId || null,
+      customerId: isClient ? existing.customerId : data.customerId || null,
+      orderId: isClient ? existing.orderId : data.orderId || null,
+      quotationId: isClient ? existing.quotationId : data.quotationId || null,
+      invoiceId: isClient ? existing.invoiceId : data.invoiceId || null,
+      productionJobId: isClient ? existing.productionJobId : data.productionJobId || null,
       tags: data.tags || null,
-      reminder: data.reminder ? new Date(data.reminder) : null,
+      reminder: isClient ? existing.reminder : data.reminder ? new Date(data.reminder) : null,
     },
   });
 
@@ -749,7 +755,7 @@ export async function deleteTask(id: string, user?: SessionUser) {
  * Timer state for the task page: who is running a timer on this task, and whether the viewer
  * has a timer running elsewhere (it stops automatically if they start this one).
  */
-export async function getTaskTimerContext(taskId: string, viewerId: string) {
+export async function getTaskTimerContext(taskId: string, viewerId: string, viewerRole?: UserRole) {
   const [running, mine] = await Promise.all([
     prisma.projectTimeEntry.findFirst({
       where: { taskId, status: "RUNNING" },
@@ -764,7 +770,11 @@ export async function getTaskTimerContext(taskId: string, viewerId: string) {
   ]);
   return {
     running: running?.userId
-      ? { userId: running.userId, userName: running.user?.name ?? "Someone", startedAt: running.startedAt.toISOString() }
+      ? {
+          userId: viewerRole === "CLIENT" ? "" : running.userId,
+          userName: viewerRole === "CLIENT" ? "A team member" : running.user?.name ?? "Someone",
+          startedAt: running.startedAt.toISOString(),
+        }
       : null,
     elsewhere:
       mine && mine.taskId !== taskId
@@ -795,16 +805,19 @@ export async function getTaskTimeSummary(taskId: string, user: SessionUser) {
   });
 
   const now = Date.now();
-  const entries = rows.map((r) => ({
-    id: r.id,
-    userId: r.userId,
-    userName: r.user?.name ?? "Unknown",
-    startedAt: r.startedAt.toISOString(),
-    endedAt: r.endedAt?.toISOString() ?? null,
-    running: r.status === "RUNNING",
-    // A running entry counts up to now; finished ones use their stored duration.
-    seconds: r.status === "RUNNING" ? Math.max(0, Math.floor((now - r.startedAt.getTime()) / 1000)) : r.durationSeconds,
-  }));
+  const entries = rows.map((r) => {
+    const hideIdentity = user.role === "CLIENT" && r.status === "RUNNING";
+    return {
+      id: r.id,
+      userId: hideIdentity ? null : r.userId,
+      userName: hideIdentity ? "A team member" : r.user?.name ?? "Unknown",
+      startedAt: r.startedAt.toISOString(),
+      endedAt: r.endedAt?.toISOString() ?? null,
+      running: r.status === "RUNNING",
+      // A running entry counts up to now; finished ones use their stored duration.
+      seconds: r.status === "RUNNING" ? Math.max(0, Math.floor((now - r.startedAt.getTime()) / 1000)) : r.durationSeconds,
+    };
+  });
   const last = entries.find((e) => !e.running) ?? null;
   return { entries, totalSeconds: entries.reduce((sum, e) => sum + e.seconds, 0), last };
 }

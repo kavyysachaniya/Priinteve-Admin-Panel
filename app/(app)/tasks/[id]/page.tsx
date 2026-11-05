@@ -6,6 +6,7 @@ import { listTaskAttachments } from "@/lib/services/attachments";
 import { listTaskComments } from "@/lib/services/task-comments";
 import { isStorageConfigured } from "@/lib/services/storage";
 import { getSession } from "@/lib/auth/session";
+import { redactTaskDetailForClient } from "@/lib/auth/client-redaction";
 import { roleHasPermission } from "@/lib/auth/permissions";
 import { TaskWorkspace } from "@/components/tasks/task-workspace";
 import { TaskComments } from "@/components/tasks/task-comments";
@@ -23,14 +24,15 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   if (!user) redirect("/login");
 
   // Scoped to what this user may see (clients: their projects; employees: assigned projects).
-  const task = await getTaskDetail(id, user);
-  if (!task) notFound();
+  const rawTask = await getTaskDetail(id, user);
+  if (!rawTask) notFound();
+  const task = user.role === "CLIENT" ? redactTaskDetailForClient(rawTask) : rawTask;
 
   const [attachments, comments, projectsData, timer, timeSummary] = await Promise.all([
     listTaskAttachments(task.id),
     listTaskComments(task.id, user),
     listProjects({ pageSize: 100 }, user),
-    getTaskTimerContext(task.id, user.id),
+    getTaskTimerContext(task.id, user.id, user.role),
     getTaskTimeSummary(task.id, user),
   ]);
 
@@ -98,14 +100,16 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
             storageConfigured={isStorageConfigured()}
             attachments={attachments.map((a) => ({ ...a, createdAt: a.createdAt.toISOString() }))}
           />
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm font-semibold">Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ActivityTimeline items={task.activityLogs} />
-            </CardContent>
-          </Card>
+          {user.role !== "CLIENT" && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-sm font-semibold">Activity</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ActivityTimeline items={task.activityLogs} />
+              </CardContent>
+            </Card>
+          )}
         </>
       }
     />

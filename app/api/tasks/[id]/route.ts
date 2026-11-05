@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as taskService from "@/lib/services/tasks";
 import { requirePermission } from "@/lib/auth/session";
+import { redactTaskDetailForClient } from "@/lib/auth/client-redaction";
 import { toApiErrorResponse } from "@/lib/auth/api";
 import { taskFormSchema } from "@/lib/validations/task";
 
@@ -19,7 +20,7 @@ export async function GET(
       return NextResponse.json({ error: "Task not found" }, { status: 404 });
     }
 
-    return NextResponse.json(task);
+    return NextResponse.json(user.role === "CLIENT" ? redactTaskDetailForClient(task) : task);
   } catch (err) {
     return toApiErrorResponse(err);
   }
