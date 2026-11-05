@@ -1,6 +1,8 @@
 export const dynamic = "force-dynamic";
 
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getSession } from "@/lib/auth/session";
+import { roleHasPermission } from "@/lib/auth/permissions";
 import { PageHeader } from "@/components/shared/page-header";
 import { ProjectForm } from "@/components/projects/project-form";
 import { getProjectById } from "@/lib/services/projects";
@@ -13,7 +15,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const project = await getProjectById(id);
+  const user = await getSession();
+  const project = user && roleHasPermission(user.role, "projects:edit") ? await getProjectById(id, user) : null;
   if (!project) return { title: "Edit Project" };
   return { title: `Edit ${project.name} — Priinteve Business OS` };
 }
@@ -24,9 +27,12 @@ export default async function EditProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const user = await getSession();
+  if (!user) redirect("/login");
+  if (!roleHasPermission(user.role, "projects:edit")) redirect("/projects");
 
   const [project, customers, users] = await Promise.all([
-    getProjectById(id),
+    getProjectById(id, user),
     listAllActiveCustomers(),
     prisma.user.findMany({
       where: { status: "ACTIVE" },

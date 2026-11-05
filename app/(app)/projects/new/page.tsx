@@ -1,5 +1,7 @@
 export const dynamic = "force-dynamic";
 
+import { redirect } from "next/navigation";
+import { checkPermission } from "@/lib/auth/session";
 import { PageHeader } from "@/components/shared/page-header";
 import { ProjectForm } from "@/components/projects/project-form";
 import { listAllActiveCustomers } from "@/lib/services/customers";
@@ -8,6 +10,8 @@ import { prisma } from "@/lib/prisma";
 export const metadata = { title: "Create Project — Priinteve Business OS" };
 
 export default async function NewProjectPage() {
+  if (!(await checkPermission("projects:create"))) redirect("/projects");
+
   const [customers, users] = await Promise.all([
     listAllActiveCustomers(),
     prisma.user.findMany({

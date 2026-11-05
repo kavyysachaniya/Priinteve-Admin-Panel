@@ -5,6 +5,7 @@ import {
   canAccessProject,
   getVisibleProjectsQuery,
 } from "@/lib/auth/projects";
+import { redactProjectDetailForClient, redactProjectListItemForClient } from "@/lib/auth/client-redaction";
 import type { SessionUser } from "@/lib/auth/session";
 import type { ProjectFormValues, TimeEntryUpdateValues } from "@/lib/validations/project";
 import { Prisma } from "@prisma/client";
@@ -213,6 +214,11 @@ function withClientAwareMetrics<
   return { ...project, timeEntries, ...metrics };
 }
 
+function listItemForViewer<T>(project: T, user?: SessionUser): T {
+  if (user?.role !== "CLIENT") return project;
+  return redactProjectListItemForClient(project as unknown as ProjectListItem) as unknown as T;
+}
+
 export async function listProjects(params: ListProjectsParams = {}, user?: SessionUser) {
   const page = Math.max(1, params.page ?? 1);
   const pageSize = params.pageSize ?? PAGE_SIZE;
@@ -331,7 +337,7 @@ export async function listProjects(params: ListProjectsParams = {}, user?: Sessi
     const byId = new Map(pageProjectsRaw.map((p) => [p.id, p]));
     const orderedRaw = pageIds.map((id) => byId.get(id)).filter((p): p is (typeof pageProjectsRaw)[number] => Boolean(p));
 
-    const projects = orderedRaw.map((p) => withClientAwareMetrics(p, user));
+    const projects = orderedRaw.map((p) => listItemForViewer(withClientAwareMetrics(p, user), user));
 
     return {
       projects,
@@ -369,7 +375,7 @@ export async function listProjects(params: ListProjectsParams = {}, user?: Sessi
     prisma.project.count({ where }),
   ]);
 
-  const projects = projectsRaw.map((p) => withClientAwareMetrics(p, user));
+  const projects = projectsRaw.map((p) => listItemForViewer(withClientAwareMetrics(p, user), user));
 
   return {
     projects,
@@ -431,7 +437,8 @@ export async function getProjectById(id: string, user?: SessionUser): Promise<Pr
     }
   }
 
-  return withClientAwareMetrics(project, user);
+  const result = withClientAwareMetrics(project, user);
+  return user?.role === "CLIENT" ? redactProjectDetailForClient(result) : result;
 }
 
 export async function getProjectStats(user?: SessionUser) {
@@ -1791,7 +1798,7 @@ export async function listProjectTimeEntries(projectId: string, user?: SessionUs
       endedAt: e.endedAt,
       durationSeconds: e.durationSeconds,
       status: e.status,
-      taskDescription: e.taskDescription || e.notes || (e.task?.title ?? "General work"),
+      taskDescription: e.taskDescription || (e.task?.title ?? "General work"),
       user: e.user ? { name: e.user.name } : null,
     }));
   }

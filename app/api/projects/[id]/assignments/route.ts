@@ -20,6 +20,11 @@ export async function GET(
     }
 
     const assignments = await projectService.getProjectAssignments(id);
+    if (user.role === "CLIENT") {
+      return NextResponse.json(
+        assignments.map((a) => ({ employeeId: a.employeeId, employee: { id: a.employee.id, name: a.employee.name } }))
+      );
+    }
     return NextResponse.json(assignments);
   } catch (err) {
     return toApiErrorResponse(err);

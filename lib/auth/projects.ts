@@ -159,15 +159,12 @@ export function toClientProjectDto(project: {
   let totalDurationSeconds = 0;
 
   for (const entry of timeEntries) {
-    const isRunning = entry.status === "RUNNING";
-    const employeeName = entry.user?.name || "Team Member";
-    const taskDesc = entry.taskDescription || entry.notes || (entry.task?.title ?? "General work");
-
-    if (isRunning) {
-      // Live indicator only: running time never counts toward client totals until approved.
+    if (entry.status === "RUNNING") {
+      // Live indicator only: clients see that work is happening, not who or on what.
+      // Running time never counts toward client totals until approved.
       activeWorkers.push({
-        employeeName,
-        taskDescription: taskDesc,
+        employeeName: "Team member",
+        taskDescription: "Working on project",
         startedAt: new Date(entry.startedAt).toISOString(),
       });
       continue;
