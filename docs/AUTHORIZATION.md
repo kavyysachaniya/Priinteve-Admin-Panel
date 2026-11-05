@@ -47,8 +47,8 @@ sequenceDiagram
     A-->>U: error
   else valid
     A->>D: update lastLoginAt (not awaited)
-    A-->>U: set session cookie (JWT: id, role, checkedAt)
-    U->>U: window.location = callbackUrl (default /dashboard)
+    A-->>U: set session cookie (JWT: id, role, customerId, checkedAt)
+    U->>U: window.location = safeCallbackUrl(callbackUrl) (default /dashboard)
   end
 ```
 
@@ -68,7 +68,7 @@ Over HTTPS, Auth.js names the cookie `__Secure-authjs.session-token` (the name i
 
 ### 2. `auth.ts` `jwt` callback — role and status re-check
 
-The token stores `id`, `role` and `checkedAt`. Whenever the session is read (`auth()`), the callback:
+The token stores `id`, `role`, `customerId` and `checkedAt`. A `CLIENT` whose customer is `INACTIVE` can't sign in, and an existing session ends at the next re-check (`isClientAccessBlocked`). Whenever the session is read (`auth()`), the callback:
 
 1. returns `null` (signed out) if the token has no `id`;
 2. keeps the token as-is if `checkedAt` is less than 60 seconds old (`USER_RECHECK_INTERVAL_MS`);
@@ -253,8 +253,11 @@ Implemented in `lib/services/projects.ts`; details in [PROJECTS.md](./PROJECTS.m
 ## Other security notes
 
 - **Timing-safe login:** an unknown email still runs a bcrypt comparison against a dummy hash.
-- **No login rate limiting or lockout** exists in the code.
-- **`callbackUrl` is not validated.** After a successful login, `app/(auth)/login/page.tsx` sets `window.location.href` to the `callbackUrl` query parameter as-is, so a crafted link can send a user to an external site after they sign in.
+- **Login lockout is per instance.** Five failed attempts block an email for 5 minutes (`auth.ts`). The count is held in memory, so on Vercel it applies per instance and resets on a cold start. It is keyed by email only, so someone can lock a real user out.
+- **`callbackUrl` is validated.** `safeCallbackUrl()` (`lib/auth/safe-redirect.ts`) allows same-site relative paths only and otherwise uses `/dashboard`.
+- **Client data is whitelisted.** `lib/auth/client-redaction.ts` builds what `CLIENT` users receive from project and task services, the task page and `GET /api/tasks/[id]`. `getTaskDetail` itself stays unredacted because services use it for access checks, so a new display caller must redact it.
+- **Project form pages:** `/projects/new` needs `projects:create`. `/projects/[id]/edit` needs `projects:edit` and the normal project scope, so employees get a 404 on projects they aren't assigned to.
+- **Revenue chart:** `getRevenueSeriesAction` refuses `CLIENT` users.
 - **iCal feed:** `/api/calendar/feed` has no permission check of its own. Because `proxy.ts` requires a session cookie, external calendar apps that fetch the URL without the cookie are redirected to `/login` rather than receiving the feed.
 - **Task page is scoped:** `app/(app)/tasks/[id]/page.tsx` calls `getTaskDetail(id, user)`, so clients only open tasks in their own projects and employees only tasks in projects they're assigned to (or assigned to or tagged on). This replaced an earlier unscoped lookup.
 - **Comments:** `tasks:view` plus the same visibility check. Clients can comment on tasks they can see even though they can't edit team tasks. Authors edit their own comments; the author or an admin deletes.

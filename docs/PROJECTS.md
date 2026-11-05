@@ -95,7 +95,7 @@ Status is set in the project form, with two automatic changes:
 ### Role-based visibility
 - **`ADMIN`**: Sees all projects, can assign employees, edit, delete, and manage all timers.
 - **`EMPLOYEE`**: Sees only projects assigned to them via `ProjectAssignment` (or legacy `assignedToId`). Can start timers and create/update tasks on assigned projects.
-- **`CLIENT`**: Sees only projects where `project.customerId === user.customerId`. Accessing another customer's project returns 404 (does not leak existence). Client responses use a redacted DTO that hides internal notes, financial figures, hourly rates, costs, and audit logs.
+- **`CLIENT`**: Sees only projects where `project.customerId === user.customerId`. Accessing another customer's project returns 404 (does not leak existence). `listProjects` and `getProjectById` return whitelisted copies for clients (`lib/auth/client-redaction.ts`), so pages and API routes never receive internal notes, customer contact details, staff emails or audit logs. Team member names stay visible. The JSON routes further map these to `toClientProjectDto`.
 
 ## Time tracking
 
@@ -127,7 +127,7 @@ Every operation accepts `TimerOpOptions`:
 - The history is shown from the timesheet (`/api/time-entries/[id]/corrections`).
 
 ### Starting a timer from a task
-- A task card on the board (`/tasks` or the project's Tasks tab) has a Start button for admins and assigned employees. It posts `taskId` and the task title as the description to `/api/projects/[id]/timer/start`, so the entry is linked to the task. The card shows who is working and the live elapsed time; the owner can stop it from the card. Clients see only "<name> is working".
+- A task card on the board (`/tasks` or the project's Tasks tab) has a Start button for admins and assigned employees. It posts `taskId` and the task title as the description to `/api/projects/[id]/timer/start`, so the entry is linked to the task. The card shows who is working and the live elapsed time; the owner can stop it from the card. Clients see that a team member is working, never who or on what. Approved entries do show the person's name and description.
 
 ### Time approval
 - Only admins (`projects:approve_time`) can approve. A completed entry (`endedAt` set) is approved or unapproved one at a time, or in bulk with "Approve all pending" on the Timer tab. Running entries can't be approved.

@@ -83,4 +83,3 @@ Uploading a new installer replaces the record and deletes the previous object. E
 ## Known limitations
 
 - **Orphaned uploads:** an upload that is started but never confirmed leaves an unreferenced object. Add an S3 lifecycle rule to expire them if this matters.
-- **Unscoped task page:** the task detail page itself loads tasks without user scoping ([AUTHORIZATION.md](./AUTHORIZATION.md#other-security-notes)), so attachment **names** can show there. Downloads are always checked.
