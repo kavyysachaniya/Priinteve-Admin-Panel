@@ -154,7 +154,10 @@ async function run() {
     const patched = await c.patch(`/api/tasks/${taskA.id}`, { title: `Task A patched ${ts}` });
     assert.strictEqual(patched.status, 200, "client can still patch own task");
     assert(patched.body.includes(`Task A patched ${ts}`), "PATCH returns the updated task");
-    assert(!patched.body.includes(customerA.id), "PATCH response hides linked ids");
+    const patchedTask = JSON.parse(patched.body);
+    for (const key of ["customerId", "orderId", "quotationId", "invoiceId", "productionJobId", "reminder"]) {
+      assert.strictEqual(patchedTask[key], null, `PATCH response hides ${key}`);
+    }
     assertNoSecrets("PATCH /api/tasks", patched.body);
 
     // --- Employees: edit page is scoped to assigned projects ---
