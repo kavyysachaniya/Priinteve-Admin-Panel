@@ -30,6 +30,14 @@ import { getSession } from "@/lib/auth/session";
 import { roleHasPermission } from "@/lib/auth/permissions";
 import { getInstallerInfo } from "@/lib/services/companion/installer";
 import { DesktopAppCard } from "@/components/dashboard/desktop-app-card";
+import { WeeklyCompletedCard } from "@/components/tasks/weekly-completed-card";
+import { getWeeklyCompletedCounts } from "@/lib/services/tasks";
+import type { SessionUser } from "@/lib/auth/session";
+
+async function WeeklyCompletedSection({ user }: { user: SessionUser }) {
+  const weekly = await getWeeklyCompletedCounts(user);
+  return <WeeklyCompletedCard thisWeek={weekly.thisWeek} lastWeek={weekly.lastWeek} />;
+}
 
 export default async function DashboardPage() {
   const sessionUser = await getSession();
@@ -85,6 +93,8 @@ export default async function DashboardPage() {
           icon={Wallet}
         />
       </div>
+
+      {sessionUser && <WeeklyCompletedSection user={sessionUser} />}
 
       {/* Phase 2 Operational Highlights */}
       <OperationalWidgets {...phase2Data} />

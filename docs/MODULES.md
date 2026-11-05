@@ -214,6 +214,7 @@ Services live in `lib/services/`, actions in `lib/actions/`, and module componen
 - **Done checkbox.** Ticking the box on a card (or "Mark Complete" on the task page) completes the task and moves it to Completed. Unticking reopens it as To Do. It uses `toggleTaskStatusAction`, so the usual rules apply.
 - **Layout.** `/tasks` uses the full screen width (`AppShell` drops the 1400 px limit for that route), and the board columns stretch evenly to fill it, scrolling sideways only on narrow screens.
 - **Move to another status.** Each card has a "Move to…" menu (the ⋯ button) next to drag and drop. It calls `moveTaskAction`, so the same rules apply, and it works with a click or on touch screens. The task page has a Status field too.
+- **Completed column and weekly history.** The board's Completed column shows only tasks completed this week (Monday 00:00 to Sunday, `APP_TIMEZONE`, default India), so it clears every Monday with no scheduled job. Older tasks stay in the list view's Completed filter and at `/tasks/weekly`, which groups a week by project and by person. Clients see their shared tasks by project only, with no per-person breakdown. The Tasks page, staff dashboard and client dashboard show this week's count against last week's. Reopening a task removes it from its week.
 - **Add a task in any status.** The "+" in a column header opens the create dialog with that status. Clients can't add tasks.
 - **Timer on a task.**
   - The panel shows the running clock, with Stop for your own timer.

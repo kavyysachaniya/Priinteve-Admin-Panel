@@ -6,6 +6,7 @@ import { deleteObjectQuietly } from "@/lib/services/storage";
 import { redactBoardTaskForClient, redactTaskListItemForClient } from "@/lib/auth/client-redaction";
 import type { SessionUser } from "@/lib/auth/session";
 import type { TaskFormValues } from "@/lib/validations/task";
+import { currentWeekKey, groupWeeklyCompleted, shiftWeek, weekRange } from "@/lib/week";
 import type { Prisma, Task, TaskPriority, TaskStatus, UserRole } from "@prisma/client";
 
 const PAGE_SIZE = 15;
@@ -236,8 +237,14 @@ export async function listTasksForBoard(params: ListTasksParams, user?: SessionU
   try {
     const where = buildTaskWhere(params, user);
     if (!where) return [];
+    // The Completed column clears each Monday; older tasks stay in the list view and weekly history.
     const tasks = await prisma.task.findMany({
-      where,
+      where: {
+        AND: [
+          where,
+          { OR: [{ status: { not: "COMPLETED" } }, { completedAt: { gte: weekRange(currentWeekKey()).from } }] },
+        ],
+      },
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
       take: 500,
       include: BOARD_INCLUDE,
@@ -250,6 +257,52 @@ export async function listTasksForBoard(params: ListTasksParams, user?: SessionU
 }
 
 export type BoardTask = Prisma.TaskGetPayload<{ include: typeof BOARD_INCLUDE }>;
+
+function completedInWeekWhere(weekKey: string, user: SessionUser, params: Pick<ListTasksParams, "projectId">) {
+  const visible = buildTaskWhere(params, user);
+  if (!visible) return null;
+  const { from, to } = weekRange(weekKey);
+  return { AND: [visible, { status: "COMPLETED" as const, completedAt: { gte: from, lt: to } }] };
+}
+
+/** Tasks completed this week and last, among the tasks this user can already see. */
+export async function getWeeklyCompletedCounts(user: SessionUser, params: Pick<ListTasksParams, "projectId"> = {}) {
+  const week = currentWeekKey();
+  const countWeek = async (key: string) => {
+    const where = completedInWeekWhere(key, user, params);
+    return where ? prisma.task.count({ where }) : 0;
+  };
+  const [thisWeek, lastWeek] = await Promise.all([countWeek(week), countWeek(shiftWeek(week, -1))]);
+  return { thisWeek, lastWeek };
+}
+
+/** One week's completed tasks, by project and (staff only) by person. */
+export async function getWeeklyCompletedReport(weekKey: string, user: SessionUser, params: Pick<ListTasksParams, "projectId"> = {}) {
+  const where = completedInWeekWhere(weekKey, user, params);
+  const previous = completedInWeekWhere(shiftWeek(weekKey, -1), user, params);
+  const [tasks, lastWeekTotal] = await Promise.all([
+    where
+      ? prisma.task.findMany({
+          where,
+          orderBy: { completedAt: "desc" },
+          take: 1000,
+          select: {
+            id: true,
+            title: true,
+            completedAt: true,
+            assignedTo: { select: { id: true, name: true } },
+            project: { select: { id: true, name: true } },
+          },
+        })
+      : [],
+    previous ? prisma.task.count({ where: previous }) : 0,
+  ]);
+  return {
+    total: tasks.length,
+    lastWeekTotal,
+    ...groupWeeklyCompleted(tasks, { includePeople: user.role !== "CLIENT" }),
+  };
+}
 
 /**
  * Open tasks (to do / in progress) due before `before`, overdue ones included, for the

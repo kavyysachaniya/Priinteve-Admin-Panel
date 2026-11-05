@@ -8,7 +8,8 @@ import { TaskBoard } from "@/components/tasks/task-board";
 import { TaskCreateDialog } from "@/components/tasks/task-create-dialog";
 import { TableFilterSelect } from "@/components/shared/table-filter-select";
 import { TablePagination } from "@/components/shared/table-pagination";
-import { listTasks, listTasksForBoard } from "@/lib/services/tasks";
+import { getWeeklyCompletedCounts, listTasks, listTasksForBoard } from "@/lib/services/tasks";
+import { WeeklyCompletedCard } from "@/components/tasks/weekly-completed-card";
 import { listProjects } from "@/lib/services/projects";
 import { requireAuth } from "@/lib/auth/session";
 import { Plus, User, AtSign, CheckSquare, LayoutGrid, List } from "lucide-react";
@@ -43,10 +44,11 @@ export default async function TasksPage({
     taggedMe: currentFilter === "tagged",
   };
 
-  const [boardTasks, listData, projectsData] = await Promise.all([
+  const [boardTasks, listData, projectsData, weekly] = await Promise.all([
     isBoard ? listTasksForBoard(baseParams, sessionUser) : Promise.resolve([]),
     isBoard ? Promise.resolve(null) : listTasks({ ...baseParams, status: params.status as TaskStatus, page }, sessionUser),
     isBoard ? listProjects({ pageSize: 100 }, sessionUser) : Promise.resolve(null),
+    getWeeklyCompletedCounts(sessionUser),
   ]);
   const projects = (projectsData?.projects ?? []).map((p) => ({ id: p.id, name: p.name }));
 
@@ -92,6 +94,8 @@ export default async function TasksPage({
           </div>
         }
       />
+
+      <WeeklyCompletedCard thisWeek={weekly.thisWeek} lastWeek={weekly.lastWeek} />
 
       {/* Employee Quick Filters: All, Assigned to Me, Tagged Me (Spec 7) */}
       {!isClient && (

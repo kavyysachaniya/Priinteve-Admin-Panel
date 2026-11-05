@@ -565,6 +565,8 @@ model Task {
   estimatedMinutes Int?
   /// Shared with the project's client. Clients see only shared tasks.
   clientVisible Boolean @default(false)
+
+  @@index([completedAt])
   completedAt      DateTime?
 
   assignedToId String?

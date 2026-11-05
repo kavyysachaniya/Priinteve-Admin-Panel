@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -89,6 +90,11 @@ function Column({
         <span className="rounded-full bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">
           {tasks.length}
         </span>
+        {status === "COMPLETED" && (
+          <Link href="/tasks/weekly" className="text-[11px] text-muted-foreground hover:text-primary hover:underline">
+            This week · History
+          </Link>
+        )}
         {onAdd && (
           <button
             type="button"

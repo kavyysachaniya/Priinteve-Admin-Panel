@@ -14,6 +14,8 @@ import type { ProjectPriority, ProjectStatus } from "@prisma/client";
 
 import { requireAuth } from "@/lib/auth/session";
 import { ClientProjectDashboard } from "@/components/projects/client-project-dashboard";
+import { WeeklyCompletedCard } from "@/components/tasks/weekly-completed-card";
+import { getWeeklyCompletedCounts } from "@/lib/services/tasks";
 
 export const metadata = { title: "Projects — Priinteve Business OS" };
 
@@ -58,7 +60,13 @@ export default async function ProjectsPage({
   ]);
 
   if (sessionUser.role === "CLIENT") {
-    return <ClientProjectDashboard projects={data.projects} />;
+    const weekly = await getWeeklyCompletedCounts(sessionUser);
+    return (
+      <div className="space-y-6">
+        <WeeklyCompletedCard thisWeek={weekly.thisWeek} lastWeek={weekly.lastWeek} />
+        <ClientProjectDashboard projects={data.projects} />
+      </div>
+    );
   }
 
   return (

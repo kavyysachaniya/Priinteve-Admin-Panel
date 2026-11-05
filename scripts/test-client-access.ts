@@ -128,6 +128,7 @@ async function run() {
       ["/projects", projectA.name],
       [`/projects/${projectA.id}`, projectA.name],
       ["/tasks", taskA.title],
+      ["/tasks/weekly", ""],
       [`/tasks/${taskA.id}`, `Shared comment ${ts}`],
       [`/tasks/${taskHidden.id}`, ""],
       [`/api/projects/${projectA.id}/time-entries`, ""],
