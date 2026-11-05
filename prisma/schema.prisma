@@ -565,8 +565,6 @@ model Task {
   estimatedMinutes Int?
   /// Shared with the project's client. Clients see only shared tasks.
   clientVisible Boolean @default(false)
-
-  @@index([completedAt])
   completedAt      DateTime?
 
   assignedToId String?
@@ -610,6 +608,7 @@ model Task {
   @@index([customerId])
   @@index([projectId])
   @@index([createdById])
+  @@index([completedAt])
   @@index([assignedToId])
   @@index([status, position])
 }
@@ -992,7 +991,7 @@ model CompanySettings {
   setupCompletedAt DateTime?
   id String @id @default(cuid())
 
-  name    String  @default("Priinteve")
+  name    String  @default("Your Company")
   logoUrl String?
   tagline String?
 

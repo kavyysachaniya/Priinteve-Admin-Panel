@@ -55,6 +55,10 @@ Cleanup:
 - Refuses to clean up if a test journal entry falls inside a `CLOSED` accounting period, or if a test customer has orders.
 - Numbering sequences are not rolled back, so each run uses up quotation, invoice and journal numbers.
 
+### Task sharing script
+
+`npx tsx scripts/test-task-sharing.ts` writes to the database and removes its data afterwards. It covers due reminders, moving tasks between customers, changing a project's customer, notifications, file keys, and employee access.
+
 ### Weekly task scripts
 
 - `npx tsx scripts/test-week.ts` needs no database. It pins the Monday boundary in India time.

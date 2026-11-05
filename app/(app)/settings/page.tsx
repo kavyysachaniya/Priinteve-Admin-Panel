@@ -2,7 +2,7 @@ import { Separator } from "@/components/ui/separator";
 import { PageHeader } from "@/components/shared/page-header";
 import { CompanySettingsForm } from "@/components/settings/company-settings-form";
 import { NumberingForm } from "@/components/settings/numbering-form";
-import { getCompanySettings } from "@/lib/services/settings";
+import { getCompanySettingsForEditing } from "@/lib/services/settings";
 import { getNumberingSequences } from "@/lib/services/numbering";
 import { getBrandAssetUrls } from "@/lib/services/branding";
 import { BrandingForm } from "@/components/settings/branding-form";
@@ -25,7 +25,7 @@ export default async function SettingsPage() {
     redirect("/dashboard");
   }
 
-  const [settings, sequences, assets] = await Promise.all([getCompanySettings(), getNumberingSequences(), getBrandAssetUrls()]);
+  const [settings, sequences, assets] = await Promise.all([getCompanySettingsForEditing(), getNumberingSequences(), getBrandAssetUrls()]);
   const quotationSeq = sequences.find((s) => s.key === "quotation")!;
   const invoiceSeq = sequences.find((s) => s.key === "invoice")!;
 

@@ -1,4 +1,5 @@
 import type { CompanySettings, Customer } from "@prisma/client";
+import type { BrandAssetUrls } from "@/lib/services/branding";
 
 export interface DocumentPreviewItem {
   name: string;
@@ -30,7 +31,7 @@ export interface DocumentPreviewData {
   paymentTerms?: string | null;
   company: CompanySettings;
   /** Image URLs from getBrandAssetUrls(). */
-  assets: Record<"logo" | "favicon" | "signature" | "stamp", string | null>;
+  assets: BrandAssetUrls;
   /** Invoice-only payment context. */
   amountPaidPaise?: number;
 }

@@ -566,6 +566,11 @@ export async function updateProject(id: string, values: ProjectFormValues, userI
 
   const now = new Date();
 
+  // Sharing never carries over to a different customer: staff must choose again.
+  if ((values.customerId || null) !== existing.customerId) {
+    await prisma.task.updateMany({ where: { projectId: id, clientVisible: true }, data: { clientVisible: false } });
+  }
+
   // If status is transitioning to COMPLETED, stop any running timers and complete paused sessions
   if (values.status === "COMPLETED" && existing.status !== "COMPLETED") {
     for (const running of existing.timeEntries) {

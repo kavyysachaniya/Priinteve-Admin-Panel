@@ -23,6 +23,13 @@ for (const bad of [undefined, "", "garbage", "2026-13-40"]) {
   assert.strictEqual(weekKeyOf(bad, now, TZ), "2026-11-02", `${bad} falls back to this week`);
 }
 
+assert.strictEqual(weekKeyOf("2030-01-07", now, TZ), "2026-11-02", "future weeks fall back to this week");
+assert.strictEqual(weekKeyOf("2026-02-31", now, TZ), "2026-11-02", "dates that don't exist fall back to this week");
+
+const justAfterMidnight = ist("2026-11-02T00:10:00");
+const onBoundary = groupWeeklyCompleted([{ id: "x", title: "X", completedAt: justAfterMidnight, assignedTo: null, project: null }], { includePeople: false });
+assert.strictEqual(onBoundary.byProject[0].tasks[0].completedOn, "2026-11-02", "completion day is in India time, even on a UTC server");
+
 const rows = [
   { id: "1", title: "A", completedAt: now, assignedTo: { id: "u1", name: "Asha" }, project: { id: "p1", name: "Alpha" } },
   { id: "2", title: "B", completedAt: now, assignedTo: { id: "u1", name: "Asha" }, project: { id: "p2", name: "Beta" } },

@@ -1,5 +1,6 @@
-// One-off after the sharing columns are added. New columns default to staff-only, so what clients
-// created themselves must be marked shared or it would vanish from their view. Safe to re-run.
+// Run ONCE, straight after the sharing columns are added. New columns default to staff-only, so what
+// clients created themselves must be marked shared or it would vanish from their view. Don't re-run:
+// it would re-share anything staff have since made internal.
 import { prisma } from "../lib/prisma";
 
 async function run() {

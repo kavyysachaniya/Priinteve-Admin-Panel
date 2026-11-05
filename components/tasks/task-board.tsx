@@ -148,9 +148,7 @@ export function TaskBoard({
   const router = useRouter();
   const [addStatus, setAddStatus] = useState<TaskStatus | null>(null);
   const [addSeq, setAddSeq] = useState(0);
-  // Clients can only raise new requests (To Do); everyone else can add to any column.
-  const canAddIn = (status: TaskStatus) =>
-    Boolean(projects?.length) && viewer.role !== "CLIENT" && Boolean(status);
+  const canAdd = Boolean(projects?.length) && viewer.role !== "CLIENT";
   const [cols, setCols] = useState<Columns>(() => groupByStatus(tasks));
   const [activeId, setActiveId] = useState<string | null>(null);
   const snapshot = useRef<Columns>(cols);
@@ -272,7 +270,7 @@ export function TaskBoard({
             tasks={cols[c.status]}
             viewer={viewer}
             onAdd={
-              canAddIn(c.status)
+              canAdd
                 ? () => {
                     setAddSeq((n) => n + 1);
                     setAddStatus(c.status);

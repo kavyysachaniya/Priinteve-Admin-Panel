@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { clientTaskWhere } from "@/lib/auth/task-sharing";
 
 export async function createNotification({
   userId,
@@ -110,9 +111,14 @@ export async function ensureDueNotifications(userId: string, now = new Date()) {
     const todayKey = new Date(now.getTime() + utcOffsetMinutes() * 60_000).toISOString().slice(0, 10);
     const today = Date.parse(`${todayKey}T00:00:00Z`);
 
+    const viewer = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, customerId: true } });
+    if (!viewer) return;
+    if (viewer.role === "CLIENT" && !viewer.customerId) return;
+
     const tasks = await prisma.task.findMany({
       where: {
         assignedToId: userId,
+        ...(viewer.role === "CLIENT" ? clientTaskWhere(viewer.customerId as string) : {}),
         status: { in: ["TODO", "IN_PROGRESS"] },
         dueDate: { gte: new Date(today - dayMs), lte: new Date(today + dayMs) },
       },

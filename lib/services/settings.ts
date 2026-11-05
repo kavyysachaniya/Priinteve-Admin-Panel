@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import type { CompanySettings, Prisma } from "@prisma/client";
 
+export const DEFAULT_COMPANY_NAME = "Your Company";
+
 const DEFAULT_SETTINGS: CompanySettings = {
   id: "default",
-  name: "Your Company",
+  name: DEFAULT_COMPANY_NAME,
   tagline: null,
   logoUrl: null,
   addressLine1: "",
@@ -43,6 +45,11 @@ export async function getCompanySettings(): Promise<CompanySettings> {
     console.error("Error fetching company settings:", err);
     return DEFAULT_SETTINGS;
   }
+}
+
+/** For forms that save settings: fails on a database error rather than showing blank details to overwrite. */
+export async function getCompanySettingsForEditing(): Promise<CompanySettings> {
+  return (await prisma.companySettings.findFirst()) ?? prisma.companySettings.create({ data: DEFAULT_SETTINGS });
 }
 
 export async function updateCompanySettings(data: Prisma.CompanySettingsUpdateInput) {

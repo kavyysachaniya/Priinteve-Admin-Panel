@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAuth } from "@/lib/auth/session";
 import { getWeeklyCompletedReport } from "@/lib/services/tasks";
 import { formatDate } from "@/lib/format";
-import { currentWeekKey, shiftWeek, weekKeyOf, weekRange, type WeeklyGroup } from "@/lib/week";
+import { currentWeekKey, dayKeyToDate, shiftWeek, weekKeyOf, weekLastDay, type WeeklyGroup } from "@/lib/week";
 
 export const metadata = { title: "Weekly Task History" };
 
@@ -30,7 +30,7 @@ function GroupCard({ title, groups }: { title: string; groups: WeeklyGroup[] }) 
                   <Link href={`/tasks/${task.id}`} className="min-w-0 truncate text-primary hover:underline">
                     {task.title}
                   </Link>
-                  <span className="shrink-0 text-muted-foreground">{formatDate(task.completedAt)}</span>
+                  <span className="shrink-0 text-muted-foreground">{task.completedOn ? formatDate(dayKeyToDate(task.completedOn)) : "—"}</span>
                 </li>
               ))}
             </ul>
@@ -46,8 +46,6 @@ export default async function WeeklyTaskHistoryPage({ searchParams }: { searchPa
   const params = await searchParams;
   const week = weekKeyOf(params.week);
   const isCurrent = week === currentWeekKey();
-  const range = weekRange(week);
-  const lastDay = new Date(range.to.getTime() - 1);
   const report = await getWeeklyCompletedReport(week, user);
 
   return (
@@ -55,7 +53,7 @@ export default async function WeeklyTaskHistoryPage({ searchParams }: { searchPa
       <PageHeader
         backHref="/tasks"
         title="Weekly Task History"
-        description={`Tasks completed ${formatDate(range.from)} to ${formatDate(lastDay)}: ${report.total}, against ${report.lastWeekTotal} the week before.`}
+        description={`Tasks completed ${formatDate(dayKeyToDate(week))} to ${formatDate(dayKeyToDate(weekLastDay(week)))}: ${report.total}, against ${report.lastWeekTotal} the week before.`}
         actions={
           <div className="flex items-center gap-2">
             <Button asChild size="sm" variant="outline">

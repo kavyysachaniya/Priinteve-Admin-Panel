@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Inter, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +22,7 @@ const geistMono = Geist_Mono({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
+  await connection();
   const { name, faviconUrl } = await getBranding();
   return {
     title: { default: name, template: `%s · ${name}` },
@@ -30,6 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Every page shows the company's branding, so none may be frozen at build time.
+  await connection();
   const branding = await getBranding();
   const themeCss = brandThemeCss(branding.brandColor);
   return (

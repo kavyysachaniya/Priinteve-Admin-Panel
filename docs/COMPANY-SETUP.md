@@ -5,7 +5,7 @@ How a company sets up its details and letterhead, how sharing with clients works
 ## First-time setup
 
 1. Sign in as an admin. Until setup is finished, the dashboard sends admins to `/setup`.
-2. **Company, tax and bank:** fill in the details and select **Save**.
+2. **Company, tax and bank:** fill in the details and select **Save and continue**.
 3. **Branding and letterhead:** upload a logo, browser tab icon, signature and stamp, and pick a main colour. The letterhead preview updates after each change.
 4. Select **Finish setup**.
 
@@ -46,6 +46,7 @@ Change a rule in this one place, and its test will tell you if something else de
 
 | Rule | Code | Test |
 |---|---|---|
+| When a client may know about a task | `lib/auth/task-sharing.ts` | `scripts/test-task-sharing.ts` |
 | What clients may receive | `lib/auth/client-redaction.ts` | `scripts/test-client-redaction.ts`, `scripts/test-client-access.ts` |
 | What clients may do | `CLIENT_PERMISSIONS` in `lib/auth/permissions.ts`, `assertNotClient` in `lib/services/tasks.ts` | `scripts/test-client-access.ts` |
 | Comment visibility and notifications | `lib/services/task-comments.ts` | `scripts/test-client-access.ts` |
@@ -56,11 +57,16 @@ Change a rule in this one place, and its test will tell you if something else de
 | Who can fetch images | `app/api/branding/[kind]/route.ts` | `scripts/test-branding-access.ts` |
 | Login redirect | `lib/auth/safe-redirect.ts` | `scripts/test-login-hardening.ts` |
 
-## Updating a database that existed before these features
+## Updating the Priinteve database
 
-Run these once, after `npm run db:push`. Both are safe to re-run.
+Do these in order, once, when these features first go live. **Don't re-run the scripts**: the first would re-share anything staff have since made internal, and the second is for Priinteve only.
 
-```bash
-npx tsx scripts/backfill-client-visibility.ts
-npx tsx scripts/backfill-branding.ts
-```
+1. Merge and deploy, which applies the schema. Until step 2 finishes, clients don't see tasks they created, and admins are sent to `/setup`, so do step 2 straight away.
+2. Run:
+
+   ```bash
+   npx tsx scripts/backfill-client-visibility.ts
+   npx tsx scripts/backfill-branding.ts
+   ```
+
+3. Share existing tasks with clients where you want them to see them.

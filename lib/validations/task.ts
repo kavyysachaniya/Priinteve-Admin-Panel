@@ -49,7 +49,6 @@ export function taskFormDefaults(overrides?: Partial<TaskFormValues>): TaskFormV
     tags: "",
     reminder: "",
     estimatedMinutes: "",
-    clientVisible: false,
     ...overrides,
   };
 }

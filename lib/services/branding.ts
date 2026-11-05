@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
-import { getCompanySettings, updateCompanySettings } from "@/lib/services/settings";
+import { DEFAULT_COMPANY_NAME, getCompanySettings, getCompanySettingsForEditing, updateCompanySettings } from "@/lib/services/settings";
 import { sniffImageType, validateBrandAsset, type BrandAssetKind } from "@/lib/branding";
 
 // Company branding: name, colour and images. Images are small (2 MB at most) and live in the
@@ -39,7 +39,7 @@ export const getBranding = cache(async (): Promise<Branding> => {
     };
   } catch (err) {
     console.error("Error fetching branding:", err);
-    return { name: "Business OS", tagline: null, brandColor: null, logoUrl: null, faviconUrl: null };
+    return { name: DEFAULT_COMPANY_NAME, tagline: null, brandColor: null, logoUrl: null, faviconUrl: null };
   }
 });
 
@@ -64,9 +64,17 @@ export async function setBrandColor(brandColor: string | null) {
 }
 
 export async function completeCompanySetup() {
+  const settings = await getCompanySettingsForEditing();
+  if (settings.name === DEFAULT_COMPANY_NAME) throw new Error("Save your company's name before finishing setup.");
   await updateCompanySettings({ setupCompletedAt: new Date() });
 }
 
+/** A database error counts as complete, so it can never send an admin to a blank setup form. */
 export async function isCompanySetupComplete() {
-  return Boolean((await getCompanySettings()).setupCompletedAt);
+  try {
+    return Boolean((await getCompanySettingsForEditing()).setupCompletedAt);
+  } catch (err) {
+    console.error("Error checking company setup:", err);
+    return true;
+  }
 }

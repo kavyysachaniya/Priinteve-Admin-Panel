@@ -62,7 +62,7 @@ function LoginForm() {
         <Input
           id="email"
           type="email"
-          placeholder="you@priinteve.com"
+          placeholder="you@company.com"
           autoComplete="email"
           autoFocus
           {...form.register("email")}

@@ -38,9 +38,8 @@ export async function updateCompanySettingsAction(values: CompanySettingsFormVal
       quotationTerms: data.quotationTerms || null,
       invoiceTerms: data.invoiceTerms || null,
     });
-    revalidatePath("/settings");
-    revalidatePath("/quotations");
-    revalidatePath("/invoices");
+    // The company's name shows on every page.
+    revalidatePath("/", "layout");
     return { success: true };
   } catch (err) {
     return { success: false, message: friendlyError(err) };

@@ -1,4 +1,4 @@
-import { isDateKey, resolveRange, TIMESHEET_TZ, type DateRange } from "@/lib/timesheet";
+import { dayKeyInZone, isDateKey, resolveRange, TIMESHEET_TZ, type DateRange } from "@/lib/timesheet";
 
 // Weeks run Monday to Sunday in the business time zone, and are named by their Monday (YYYY-MM-DD).
 // "This week" is worked out when a page loads, so nothing has to run on Monday morning.
@@ -12,12 +12,20 @@ export function currentWeekKey(now = new Date(), tz = TIMESHEET_TZ): string {
   return resolveRange("this_week", {}, now, tz).fromKey;
 }
 
-/** The week containing `raw` (any date), or this week if `raw` isn't a real date. */
+/** The week containing `raw` (any date). A missing, unreal or future date means this week. */
 export function weekKeyOf(raw: string | null | undefined, now = new Date(), tz = TIMESHEET_TZ): string {
-  if (!raw || !isDateKey(raw) || toKey(utcDay(raw)) !== raw) return currentWeekKey(now, tz);
+  const current = currentWeekKey(now, tz);
+  if (!raw || !isDateKey(raw) || toKey(utcDay(raw)) !== raw) return current;
   const weekday = (new Date(utcDay(raw)).getUTCDay() + 6) % 7; // Monday = 0
-  return toKey(utcDay(raw) - weekday * DAY_MS);
+  const week = toKey(utcDay(raw) - weekday * DAY_MS);
+  return week > current ? current : week;
 }
+
+/** A week's last day, YYYY-MM-DD. */
+export const weekLastDay = (weekKey: string) => toKey(utcDay(weekKey) + 6 * DAY_MS);
+
+/** Shows a calendar day as written, whatever time zone the server runs in. */
+export const dayKeyToDate = (dayKey: string) => new Date(`${dayKey}T12:00:00Z`);
 
 export function shiftWeek(weekKey: string, weeks: number): string {
   return toKey(utcDay(weekKey) + weeks * 7 * DAY_MS);
@@ -25,7 +33,7 @@ export function shiftWeek(weekKey: string, weeks: number): string {
 
 /** Start is inclusive and end is exclusive. */
 export function weekRange(weekKey: string, now = new Date(), tz = TIMESHEET_TZ): DateRange {
-  return resolveRange("custom", { from: weekKey, to: toKey(utcDay(weekKey) + 6 * DAY_MS) }, now, tz);
+  return resolveRange("custom", { from: weekKey, to: weekLastDay(weekKey) }, now, tz);
 }
 
 interface CompletedTaskRow {
@@ -39,7 +47,8 @@ interface CompletedTaskRow {
 export interface WeeklyTask {
   id: string;
   title: string;
-  completedAt: string | null;
+  /** The day it was completed in the business time zone, YYYY-MM-DD. */
+  completedOn: string | null;
   projectName: string | null;
 }
 
@@ -57,7 +66,7 @@ function groupBy(tasks: CompletedTaskRow[], keyOf: (t: CompletedTaskRow) => { id
     group.tasks.push({
       id: t.id,
       title: t.title,
-      completedAt: t.completedAt?.toISOString() ?? null,
+      completedOn: t.completedAt ? dayKeyInZone(t.completedAt) : null,
       projectName: t.project?.name ?? null,
     });
     groups.set(id, group);

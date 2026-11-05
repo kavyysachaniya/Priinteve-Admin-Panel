@@ -12,7 +12,15 @@ import { Field, FormSection } from "@/components/shared/field";
 import { companySettingsFormSchema, type CompanySettingsFormValues } from "@/lib/validations/settings";
 import { updateCompanySettingsAction } from "@/lib/actions/settings";
 
-export function CompanySettingsForm({ defaultValues }: { defaultValues: CompanySettingsFormValues }) {
+export function CompanySettingsForm({
+  defaultValues,
+  saveLabel = "Save Settings",
+  onSaved,
+}: {
+  defaultValues: CompanySettingsFormValues;
+  saveLabel?: string;
+  onSaved?: () => void;
+}) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
@@ -42,6 +50,7 @@ export function CompanySettingsForm({ defaultValues }: { defaultValues: CompanyS
     }
     toast.success("Settings saved successfully");
     router.refresh();
+    onSaved?.();
   }
 
   return (
@@ -129,7 +138,7 @@ export function CompanySettingsForm({ defaultValues }: { defaultValues: CompanyS
 
       <div className="flex justify-end">
         <Button type="submit" disabled={submitting}>
-          {submitting ? "Saving…" : "Save Settings"}
+          {submitting ? "Saving…" : saveLabel}
         </Button>
       </div>
     </form>

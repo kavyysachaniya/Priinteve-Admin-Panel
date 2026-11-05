@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/services/activity";
 import { createNotification } from "@/lib/services/notifications";
-import { getTaskDetail, listTaskStaffRecipients } from "@/lib/services/tasks";
+import { getTaskDetail, listTaskStaffRecipients, withoutClientsWhoCantSee } from "@/lib/services/tasks";
 
 // Comments follow the task: anyone who can see a task (getTaskDetail applies the client,
 // employee and admin scoping) can read and post. Only the author edits; the author or an
@@ -66,22 +66,20 @@ export async function addTaskComment(user: SessionUser, input: { taskId: string;
   if (user.role === "CLIENT") {
     for (const id of await listTaskStaffRecipients(task)) recipients.add(id);
   }
-  const clientCanSee = !internal && task.clientVisible;
-  if (clientCanSee && task.project?.customerId) {
+  if (!internal && task.clientVisible && task.project?.customerId) {
     const clients = await prisma.user.findMany({
       where: { role: "CLIENT", status: "ACTIVE", customerId: task.project.customerId },
       select: { id: true },
     });
     for (const c of clients) recipients.add(c.id);
-  } else if (!clientCanSee) {
-    const clients = await prisma.user.findMany({ where: { id: { in: [...recipients] }, role: "CLIENT" }, select: { id: true } });
-    for (const c of clients) recipients.delete(c.id);
   }
-  recipients.delete(user.id);
+  // An internal comment is hidden from clients however visible its task is.
+  const audience = await withoutClientsWhoCantSee([...recipients], internal ? { clientVisible: false, project: null } : task);
+  const notify = audience.filter((id) => id !== user.id);
 
   const preview = input.body.length > 120 ? `${input.body.slice(0, 117)}…` : input.body;
   await Promise.all(
-    [...recipients].map((userId) =>
+    notify.map((userId) =>
       createNotification({
         userId,
         title: "New comment on a task",

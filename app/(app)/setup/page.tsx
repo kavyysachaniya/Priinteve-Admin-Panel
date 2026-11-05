@@ -3,12 +3,11 @@ export const dynamic = "force-dynamic";
 import type { Customer } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
-import { CompanySettingsForm } from "@/components/settings/company-settings-form";
 import { BrandingForm } from "@/components/settings/branding-form";
 import { DocumentPreview } from "@/components/documents/document-preview";
 import { SetupWizard } from "@/components/setup/setup-wizard";
 import { checkPermission } from "@/lib/auth/session";
-import { getCompanySettings } from "@/lib/services/settings";
+import { getCompanySettingsForEditing } from "@/lib/services/settings";
 import { getBrandAssetUrls } from "@/lib/services/branding";
 import { companySettingsToFormValues } from "@/lib/validations/settings";
 import type { DocumentPreviewData } from "@/lib/types/document";
@@ -17,7 +16,7 @@ export const metadata = { title: "Set up your company" };
 
 export default async function SetupPage() {
   if (!(await checkPermission("settings:edit"))) redirect("/dashboard");
-  const [company, assets] = await Promise.all([getCompanySettings(), getBrandAssetUrls()]);
+  const [company, assets] = await Promise.all([getCompanySettingsForEditing(), getBrandAssetUrls()]);
 
   const sample: DocumentPreviewData = {
     kind: "Invoice",
@@ -41,7 +40,7 @@ export default async function SetupPage() {
     <div className="mx-auto max-w-4xl">
       <PageHeader title="Set up your company" description="Add your details and letterhead. You can change all of this later in Settings." />
       <SetupWizard
-        companyStep={<CompanySettingsForm defaultValues={companySettingsToFormValues(company)} />}
+        companyDefaults={companySettingsToFormValues(company)}
         brandingStep={
           <div className="space-y-6">
             <BrandingForm assets={assets} brandColor={company.brandColor} />

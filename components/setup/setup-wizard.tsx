@@ -4,12 +4,17 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { CompanySettingsForm } from "@/components/settings/company-settings-form";
 import { completeSetupAction } from "@/lib/actions/branding";
+import type { CompanySettingsFormValues } from "@/lib/validations/settings";
 
 const STEPS = ["Company, tax and bank", "Branding and letterhead"] as const;
 
-/** Two steps with the existing settings forms as slots, so setup and Settings can't drift apart. */
-export function SetupWizard({ companyStep, brandingStep }: { companyStep: React.ReactNode; brandingStep: React.ReactNode }) {
+/**
+ * Two steps reusing the Settings forms, so setup and Settings can't drift apart. Continuing saves
+ * the first step, so details can't be lost by moving on.
+ */
+export function SetupWizard({ companyDefaults, brandingStep }: { companyDefaults: CompanySettingsFormValues; brandingStep: React.ReactNode }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -36,23 +41,21 @@ export function SetupWizard({ companyStep, brandingStep }: { companyStep: React.
         ))}
       </ol>
 
-      <div className={step === 0 ? "" : "hidden"}>{companyStep}</div>
+      <div className={step === 0 ? "" : "hidden"}>
+        <CompanySettingsForm defaultValues={companyDefaults} saveLabel="Save and continue" onSaved={() => setStep(1)} />
+      </div>
       <div className={step === 1 ? "" : "hidden"}>{brandingStep}</div>
 
-      <div className="flex justify-between border-t pt-4">
-        <Button type="button" variant="outline" disabled={step === 0} onClick={() => setStep(0)}>
-          Back
-        </Button>
-        {step === 0 ? (
-          <Button type="button" onClick={() => setStep(1)}>
-            Continue to branding
+      {step === 1 && (
+        <div className="flex justify-between border-t pt-4">
+          <Button type="button" variant="outline" onClick={() => setStep(0)}>
+            Back
           </Button>
-        ) : (
           <Button type="button" disabled={pending} onClick={finish}>
             {pending ? "Finishing…" : "Finish setup"}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

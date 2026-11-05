@@ -29,6 +29,8 @@ async function visibleTask(taskId: string, user: SessionUser) {
 }
 
 const taskPrefix = (taskId: string) => storageKey("tasks", taskId);
+/** Each upload ticket is tied to the person it was issued to, so nobody can claim another's file. */
+const uploaderPrefix = (taskId: string, userId: string) => `${taskPrefix(taskId)}/${userId}/`;
 
 export async function listTaskAttachments(taskId: string, user: SessionUser) {
   return prisma.attachment.findMany({
@@ -49,7 +51,7 @@ export async function requestTaskAttachmentUpload(
   const contentType = resolveAttachmentType(input.fileName, input.mimeType);
   if (!contentType) throw new Error("Only images (PNG, JPG, WebP, GIF), PDF, Word (DOC, DOCX) and XML files can be attached.");
 
-  const key = `${taskPrefix(task.id)}/${randomUUID()}/${safeFileName(input.fileName)}`;
+  const key = `${uploaderPrefix(task.id, user.id)}${randomUUID()}/${safeFileName(input.fileName)}`;
   return { key, contentType, uploadUrl: await createUploadUrl(key, contentType) };
 }
 
@@ -59,9 +61,11 @@ export async function confirmTaskAttachment(
   input: { taskId: string; key: string; fileName: string; internal?: boolean },
 ) {
   const task = await visibleTask(input.taskId, user);
-  if (!isPanelKey(input.key) || !input.key.startsWith(`${taskPrefix(task.id)}/`)) {
+  if (!isPanelKey(input.key) || !input.key.startsWith(uploaderPrefix(task.id, user.id))) {
     throw new Error("That upload doesn't belong to this task.");
   }
+  const alreadyRecorded = await prisma.attachment.findFirst({ where: { storageKey: input.key }, select: { id: true } });
+  if (alreadyRecorded) throw new Error("That file has already been added.");
 
   const head = await headObject(input.key);
   if (!head) throw new Error("The upload didn't reach storage. Please try again.");
