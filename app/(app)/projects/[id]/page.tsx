@@ -16,7 +16,7 @@ export async function generateMetadata({
   const user = await getSession();
   const project = user ? await getProjectById(id, user) : null;
   if (!project) return { title: "Project Not Found" };
-  return { title: `${project.name} — Priinteve Business OS` };
+  return { title: `${project.name}` };
 }
 
 export default async function ProjectDetailPage({

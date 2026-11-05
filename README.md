@@ -114,6 +114,7 @@ Production runs on Vercel (project `priinteve-admin-panel`), which deploys every
 | [docs/DATABASE.md](./docs/DATABASE.md) | Prisma schema, relationships, constraints, transactions |
 | [docs/AUTHORIZATION.md](./docs/AUTHORIZATION.md) | Login, sessions, roles, permission matrix, route and action protection |
 | [docs/DOCUMENTS.md](./docs/DOCUMENTS.md) | Quotation/invoice template, printing, PDF export |
+| [docs/COMPANY-SETUP.md](./docs/COMPANY-SETUP.md) | Company setup, branding, sharing with clients, weekly tasks, and where each rule lives |
 | [docs/PROJECTS.md](./docs/PROJECTS.md) | Projects and time tracking |
 | [docs/STORAGE.md](./docs/STORAGE.md) | AWS S3 file storage: task attachments, installer, bucket CORS and IAM |
 | [docs/COMPANION.md](./docs/COMPANION.md) | Desktop Morning Companion: team guide, Slack/Google/Meta setup, installer |

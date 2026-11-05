@@ -31,7 +31,7 @@ async function UserList() {
       <EmptyState
         icon={Users}
         title="No users found"
-        description="Add a team member to give them access to Priinteve."
+        description="Add a team member to give them access."
       />
     );
   }

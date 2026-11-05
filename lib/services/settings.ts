@@ -3,8 +3,8 @@ import type { CompanySettings, Prisma } from "@prisma/client";
 
 const DEFAULT_SETTINGS: CompanySettings = {
   id: "default",
-  name: "Priinteve",
-  tagline: "Print. Design. Digital.",
+  name: "Your Company",
+  tagline: null,
   logoUrl: null,
   addressLine1: "",
   addressLine2: "",
@@ -28,6 +28,8 @@ const DEFAULT_SETTINGS: CompanySettings = {
   defaultGstRate: 18,
   defaultValidityDays: 15,
   defaultDueDays: 15,
+  brandColor: null,
+  setupCompletedAt: null,
   updatedAt: new Date(),
 };
 

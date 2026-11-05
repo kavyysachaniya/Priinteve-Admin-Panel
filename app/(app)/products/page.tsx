@@ -34,7 +34,7 @@ export default async function ProductsPage(props: {
     <div>
       <PageHeader
         title="Products & Services"
-        description="What Priinteve sells — printing, design, and digital offerings."
+        description="What you sell — printing, design, and digital offerings."
         actions={
           <Button asChild>
             <Link href="/products/new">

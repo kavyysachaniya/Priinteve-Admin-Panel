@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatDate } from "@/lib/format";
 import Link from "next/link";
 
-export const metadata = { title: "General Ledger — Priinteve Business OS" };
+export const metadata = { title: "General Ledger" };
 export const dynamic = "force-dynamic";
 
 interface SearchParams {

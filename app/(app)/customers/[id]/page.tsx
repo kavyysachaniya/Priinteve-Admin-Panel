@@ -22,7 +22,7 @@ import { getCustomerWithFinancials } from "@/lib/services/customers";
 import { formatCurrency } from "@/lib/money";
 import { formatDate, initials } from "@/lib/format";
 
-export const metadata = { title: "Customer Details — Priinteve Business OS" };
+export const metadata = { title: "Customer Details" };
 
 export default async function CustomerDetailPage({ params }: PageProps<"/customers/[id]">) {
   const { id } = await params;

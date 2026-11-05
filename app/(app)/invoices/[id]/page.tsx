@@ -10,6 +10,7 @@ import { DocumentPreview } from "@/components/documents/document-preview";
 import { ActivityTimeline } from "@/components/shared/activity-timeline";
 import { getInvoiceDetail } from "@/lib/services/invoices";
 import { getCompanySettings } from "@/lib/services/settings";
+import { getBrandAssetUrls } from "@/lib/services/branding";
 import type { DocumentPreviewData } from "@/lib/types/document";
 
 export const metadata = { title: "Invoice" };
@@ -39,6 +40,7 @@ export default async function InvoiceDetailPage({ params }: PageProps<"/invoices
     notes: invoice.notes,
     terms: invoice.terms,
     company,
+    assets: await getBrandAssetUrls(),
     amountPaidPaise: invoice.amountPaidPaise,
   };
 

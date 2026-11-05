@@ -12,7 +12,7 @@ import type { ExpenseStatus } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "Expenses — Priinteve Business OS" };
+export const metadata = { title: "Expenses" };
 
 export default async function ExpensesPage(props: {
   searchParams: Promise<{ q?: string; status?: string; categoryId?: string; page?: string }>;

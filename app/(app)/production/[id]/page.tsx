@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getProductionJobDetail } from "@/lib/services/production";
 import { ProductionDetail } from "@/components/production/production-detail";
 
-export const metadata = { title: "Production Job Details — Priinteve Business OS" };
+export const metadata = { title: "Production Job Details" };
 
 export default async function ProductionJobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

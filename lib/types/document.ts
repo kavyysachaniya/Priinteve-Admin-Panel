@@ -29,6 +29,8 @@ export interface DocumentPreviewData {
   /** Quotation-only payment conditions (e.g. advance and balance). */
   paymentTerms?: string | null;
   company: CompanySettings;
+  /** Image URLs from getBrandAssetUrls(). */
+  assets: Record<"logo" | "favicon" | "signature" | "stamp", string | null>;
   /** Invoice-only payment context. */
   amountPaidPaise?: number;
 }

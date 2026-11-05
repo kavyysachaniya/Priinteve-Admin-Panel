@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import Link from "next/link";
 import { JournalReversalButton } from "@/components/accounting/journal-reversal-button";
 
-export const metadata = { title: "Journal Entry Detail — Priinteve Business OS" };
+export const metadata = { title: "Journal Entry Detail" };
 export const dynamic = "force-dynamic";
 
 export default async function JournalDetailPage(props: { params: Promise<{ id: string }> }) {

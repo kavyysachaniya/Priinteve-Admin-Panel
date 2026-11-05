@@ -7,7 +7,7 @@ import { TablePagination } from "@/components/shared/table-pagination";
 import { listNotes } from "@/lib/services/notes";
 import { Plus } from "lucide-react";
 
-export const metadata = { title: "Notes & Scratchpad — Priinteve Business OS" };
+export const metadata = { title: "Notes & Scratchpad" };
 
 export default async function NotesPage({
   searchParams,

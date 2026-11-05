@@ -5,6 +5,7 @@ import { DocumentItemsTable } from "@/components/documents/document-items-table"
 import { DocumentTotals } from "@/components/documents/document-totals";
 import { TermsSection } from "@/components/documents/terms-section";
 import { DocumentFooter } from "@/components/documents/document-footer";
+import { DocumentSignature } from "@/components/documents/document-signature";
 import type { DocumentPreviewData } from "@/lib/types/document";
 
 /**
@@ -37,6 +38,7 @@ export function DocumentPreview({ doc }: { doc: DocumentPreviewData }) {
           />
         </div>
         <TermsSection notes={doc.notes} terms={doc.terms} paymentTerms={doc.paymentTerms} />
+        <DocumentSignature doc={doc} />
         <DocumentFooter company={doc.company} />
       </div>
     </div>

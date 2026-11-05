@@ -4,7 +4,7 @@ import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { JournalForm } from "@/components/accounting/journal-form";
 
-export const metadata = { title: "New Manual Journal — Priinteve Business OS" };
+export const metadata = { title: "New Manual Journal" };
 export const dynamic = "force-dynamic";
 
 export default async function NewJournalPage() {

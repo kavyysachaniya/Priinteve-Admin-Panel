@@ -7,7 +7,7 @@ import { TaskForm } from "@/components/tasks/task-form";
 import { listProjects } from "@/lib/services/projects";
 import { requireAuth } from "@/lib/auth/session";
 
-export const metadata = { title: "Create Task — Priinteve Business OS" };
+export const metadata = { title: "Create Task" };
 
 export default async function NewTaskPage({
   searchParams,

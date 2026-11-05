@@ -976,7 +976,20 @@ model ActivityLog {
   @@index([entityType, entityId])
 }
 
+/// Logo, favicon, signature and stamp. Small images (2 MB at most) kept with the company's data.
+model CompanyAsset {
+  id        String   @id @default(cuid())
+  kind      String   @unique
+  mimeType  String
+  data      Bytes
+  updatedAt DateTime @updatedAt
+}
+
 model CompanySettings {
+  /// Main colour as #rrggbb; null keeps the default theme.
+  brandColor String?
+  /// Set when an admin finishes the setup wizard.
+  setupCompletedAt DateTime?
   id String @id @default(cuid())
 
   name    String  @default("Priinteve")

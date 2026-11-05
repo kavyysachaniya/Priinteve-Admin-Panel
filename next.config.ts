@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Branding images are up to 2 MB (see lib/branding.ts); the default limit is 1 MB.
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "3mb",
+    },
+  },
   async rewrites() {
     return [
       {

@@ -16,7 +16,7 @@ import { TaskTimeLog } from "@/components/tasks/task-time-log";
 import { ActivityTimeline } from "@/components/shared/activity-timeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const metadata = { title: "Task Details — Priinteve Business OS" };
+export const metadata = { title: "Task Details" };
 
 export default async function TaskDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

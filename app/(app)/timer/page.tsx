@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Clock, Play, ArrowRight, FolderKanban } from "lucide-react";
 import { formatTimerClock } from "@/lib/time-format";
 
-export const metadata = { title: "Timer — Priinteve Business OS" };
+export const metadata = { title: "Timer" };
 
 export default async function TimerPage() {
   const sessionUser = await requireAuth();

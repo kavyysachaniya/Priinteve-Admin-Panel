@@ -16,7 +16,7 @@ import {
 } from "@/lib/services/dashboard";
 import { formatCurrency } from "@/lib/money";
 
-export const metadata = { title: "Dashboard — Priinteve Business OS" };
+export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
 
 function changeLabel(pct: number | null, suffix = "from last month") {
@@ -31,6 +31,7 @@ import { roleHasPermission } from "@/lib/auth/permissions";
 import { getInstallerInfo } from "@/lib/services/companion/installer";
 import { DesktopAppCard } from "@/components/dashboard/desktop-app-card";
 import { WeeklyCompletedCard } from "@/components/tasks/weekly-completed-card";
+import { isCompanySetupComplete } from "@/lib/services/branding";
 import { getWeeklyCompletedCounts } from "@/lib/services/tasks";
 import type { SessionUser } from "@/lib/auth/session";
 
@@ -43,6 +44,10 @@ export default async function DashboardPage() {
   const sessionUser = await getSession();
   if (sessionUser?.role === "CLIENT") {
     redirect("/projects");
+  }
+  // First sign-in for a new company: finish setup before anything else.
+  if (sessionUser && roleHasPermission(sessionUser.role, "settings:edit") && !(await isCompanySetupComplete())) {
+    redirect("/setup");
   }
 
   const canUseDesktop = !!sessionUser && roleHasPermission(sessionUser.role, "companion:use");

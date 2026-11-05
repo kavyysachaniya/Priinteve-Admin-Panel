@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Landmark, ArrowUpRight, ArrowDownRight, Wallet } from "lucide-react";
 
-export const metadata = { title: "Cash & Bank — Priinteve Business OS" };
+export const metadata = { title: "Cash & Bank" };
 export const dynamic = "force-dynamic";
 
 export default async function CashBankPage() {

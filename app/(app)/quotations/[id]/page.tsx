@@ -9,6 +9,7 @@ import { DocumentPreview } from "@/components/documents/document-preview";
 import { ActivityTimeline } from "@/components/shared/activity-timeline";
 import { getQuotationDetail } from "@/lib/services/quotations";
 import { getCompanySettings } from "@/lib/services/settings";
+import { getBrandAssetUrls } from "@/lib/services/branding";
 import type { DocumentPreviewData } from "@/lib/types/document";
 
 export const metadata = { title: "Quotation" };
@@ -36,6 +37,7 @@ export default async function QuotationDetailPage({ params }: PageProps<"/quotat
     terms: quotation.terms,
     paymentTerms: quotation.paymentTerms,
     company,
+    assets: await getBrandAssetUrls(),
   };
 
   return (

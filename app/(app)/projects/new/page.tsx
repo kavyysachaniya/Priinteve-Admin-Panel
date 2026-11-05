@@ -7,7 +7,7 @@ import { ProjectForm } from "@/components/projects/project-form";
 import { listAllActiveCustomers } from "@/lib/services/customers";
 import { prisma } from "@/lib/prisma";
 
-export const metadata = { title: "Create Project — Priinteve Business OS" };
+export const metadata = { title: "Create Project" };
 
 export default async function NewProjectPage() {
   if (!(await checkPermission("projects:create"))) redirect("/projects");

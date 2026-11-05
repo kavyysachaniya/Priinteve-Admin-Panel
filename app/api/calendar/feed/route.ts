@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCompanySettings } from "@/lib/services/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -47,15 +48,16 @@ export async function GET() {
       }),
     ]);
 
+    const company = await getCompanySettings();
     const lines: string[] = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
-      "PRODID:-//Priinteve//Priinteve Business Calendar//EN",
+      "PRODID:-//Business OS//Business Calendar//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
-      "X-WR-CALNAME:Priinteve Admin Calendar",
+      `X-WR-CALNAME:${company.name} Calendar`,
       "X-WR-TIMEZONE:UTC",
-      "X-WR-CALDESC:Real-time sync of Priinteve events, order deadlines, and deliveries.",
+      `X-WR-CALDESC:Real-time sync of ${company.name} events, order deadlines, and deliveries.`,
     ];
 
     // Calendar Events

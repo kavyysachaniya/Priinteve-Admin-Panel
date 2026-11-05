@@ -12,7 +12,7 @@ import type { VendorStatus } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "Vendors — Priinteve Business OS" };
+export const metadata = { title: "Vendors" };
 
 export default async function VendorsPage(props: {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>;

@@ -4,7 +4,7 @@ import { getNoteDetail, noteToFormValues } from "@/lib/services/notes";
 import { NoteForm } from "@/components/notes/note-form";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const metadata = { title: "Edit Note — Priinteve Business OS" };
+export const metadata = { title: "Edit Note" };
 
 export default async function EditNotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

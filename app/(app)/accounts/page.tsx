@@ -8,7 +8,7 @@ import { formatCurrency } from "@/lib/money";
 import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "Chart of Accounts — Priinteve Business OS" };
+export const metadata = { title: "Chart of Accounts" };
 export const dynamic = "force-dynamic";
 
 export default async function ChartOfAccountsPage() {
@@ -43,7 +43,7 @@ export default async function ChartOfAccountsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Chart of Accounts"
-        description="Core financial structure of Priinteve. Real-time balances derived from transaction ledger entries."
+        description="Core financial structure of your business. Real-time balances derived from transaction ledger entries."
         actions={
           <Button asChild size="sm">
             <Link href="/accounts/new">

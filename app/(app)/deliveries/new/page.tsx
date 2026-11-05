@@ -9,7 +9,7 @@ import { DeliveryForm } from "@/components/deliveries/delivery-form";
 import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "New Delivery — Priinteve Business OS" };
+export const metadata = { title: "New Delivery" };
 
 export default async function NewDeliveryPage({
   searchParams,

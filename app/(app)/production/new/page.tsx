@@ -10,7 +10,7 @@ import { ProductionJobForm } from "@/components/production/production-job-form";
 import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
-export const metadata = { title: "New Production Job — Priinteve Business OS" };
+export const metadata = { title: "New Production Job" };
 
 export default async function NewProductionJobPage({
   searchParams,

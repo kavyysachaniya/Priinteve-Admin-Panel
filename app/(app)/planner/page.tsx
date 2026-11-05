@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { PlannerWorkspace } from "@/components/planner/planner-workspace";
 import { getPlannerDataForDate } from "@/lib/services/calendar";
 
-export const metadata = { title: "Daily Planner — Priinteve Business OS" };
+export const metadata = { title: "Daily Planner" };
 
 export default async function PlannerPage({
   searchParams,

@@ -92,7 +92,7 @@ function Column({
         </span>
         {status === "COMPLETED" && (
           <Link href="/tasks/weekly" className="text-[11px] text-muted-foreground hover:text-primary hover:underline">
-            This week · History
+            History
           </Link>
         )}
         {onAdd && (

@@ -1,0 +1,72 @@
+import { cache } from "react";
+import { prisma } from "@/lib/prisma";
+import { getCompanySettings, updateCompanySettings } from "@/lib/services/settings";
+import { sniffImageType, validateBrandAsset, type BrandAssetKind } from "@/lib/branding";
+
+// Company branding: name, colour and images. Images are small (2 MB at most) and live in the
+// database, so a company needs no file storage set up, and they're served from this site so PDF
+// export can capture them. The URL carries a version so a new upload shows straight away.
+
+export type BrandAssetUrls = Record<BrandAssetKind, string | null>;
+
+export interface Branding {
+  name: string;
+  tagline: string | null;
+  brandColor: string | null;
+  logoUrl: string | null;
+  faviconUrl: string | null;
+}
+
+export async function getBrandAssetUrls(): Promise<BrandAssetUrls> {
+  const rows = await prisma.companyAsset.findMany({ select: { kind: true, updatedAt: true } });
+  const urls: BrandAssetUrls = { logo: null, favicon: null, signature: null, stamp: null };
+  for (const row of rows) {
+    if (row.kind in urls) urls[row.kind as BrandAssetKind] = `/api/branding/${row.kind}?v=${row.updatedAt.getTime()}`;
+  }
+  return urls;
+}
+
+/** What every page shows, signed in or not. Holds nothing private. Read once per request. */
+export const getBranding = cache(async (): Promise<Branding> => {
+  try {
+    const [settings, urls] = await Promise.all([getCompanySettings(), getBrandAssetUrls()]);
+    return {
+      name: settings.name,
+      tagline: settings.tagline,
+      brandColor: settings.brandColor,
+      logoUrl: urls.logo,
+      faviconUrl: urls.favicon,
+    };
+  } catch (err) {
+    console.error("Error fetching branding:", err);
+    return { name: "Business OS", tagline: null, brandColor: null, logoUrl: null, faviconUrl: null };
+  }
+});
+
+export async function getBrandAsset(kind: BrandAssetKind) {
+  return prisma.companyAsset.findUnique({ where: { kind }, select: { mimeType: true, data: true } });
+}
+
+export async function saveBrandAsset(kind: BrandAssetKind, bytes: Uint8Array) {
+  const problem = validateBrandAsset(bytes);
+  if (problem) throw new Error(problem);
+  const mimeType = sniffImageType(bytes) as string;
+  const data = Buffer.from(bytes);
+  await prisma.companyAsset.upsert({ where: { kind }, create: { kind, mimeType, data }, update: { mimeType, data } });
+}
+
+export async function removeBrandAsset(kind: BrandAssetKind) {
+  await prisma.companyAsset.deleteMany({ where: { kind } });
+}
+
+export async function setBrandColor(brandColor: string | null) {
+  await updateCompanySettings({ brandColor });
+}
+
+export async function completeCompanySetup() {
+  await updateCompanySettings({ setupCompletedAt: new Date() });
+}
+
+export async function isCompanySetupComplete() {
+  return Boolean((await getCompanySettings()).setupCompletedAt);
+}

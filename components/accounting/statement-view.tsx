@@ -143,7 +143,7 @@ export function StatementView({
         <div className="flex justify-between items-start border-b pb-6">
           <div className="space-y-1.5">
             <h2 className="text-xl font-bold tracking-tight text-primary">
-              {companySettings.name || "Priinteve"}
+              {companySettings.name}
             </h2>
             <p className="text-xs text-muted-foreground max-w-sm">
               {[companySettings.addressLine1, companySettings.addressLine2, companySettings.city, companySettings.state, companySettings.pincode]

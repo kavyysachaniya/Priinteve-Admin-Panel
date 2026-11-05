@@ -4,6 +4,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
+import { BrandingProvider } from "@/components/layout/branding-provider";
+import { brandThemeCss } from "@/lib/branding";
+import { getBranding } from "@/lib/services/branding";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,15 +20,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Priinteve — Business OS",
-    template: "%s · Priinteve",
-  },
-  description: "Priinteve internal business management platform.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, faviconUrl } = await getBranding();
+  return {
+    title: { default: name, template: `%s · ${name}` },
+    description: `${name} business workspace.`,
+    ...(faviconUrl ? { icons: { icon: faviconUrl } } : {}),
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const branding = await getBranding();
+  const themeCss = brandThemeCss(branding.brandColor);
   return (
     <html
       lang="en"
@@ -33,10 +39,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* The colour is validated by brandThemeCss, so only a hex value reaches this style. */}
+        {themeCss && <style dangerouslySetInnerHTML={{ __html: themeCss }} />}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <SessionProvider>
             <TooltipProvider delayDuration={200}>
-              {children}
+              <BrandingProvider branding={branding}>{children}</BrandingProvider>
               <Toaster position="top-right" richColors closeButton />
             </TooltipProvider>
           </SessionProvider>

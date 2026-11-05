@@ -4,7 +4,7 @@ import { ExpenseForm } from "@/components/expenses/expense-form";
 import { listExpenseCategories } from "@/lib/services/expenses";
 import { listAllActiveVendors } from "@/lib/services/vendors";
 
-export const metadata = { title: "Record Expense — Priinteve Business OS" };
+export const metadata = { title: "Record Expense" };
 
 export default async function NewExpensePage(props: {
   searchParams: Promise<{ vendorId?: string }>;

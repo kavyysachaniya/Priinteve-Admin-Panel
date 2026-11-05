@@ -6,6 +6,7 @@ import { getToken } from "next-auth/jwt";
 const PUBLIC_PATHS = [
   "/login",
   "/api/auth",
+  "/api/branding", // the logo shows on the login page; the route protects signature and stamp
   "/_next",
   "/favicon.ico",
   "/public",

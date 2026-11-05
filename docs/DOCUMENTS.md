@@ -99,3 +99,7 @@ The same exporter powers **Export PDF** on the report pages (`components/reports
 - **Bank details are optional.** If Settings has neither a bank name nor an account number, the Bank Details block is left out and only the thank-you line remains.
 - **Keep the structure the exporter relies on.** If you add a section to `DocumentPreview`, make it a direct child of the container (or a child of the `data-pdf-anchor-bottom` wrapper) so it becomes a break point. Blocks nested deeper can be cut in the PDF.
 - **Keep `prevent-break`** on blocks that must not be split when printed.
+
+## Branding
+
+The header, signature and stamp come from `doc.assets` (`getBrandAssetUrls()`) and `doc.company.brandColor`. Images are served from this site by `/api/branding/[kind]`, so PDF export can capture them. `DocumentSignature` is a direct child of the bottom wrapper with `prevent-break`, so it never splits across pages. Setup steps: [COMPANY-SETUP.md](./COMPANY-SETUP.md).

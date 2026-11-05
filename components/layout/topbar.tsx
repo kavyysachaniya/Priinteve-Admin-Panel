@@ -35,7 +35,7 @@ function currentSectionLabel(pathname: string): string {
       }
     }
   }
-  return "Priinteve";
+  return "Home";
 }
 
 function getInitials(name?: string | null): string {

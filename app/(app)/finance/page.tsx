@@ -24,7 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Finance Overview — Priinteve Business OS" };
+export const metadata = { title: "Finance Overview" };
 export const dynamic = "force-dynamic";
 
 export default async function FinancePage() {

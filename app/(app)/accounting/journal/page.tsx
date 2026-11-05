@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Journal Entries — Priinteve Business OS" };
+export const metadata = { title: "Journal Entries" };
 export const dynamic = "force-dynamic";
 
 interface SearchParams {

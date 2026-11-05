@@ -1,3 +1,4 @@
+import { CompanyName } from "@/components/shared/company-name";
 import { PageHeader } from "@/components/shared/page-header";
 import { getBalanceSheet } from "@/lib/services/accounting/reports";
 import { formatCurrency } from "@/lib/money";
@@ -10,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Scale, ShieldAlert } from "lucide-react";
 import { ReportExportButtons } from "@/components/reports/report-export-buttons";
 
-export const metadata = { title: "Balance Sheet — Priinteve Business OS" };
+export const metadata = { title: "Balance Sheet" };
 export const dynamic = "force-dynamic";
 
 interface SearchParams {
@@ -85,7 +86,7 @@ export default async function BalanceSheetPage(props: { searchParams: Promise<Se
       <div id="report-container" className="rounded-lg border bg-card p-8 space-y-6 bg-white dark:bg-zinc-950 font-sans">
         {/* Header */}
         <div className="text-center border-b pb-6 space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Priinteve Business OS</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground"><CompanyName /></h2>
           <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground">
             Balance Sheet
           </h3>

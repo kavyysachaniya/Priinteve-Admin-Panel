@@ -4,7 +4,7 @@ import { getExpenseDetail } from "@/lib/services/expenses";
 import { ExpenseDetail } from "@/components/expenses/expense-detail";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const metadata = { title: "Expense Details — Priinteve Business OS" };
+export const metadata = { title: "Expense Details" };
 
 export default async function ExpenseDetailPage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;

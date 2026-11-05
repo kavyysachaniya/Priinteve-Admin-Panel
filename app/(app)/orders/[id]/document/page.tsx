@@ -6,9 +6,10 @@ import { DownloadPdfButton } from "@/components/documents/download-pdf-button";
 import { PrintButton } from "@/components/documents/print-button";
 import { getOrderForDocument } from "@/lib/services/orders";
 import { getCompanySettings } from "@/lib/services/settings";
+import { getBrandAssetUrls } from "@/lib/services/branding";
 import type { DocumentPreviewData } from "@/lib/types/document";
 
-export const metadata = { title: "Order Document — Priinteve Business OS" };
+export const metadata = { title: "Order Document" };
 
 export default async function OrderDocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -32,6 +33,7 @@ export default async function OrderDocumentPage({ params }: { params: Promise<{ 
     notes: order.notes,
     terms: null,
     company,
+    assets: await getBrandAssetUrls(),
   };
 
   return (

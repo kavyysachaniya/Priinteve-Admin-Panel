@@ -14,7 +14,9 @@ export function CompanyDetails({ company }: { company: CompanySettings }) {
       {cityLine && <p>{cityLine}</p>}
       {company.phone && <p>Phone: {company.phone}</p>}
       {company.email && <p>Email: {company.email}</p>}
+      {company.website && <p>Website: {company.website}</p>}
       {company.gstin && <p>GSTIN: {company.gstin}</p>}
+      {company.pan && <p>PAN: {company.pan}</p>}
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { listProductionJobs, getProductionStageCounts } from "@/lib/services/pro
 import { listUsers } from "@/lib/services/users";
 import type { ProductionStatus, OrderPriority } from "@prisma/client";
 
-export const metadata = { title: "Production Management — Priinteve Business OS" };
+export const metadata = { title: "Production Management" };
 
 const STAGE_LABELS: Record<ProductionStatus, string> = {
   PENDING: "Pending",

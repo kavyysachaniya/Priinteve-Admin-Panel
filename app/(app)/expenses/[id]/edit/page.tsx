@@ -5,7 +5,7 @@ import { listAllActiveVendors } from "@/lib/services/vendors";
 import { ExpenseForm } from "@/components/expenses/expense-form";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const metadata = { title: "Edit Expense — Priinteve Business OS" };
+export const metadata = { title: "Edit Expense" };
 
 export default async function EditExpensePage(props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;

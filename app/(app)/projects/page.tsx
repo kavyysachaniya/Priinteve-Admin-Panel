@@ -17,7 +17,7 @@ import { ClientProjectDashboard } from "@/components/projects/client-project-das
 import { WeeklyCompletedCard } from "@/components/tasks/weekly-completed-card";
 import { getWeeklyCompletedCounts } from "@/lib/services/tasks";
 
-export const metadata = { title: "Projects — Priinteve Business OS" };
+export const metadata = { title: "Projects" };
 
 type ProjectSortField = NonNullable<ListProjectsParams["sort"]>;
 const SORT_FIELDS: ProjectSortField[] = ["createdAt", "name", "dueDate", "priority", "totalTime"];

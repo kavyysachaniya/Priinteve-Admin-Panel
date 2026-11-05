@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CalendarEventActions } from "@/components/calendar/calendar-event-actions";
 import { format } from "date-fns";
 
-export const metadata = { title: "Calendar Event Details — Priinteve Business OS" };
+export const metadata = { title: "Calendar Event Details" };
 
 export default async function CalendarEventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

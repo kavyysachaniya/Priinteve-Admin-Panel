@@ -4,7 +4,7 @@ import { OrderForm } from "@/components/orders/order-form";
 import { listAllActiveCustomers } from "@/lib/services/customers";
 import { getCompanySettings } from "@/lib/services/settings";
 
-export const metadata = { title: "Create Order — Priinteve Business OS" };
+export const metadata = { title: "Create Order" };
 
 export default async function NewOrderPage() {
   const [customers, settings] = await Promise.all([listAllActiveCustomers(), getCompanySettings()]);

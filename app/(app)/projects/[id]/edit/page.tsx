@@ -18,7 +18,7 @@ export async function generateMetadata({
   const user = await getSession();
   const project = user && roleHasPermission(user.role, "projects:edit") ? await getProjectById(id, user) : null;
   if (!project) return { title: "Edit Project" };
-  return { title: `Edit ${project.name} — Priinteve Business OS` };
+  return { title: `Edit ${project.name}` };
 }
 
 export default async function EditProjectPage({

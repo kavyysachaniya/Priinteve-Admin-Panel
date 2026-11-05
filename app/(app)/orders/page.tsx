@@ -9,7 +9,7 @@ import { listOrders } from "@/lib/services/orders";
 import { Plus } from "lucide-react";
 import type { OrderStatus } from "@prisma/client";
 
-export const metadata = { title: "Orders — Priinteve Business OS" };
+export const metadata = { title: "Orders" };
 
 export default async function OrdersPage({
   searchParams,

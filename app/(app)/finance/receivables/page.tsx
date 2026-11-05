@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Wallet, AlertTriangle, CheckCircle2 } from "lucide-react";
 
-export const metadata = { title: "Receivables Aging — Priinteve Business OS" };
+export const metadata = { title: "Receivables Aging" };
 export const dynamic = "force-dynamic";
 
 export default async function ReceivablesPage() {

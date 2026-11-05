@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { BrandLogo } from "@/components/shared/brand-logo";
+import { useBranding } from "@/components/layout/branding-provider";
 import { safeCallbackUrl } from "@/lib/auth/safe-redirect";
 
 const loginSchema = z.object({
@@ -123,12 +124,13 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  const { name, logoUrl } = useBranding();
   return (
     <div className="w-full max-w-md">
       {/* Logo / Brand */}
       <div className="text-center mb-8">
-        <BrandLogo className="mb-4 size-14 rounded-2xl" />
-        <h1 className="text-2xl font-bold tracking-tight">Priinteve Business OS</h1>
+        <BrandLogo src={logoUrl} alt={name} className="mx-auto mb-4 size-14 rounded-2xl text-xl" />
+        <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
         <p className="text-muted-foreground text-sm mt-1">Sign in to your account</p>
       </div>
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CompanySettings } from "@prisma/client";
 
 export const companySettingsFormSchema = z.object({
   name: z.string().trim().min(2, "Company name is required").max(150),
@@ -26,6 +27,33 @@ export const companySettingsFormSchema = z.object({
 });
 
 export type CompanySettingsFormValues = z.infer<typeof companySettingsFormSchema>;
+
+export function companySettingsToFormValues(settings: CompanySettings): CompanySettingsFormValues {
+  return {
+    name: settings.name,
+    tagline: settings.tagline ?? "",
+    addressLine1: settings.addressLine1 ?? "",
+    addressLine2: settings.addressLine2 ?? "",
+    city: settings.city ?? "",
+    state: settings.state ?? "",
+    pincode: settings.pincode ?? "",
+    phone: settings.phone ?? "",
+    email: settings.email ?? "",
+    website: settings.website ?? "",
+    gstin: settings.gstin ?? "",
+    pan: settings.pan ?? "",
+    bankName: settings.bankName ?? "",
+    bankAccountName: settings.bankAccountName ?? "",
+    bankAccountNumber: settings.bankAccountNumber ?? "",
+    bankIfsc: settings.bankIfsc ?? "",
+    bankBranch: settings.bankBranch ?? "",
+    quotationTerms: settings.quotationTerms ?? "",
+    invoiceTerms: settings.invoiceTerms ?? "",
+    defaultGstRate: settings.defaultGstRate,
+    defaultValidityDays: settings.defaultValidityDays,
+    defaultDueDays: settings.defaultDueDays,
+  };
+}
 
 export const numberingFormSchema = z.object({
   quotationPrefix: z.string().trim().min(1, "Required").max(10),

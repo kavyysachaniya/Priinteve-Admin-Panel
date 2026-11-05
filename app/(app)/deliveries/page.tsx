@@ -12,7 +12,7 @@ import { TablePagination } from "@/components/shared/table-pagination";
 import { listDeliveries, getDeliveryStatusCounts, listAssignedPersons } from "@/lib/services/deliveries";
 import type { DeliveryStatus } from "@prisma/client";
 
-export const metadata = { title: "Deliveries — Priinteve Business OS" };
+export const metadata = { title: "Deliveries" };
 
 const STATUS_LABELS: Record<DeliveryStatus, string> = {
   PENDING: "Pending",

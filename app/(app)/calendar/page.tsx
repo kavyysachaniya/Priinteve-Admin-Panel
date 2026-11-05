@@ -8,7 +8,7 @@ import { listAllActiveCustomers } from "@/lib/services/customers";
 import { listOrdersForPicker } from "@/lib/services/orders";
 import { listTasksForPicker } from "@/lib/services/tasks";
 
-export const metadata = { title: "Calendar — Priinteve Business OS" };
+export const metadata = { title: "Calendar" };
 
 export default async function CalendarPage({
   searchParams,

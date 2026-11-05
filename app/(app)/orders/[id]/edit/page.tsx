@@ -6,7 +6,7 @@ import { getCompanySettings } from "@/lib/services/settings";
 import { OrderForm } from "@/components/orders/order-form";
 import { PageHeader } from "@/components/shared/page-header";
 
-export const metadata = { title: "Edit Order — Priinteve Business OS" };
+export const metadata = { title: "Edit Order" };
 
 export default async function EditOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

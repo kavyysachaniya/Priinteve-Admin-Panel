@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import { PageHeader } from "@/components/shared/page-header";
 import { VendorForm } from "@/components/vendors/vendor-form";
 
-export const metadata = { title: "New Vendor — Priinteve Business OS" };
+export const metadata = { title: "New Vendor" };
 
 export default async function NewVendorPage() {
   return (

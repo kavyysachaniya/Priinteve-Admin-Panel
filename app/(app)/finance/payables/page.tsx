@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Wallet, Store, ArrowDownRight } from "lucide-react";
 
-export const metadata = { title: "Payables Overview — Priinteve Business OS" };
+export const metadata = { title: "Payables Overview" };
 export const dynamic = "force-dynamic";
 
 export default async function PayablesPage() {
@@ -28,7 +28,7 @@ export default async function PayablesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Accounts Payable (A/P)"
-        description="Monitor what Priinteve owes vendors for recorded material purchases and operating expenses."
+        description="Monitor what you owe vendors for recorded material purchases and operating expenses."
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

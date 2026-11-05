@@ -3,7 +3,7 @@ import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/accounting/account-form";
 
-export const metadata = { title: "New Account — Priinteve Business OS" };
+export const metadata = { title: "New Account" };
 export const dynamic = "force-dynamic";
 
 export default async function NewAccountPage() {

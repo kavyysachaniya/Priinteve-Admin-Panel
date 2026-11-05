@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 import { PeriodToggle } from "@/components/accounting/period-toggle";
 import { PeriodForm } from "@/components/accounting/period-form";
 
-export const metadata = { title: "Accounting Periods — Priinteve Business OS" };
+export const metadata = { title: "Accounting Periods" };
 export const dynamic = "force-dynamic";
 
 export default async function AccountingPeriodsPage() {

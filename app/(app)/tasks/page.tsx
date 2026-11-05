@@ -15,7 +15,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { Plus, User, AtSign, CheckSquare, LayoutGrid, List } from "lucide-react";
 import type { TaskStatus, TaskPriority } from "@prisma/client";
 
-export const metadata = { title: "Tasks — Priinteve Business OS" };
+export const metadata = { title: "Tasks" };
 
 export default async function TasksPage({
   searchParams,

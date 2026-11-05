@@ -4,6 +4,9 @@ import { CompanySettingsForm } from "@/components/settings/company-settings-form
 import { NumberingForm } from "@/components/settings/numbering-form";
 import { getCompanySettings } from "@/lib/services/settings";
 import { getNumberingSequences } from "@/lib/services/numbering";
+import { getBrandAssetUrls } from "@/lib/services/branding";
+import { BrandingForm } from "@/components/settings/branding-form";
+import { companySettingsToFormValues } from "@/lib/validations/settings";
 
 import { requirePermission } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
@@ -22,40 +25,19 @@ export default async function SettingsPage() {
     redirect("/dashboard");
   }
 
-  const [settings, sequences] = await Promise.all([getCompanySettings(), getNumberingSequences()]);
+  const [settings, sequences, assets] = await Promise.all([getCompanySettings(), getNumberingSequences(), getBrandAssetUrls()]);
   const quotationSeq = sequences.find((s) => s.key === "quotation")!;
   const invoiceSeq = sequences.find((s) => s.key === "invoice")!;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Settings" description="Company details, banking, and document defaults used across Priinteve." />
+      <PageHeader title="Settings" description="Company details, banking, and document defaults used across the app." />
 
-      <CompanySettingsForm
-        defaultValues={{
-          name: settings.name,
-          tagline: settings.tagline ?? "",
-          addressLine1: settings.addressLine1 ?? "",
-          addressLine2: settings.addressLine2 ?? "",
-          city: settings.city ?? "",
-          state: settings.state ?? "",
-          pincode: settings.pincode ?? "",
-          phone: settings.phone ?? "",
-          email: settings.email ?? "",
-          website: settings.website ?? "",
-          gstin: settings.gstin ?? "",
-          pan: settings.pan ?? "",
-          bankName: settings.bankName ?? "",
-          bankAccountName: settings.bankAccountName ?? "",
-          bankAccountNumber: settings.bankAccountNumber ?? "",
-          bankIfsc: settings.bankIfsc ?? "",
-          bankBranch: settings.bankBranch ?? "",
-          quotationTerms: settings.quotationTerms ?? "",
-          invoiceTerms: settings.invoiceTerms ?? "",
-          defaultGstRate: settings.defaultGstRate,
-          defaultValidityDays: settings.defaultValidityDays,
-          defaultDueDays: settings.defaultDueDays,
-        }}
-      />
+      <CompanySettingsForm defaultValues={companySettingsToFormValues(settings)} />
+
+      <Separator className="my-8" />
+
+      <BrandingForm assets={assets} brandColor={settings.brandColor} />
 
       <Separator className="my-8" />
 
