@@ -16,7 +16,7 @@ assert.strictEqual(isClientAccessBlocked({ role: "CLIENT", customer: { status: "
 assert.strictEqual(isClientAccessBlocked({ role: "CLIENT", customer: null }), false, "unlinked clients see the empty portal");
 assert.strictEqual(isClientAccessBlocked({ role: "ADMIN", customer: { status: "INACTIVE" } }), false);
 
-for (const bad of [null, undefined, "", "https://evil.com", "//evil.com", "/\\evil.com", "\\\\evil.com", "/\t/evil.com", "javascript:alert(1)", "evil.com"]) {
+for (const bad of [null, undefined, "", "https://evil.com", "//evil.com", "/\\evil.com", "\\\\evil.com", "/\t/evil.com", "javascript:alert(1)", "evil.com", "/.//evil.com", "/..//evil.com", "/foo/..//evil.com", "/%2e//evil.com", "/./\t/evil.com"]) {
   assert.strictEqual(safeCallbackUrl(bad), "/dashboard", `refuses ${JSON.stringify(bad)}`);
 }
 assert.strictEqual(safeCallbackUrl("/projects/abc?tab=tasks#x"), "/projects/abc?tab=tasks#x");

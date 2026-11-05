@@ -6,7 +6,8 @@ export function safeCallbackUrl(raw: string | null | undefined, fallback = "/das
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return fallback;
   try {
     const url = new URL(raw, ORIGIN);
-    if (url.origin !== ORIGIN) return fallback;
+    // Check the normalised path too: "/.//evil.com" normalises to "//evil.com".
+    if (url.origin !== ORIGIN || url.pathname.startsWith("//")) return fallback;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return fallback;

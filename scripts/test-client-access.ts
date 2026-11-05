@@ -55,6 +55,15 @@ class Session {
     const session = await this.get("/api/auth/session");
     return session.body.includes(email);
   }
+  async patch(path: string, body: unknown) {
+    const res = await fetch(`${BASE}${path}`, {
+      method: "PATCH",
+      redirect: "manual",
+      headers: { "content-type": "application/json", cookie: this.header() },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.text() };
+  }
   async get(path: string) {
     const res = await fetch(`${BASE}${path}`, { redirect: "manual", headers: { cookie: this.header() } });
     this.store(res);
@@ -84,7 +93,7 @@ async function run() {
     };
     const staff = await mkUser(`Assignee ${ts}`, S.staffEmail, "EMPLOYEE");
     const worker = await mkUser(S.workerName, `worker-${ts}@example.com`, "EMPLOYEE");
-    const mentioned = await mkUser(S.mentioned, `mentioned-${ts}@example.com`, "EMPLOYEE");
+    const mentioned = await mkUser(S.mentioned, `mentioned-${ts}@example.com`, "ADMIN"); // taggable on any project, not a team member
     const client = await mkUser(`Client ${ts}`, `client-${ts}@example.com`, "CLIENT", customerA.id);
     const unlinked = await mkUser(`Unlinked ${ts}`, `unlinked-${ts}@example.com`, "CLIENT");
 
@@ -139,6 +148,14 @@ async function run() {
     await taskService.updateTask(taskA.id, { ...values, title: `Task A edited ${ts}` }, clientUser);
     const after = await prisma.task.findUniqueOrThrow({ where: { id: taskA.id } });
     assert.strictEqual(after.customerId, customerA.id, "client save keeps the staff-set customer link");
+    assert.strictEqual(await prisma.taskMention.count({ where: { taskId: taskA.id, employeeId: mentioned.id } }), 1, "client save keeps staff tags");
+
+    // --- PATCH response goes through the whitelist too ---
+    const patched = await c.patch(`/api/tasks/${taskA.id}`, { title: `Task A patched ${ts}` });
+    assert.strictEqual(patched.status, 200, "client can still patch own task");
+    assert(patched.body.includes(`Task A patched ${ts}`), "PATCH returns the updated task");
+    assert(!patched.body.includes(customerA.id), "PATCH response hides linked ids");
+    assertNoSecrets("PATCH /api/tasks", patched.body);
 
     // --- Employees: edit page is scoped to assigned projects ---
     const e = new Session();

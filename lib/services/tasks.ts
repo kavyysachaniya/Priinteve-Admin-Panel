@@ -526,9 +526,14 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
     }
   }
 
+  // Clients don't receive staff tags or these links, so what they submit can't be trusted to keep them.
+  const isClient = user?.role === "CLIENT";
+
   // Update mentions
   const currentMentionIds = existing.mentions.map((m) => m.employeeId);
-  const newMentionIds = data.mentionUserIds || [];
+  const newMentionIds = isClient
+    ? [...new Set([...currentMentionIds, ...(data.mentionUserIds ?? [])])]
+    : data.mentionUserIds || [];
 
   const mentionsToAdd = newMentionIds.filter((id) => !currentMentionIds.includes(id));
   const mentionsToRemove = currentMentionIds.filter((id) => !newMentionIds.includes(id));
@@ -553,9 +558,6 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
         ]
       : []),
   ]);
-
-  // Clients don't receive these links, so what they submit can't be trusted to keep them.
-  const isClient = user?.role === "CLIENT";
 
   const task = await prisma.task.update({
     where: { id },
