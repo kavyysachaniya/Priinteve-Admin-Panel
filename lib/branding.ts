@@ -60,7 +60,7 @@ function visibleOn(hex: string, background: string, target: number) {
   const rgb = toRgb(hex);
   for (let amount = 0; amount <= 1; amount += 0.05) {
     const candidate = toHex(mix(rgb, target, amount));
-    if (contrastRatio(candidate, background) >= 3) return candidate;
+    if (contrastRatio(candidate, background) >= 4.5) return candidate;
   }
   return toHex([target, target, target]);
 }

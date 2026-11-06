@@ -1,6 +1,8 @@
 "use client";
 
 import { useBranding } from "@/components/layout/branding-provider";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -29,6 +31,7 @@ export function SidebarNav({
   const { data: session } = useSession();
   const role = session?.user?.role;
   const { isPlatformOwner } = useBranding();
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
 
   // Filter sections and items based on role / permissions
   const sectionsToUse: NavSection[] = role === "CLIENT" ? CLIENT_NAV_SECTIONS : NAV_SECTIONS;
@@ -44,16 +47,26 @@ export function SidebarNav({
     })
     .filter((section) => section.items.length > 0);
 
+  // The area you're in stays open. You can open or close any other.
+  const isOpen = (section: NavSection) =>
+    !section.label || (opened[section.label] ?? section.items.some((item) => isActive(pathname, item.href)));
+
   return (
-    <nav className="flex flex-1 flex-col gap-4 overflow-y-auto no-scrollbar px-3 py-2">
+    <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-2">
       {filteredSections.map((section, i) => (
         <div key={section.label ?? `section-${i}`} className="flex flex-col gap-0.5">
           {section.label && !collapsed ? (
-            <p className="px-2.5 pb-1.5 text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase select-none">
+            <button
+              type="button"
+              aria-expanded={isOpen(section)}
+              onClick={() => setOpened((o) => ({ ...o, [section.label as string]: !isOpen(section) }))}
+              className="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-sidebar-accent"
+            >
               {section.label}
-            </p>
+              <ChevronDown className={cn("size-3.5 text-muted-foreground transition-transform", !isOpen(section) && "-rotate-90")} aria-hidden="true" />
+            </button>
           ) : null}
-          {section.items.map((item) => {
+          {(collapsed || isOpen(section)) && section.items.map((item) => {
             const active = isActive(pathname, item.href);
             const Icon = item.icon;
             const link = (
@@ -66,7 +79,7 @@ export function SidebarNav({
                   "group relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[0.84rem] transition-colors duration-150",
                   collapsed && "justify-center px-0 py-2",
                   active
-                    ? "bg-background font-medium text-foreground shadow-xs ring-1 ring-sidebar-border dark:bg-sidebar-accent"
+                    ? "bg-sidebar-accent font-medium text-foreground dark:bg-sidebar-accent"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 )}
               >

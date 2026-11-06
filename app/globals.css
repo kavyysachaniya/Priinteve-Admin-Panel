@@ -6,9 +6,11 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  --font-serif: var(--font-sans);
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -28,6 +30,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -67,30 +70,33 @@
 
 /* Light theme: warm paper, ink text, deep green. The default (app/layout.tsx). */
 :root {
-  --background: #ffffff;
-  --foreground: #1b1a17;
-  --surface-0: #f7f5f0;
+  --ink: #16171a;
+  --ink-foreground: #f8f7f4;
+  --background: #f8f7f4;
+  --foreground: #16171a;
+  --surface-0: #f1efea;
   --surface-1: #ffffff;
-  --surface-2: #efece5;
-  --surface-3: #e7e3da;
+  --surface-2: #eeece7;
+  --surface-3: #e4e2dc;
   --card: #ffffff;
-  --card-foreground: #1b1a17;
+  --card-foreground: #16171a;
   --popover: #ffffff;
-  --popover-foreground: #1b1a17;
+  --popover-foreground: #16171a;
   --primary: #1f5c46;
   --primary-foreground: #ffffff;
-  --secondary: #efece5;
-  --secondary-foreground: #1b1a17;
-  --muted: #f7f5f0;
-  --muted-foreground: #6b675e;
-  --accent: #efece5;
-  --accent-foreground: #1b1a17;
+  --secondary: #eeece7;
+  --secondary-foreground: #16171a;
+  --muted: #f4f3ef;
+  --muted-foreground: #63646a;
+  --accent: #eeece7;
+  --accent-foreground: #16171a;
   --destructive: #b42318;
-  --border: #e4e0d7;
-  --input: #d6d1c5;
+  --destructive-foreground: #ffffff;
+  --border: #e6e4de;
+  --input: #d8d6cf;
   --ring: #1f5c46;
-  --neutral: #4a4740;
-  --outline: #d6d1c5;
+  --neutral: #45464b;
+  --outline: #d8d6cf;
   --success: #1f6b45;
   --success-foreground: #ffffff;
   --warning: #9a5a0f;
@@ -101,45 +107,48 @@
   --chart-4: #b42318;
   --chart-5: #6b4fa0;
   --chart-revenue: #1f5c46;
-  --chart-expenses: #c9c2b3;
+  --chart-expenses: #c9c7c0;
   --radius: 0.5rem;
 
-  --sidebar: #f7f5f0;
-  --sidebar-foreground: #4a4740;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #45464b;
   --sidebar-primary: #1f5c46;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #efece5;
-  --sidebar-accent-foreground: #1b1a17;
-  --sidebar-border: #e4e0d7;
+  --sidebar-accent: #f4f3ef;
+  --sidebar-accent-foreground: #16171a;
+  --sidebar-border: #e6e4de;
   --sidebar-ring: #1f5c46;
 }
 
 /* Dark theme: warm charcoal, sage green. */
 .dark {
-  --background: #1c1b19;
-  --foreground: #f2efe8;
-  --surface-0: #141412;
-  --surface-1: #1c1b19;
-  --surface-2: #23221f;
-  --surface-3: #2c2a26;
-  --card: #1c1b19;
-  --card-foreground: #f2efe8;
-  --popover: #23221f;
-  --popover-foreground: #f2efe8;
+  --ink: #0e0f10;
+  --ink-foreground: #eeeeec;
+  --background: #131416;
+  --foreground: #eeeeec;
+  --surface-0: #0e0f10;
+  --surface-1: #1a1b1e;
+  --surface-2: #232428;
+  --surface-3: #2c2d32;
+  --card: #1a1b1e;
+  --card-foreground: #eeeeec;
+  --popover: #1f2023;
+  --popover-foreground: #eeeeec;
   --primary: #7cc4a2;
   --primary-foreground: #10231b;
-  --secondary: #2c2a26;
-  --secondary-foreground: #f2efe8;
-  --muted: #23221f;
-  --muted-foreground: #a39e93;
-  --accent: #2c2a26;
-  --accent-foreground: #f2efe8;
+  --secondary: #232428;
+  --secondary-foreground: #eeeeec;
+  --muted: #1f2023;
+  --muted-foreground: #9d9ea4;
+  --accent: #232428;
+  --accent-foreground: #eeeeec;
   --destructive: #f08a7e;
-  --border: #2c2a26;
-  --input: #3a3732;
+  --destructive-foreground: #131416;
+  --border: #2a2b2f;
+  --input: #36373c;
   --ring: #7cc4a2;
-  --neutral: #d2cdc2;
-  --outline: #3a3732;
+  --neutral: #c8c9cd;
+  --outline: #36373c;
   --success: #7cc4a2;
   --success-foreground: #10231b;
   --warning: #e3a95c;
@@ -150,29 +159,28 @@
   --chart-4: #f08a7e;
   --chart-5: #b9a3e3;
   --chart-revenue: #7cc4a2;
-  --chart-expenses: #4a463f;
+  --chart-expenses: #44454a;
   --shadow-popover: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 32px rgb(0 0 0 / 0.35);
 
-  --sidebar: #141412;
-  --sidebar-foreground: #d2cdc2;
+  --sidebar: #16171a;
+  --sidebar-foreground: #c8c9cd;
   --sidebar-primary: #7cc4a2;
   --sidebar-primary-foreground: #10231b;
-  --sidebar-accent: #23221f;
-  --sidebar-accent-foreground: #f2efe8;
-  --sidebar-border: #2c2a26;
+  --sidebar-accent: #232428;
+  --sidebar-accent-foreground: #eeeeec;
+  --sidebar-border: #2a2b2f;
   --sidebar-ring: #7cc4a2;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    /* No vertical scrollbars: pages still scroll. Firefox can't hide one axis only, so it hides
-       both; wide tables keep a thin horizontal bar in other browsers. */
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 18%, transparent) transparent;
   }
   *::-webkit-scrollbar {
-    width: 0;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
   *::-webkit-scrollbar-track {
     background: transparent;
@@ -196,27 +204,24 @@
   }
 }
 
-/* Type scale (docs/DESIGN.md). The serif is only for page titles and headline figures. */
+/* Type scale (docs/DESIGN.md). One family; hierarchy comes from size and weight. */
 @utility text-hero {
-  font-family: var(--font-serif);
-  font-size: 3rem;
+  font-size: 2.5rem;
   line-height: 1.1;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 @utility text-page-title {
-  font-family: var(--font-serif);
-  font-size: 2.125rem;
-  line-height: 1.15;
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 @utility text-figure {
-  font-family: var(--font-serif);
-  font-size: 1.875rem;
-  line-height: 1.15;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 @utility text-section-title {

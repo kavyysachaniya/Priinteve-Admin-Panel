@@ -1,60 +1,66 @@
 import Link from "next/link";
 import { CheckCircle2, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { AttentionItem } from "@/lib/services/dashboard";
 
+export interface TodayTask {
+  id: string;
+  title: string;
+  customer?: { name: string } | null;
+}
+
+/** One list of what needs doing, most urgent first, so Home answers "what now?" at a glance. */
 export function NeedsAttention({
-  overdueInvoices,
-  pendingQuotations,
-  unpaidInvoices,
-  recentInvoices,
+  overdueInvoices = [],
+  pendingQuotations = [],
+  unpaidInvoices = [],
+  todayTasks = [],
 }: {
-  overdueInvoices: AttentionItem[];
-  pendingQuotations: AttentionItem[];
-  unpaidInvoices: AttentionItem[];
-  recentInvoices: AttentionItem[];
+  overdueInvoices?: AttentionItem[];
+  pendingQuotations?: AttentionItem[];
+  unpaidInvoices?: AttentionItem[];
+  todayTasks?: TodayTask[];
 }) {
-  const groups = [
-    { title: "Overdue Invoices", items: overdueInvoices, tone: "text-destructive" },
-    { title: "Pending Quotations", items: pendingQuotations, tone: "text-warning-foreground" },
-    { title: "Unpaid Invoices", items: unpaidInvoices, tone: "text-foreground" },
-    { title: "Recently Created, Awaiting Payment", items: recentInvoices, tone: "text-muted-foreground" },
-  ].filter((g) => g.items.length > 0);
+  const rows = [
+    ...overdueInvoices.map((item) => ({ ...item, kind: "Overdue", dot: "bg-destructive" })),
+    ...todayTasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      subtitle: task.customer?.name ?? "Due today",
+      href: `/tasks/${task.id}`,
+      kind: "Task",
+      dot: "bg-primary",
+    })),
+    ...pendingQuotations.map((item) => ({ ...item, kind: "Quotation", dot: "bg-warning" })),
+    ...unpaidInvoices.map((item) => ({ ...item, kind: "Unpaid", dot: "bg-muted-foreground" })),
+  ].slice(0, 10);
 
   return (
-    <div className="rounded-xl border bg-card p-5">
-      <h3 className="mb-4 text-section-title">Needs Attention</h3>
-      {groups.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-8 text-center">
-          <CheckCircle2 className="mb-2 size-6 text-success" strokeWidth={1.5} />
-          <p className="text-sm text-muted-foreground">Nothing needs attention right now.</p>
+    <section className="rounded-xl border bg-card">
+      <h2 className="border-b px-5 py-3.5 text-section-title">Needs you today</h2>
+      {rows.length === 0 ? (
+        <div className="flex flex-col items-center px-5 py-12 text-center">
+          <CheckCircle2 className="mb-2 size-5 text-success" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-sm font-medium">You&apos;re all caught up</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Overdue invoices and today&apos;s tasks will appear here.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {groups.map((group) => (
-            <div key={group.title}>
-              <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                {group.title}
-              </p>
-              <ul className="space-y-0.5">
-                {group.items.map((item) => (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      className="group flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
-                    >
-                      <span className="min-w-0 truncate">{item.title}</span>
-                      <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                        {item.subtitle}
-                        <ChevronRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <ul className="divide-y">
+          {rows.map((row) => (
+            <li key={`${row.kind}-${row.id}`}>
+              <Link href={row.href} className="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted">
+                <span className={cn("size-2 shrink-0 rounded-full", row.dot)} aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{row.title}</span>
+                  <span className="block truncate text-caption text-muted-foreground">{row.subtitle}</span>
+                </span>
+                <span className="hidden shrink-0 text-caption text-muted-foreground sm:block">{row.kind}</span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground/50 group-hover:text-foreground" aria-hidden="true" />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

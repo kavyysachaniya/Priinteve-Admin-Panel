@@ -44,7 +44,7 @@ Services live in `lib/services/`, actions in `lib/actions/`, and module componen
 ## Dashboard
 
 - **Purpose:** the day's priorities and this month's money.
-- **Components:** `components/dashboard/` — `revenue-chart.tsx` (range switcher calls `getRevenueSeriesAction`), `operational-widgets.tsx`, `needs-attention.tsx`, `recent-transactions.tsx`; `shared/stat-card.tsx`, `shared/activity-timeline.tsx`.
+- **Components:** `components/dashboard/` — `revenue-chart.tsx` (range switcher calls `getRevenueSeriesAction`), `needs-attention.tsx`, `recent-transactions.tsx`; `shared/stat-strip.tsx`, `shared/activity-timeline.tsx`.
 - **Data:** payments, expenses, invoices, quotations, tasks, production jobs, deliveries, activity log.
 - **Rules:**
   - KPI cards (revenue, expenses, net profit) are current calendar month on a cash basis, compared with last month.

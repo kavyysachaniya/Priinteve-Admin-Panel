@@ -2,9 +2,11 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AUTH_BUTTON, AUTH_INPUT, AuthHeading } from "@/components/auth/auth-fields";
 import { requestPasswordResetAction } from "@/lib/actions/account-tokens";
 
 export default function ForgotPasswordPage() {
@@ -21,19 +23,25 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6">
-      <h1 className="font-serif text-2xl leading-tight">Reset your password</h1>
-      <div className="space-y-2">
-        <Label htmlFor="email">Email address</Label>
-        <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-      </div>
-      {message && <p className="text-sm text-muted-foreground" role="status">{message}</p>}
-      <Button type="submit" className="w-full" disabled={pending}>
-        {pending ? "Sending…" : "Send reset link"}
-      </Button>
-      <p className="text-center text-xs">
-        <Link href="/login" className="text-primary hover:underline">Back to sign in</Link>
-      </p>
-    </form>
+    <div className="flex flex-col gap-6">
+      <AuthHeading title="Reset your password" description="Enter your email and we'll send you a link to choose a new one." />
+      <form onSubmit={submit} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email address</Label>
+          <Input id="email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="send" autoComplete="email" placeholder="you@company.com" required className={AUTH_INPUT} value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        {message && (
+          <p className="rounded-lg border bg-muted px-4 py-3 text-sm" role="status">
+            {message}
+          </p>
+        )}
+        <Button type="submit" size="lg" className={AUTH_BUTTON} disabled={pending}>
+          {pending ? "Sending…" : "Send reset link"}
+        </Button>
+      </form>
+      <Link href="/login" className="inline-flex min-h-11 items-center gap-1 self-center text-sm font-medium text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="size-4" /> Back to sign in
+      </Link>
+    </div>
   );
 }

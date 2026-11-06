@@ -1,17 +1,18 @@
 "use client";
 
-import { useState, useSyncExternalStore, useTransition, Suspense } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { AUTH_BUTTON, AUTH_INPUT, AuthHeading, PasswordInput } from "@/components/auth/auth-fields";
 import { useBranding } from "@/components/layout/branding-provider";
 import { safeCallbackUrl } from "@/lib/auth/safe-redirect";
 
@@ -26,7 +27,6 @@ const subscribeToNothing = () => () => {};
 function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
-  const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [authError, setAuthError] = useState<string | null>(null);
   const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
@@ -35,6 +35,11 @@ function LoginForm() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+
+  // Large screens only: on a phone this would open the keyboard over the page straight away.
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) form.setFocus("email");
+  }, [form]);
 
   async function onSubmit(values: LoginValues) {
     setAuthError(null);
@@ -67,9 +72,14 @@ function LoginForm() {
         <Input
           id="email"
           type="email"
+          inputMode="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           placeholder="you@company.com"
           autoComplete="email"
-          autoFocus
+          className={AUTH_INPUT}
           {...form.register("email")}
           aria-invalid={!!form.formState.errors.email}
         />
@@ -81,29 +91,21 @@ function LoginForm() {
       {/* Password */}
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>
-        <div className="relative">
-          <Input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            placeholder="••••••••"
-            autoComplete="current-password"
-            className="pr-10"
-            {...form.register("password")}
-            aria-invalid={!!form.formState.errors.password}
-          />
-          <button
-            type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-            onClick={() => setShowPassword((v) => !v)}
-            tabIndex={-1}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-          >
-            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
+        <PasswordInput
+          id="password"
+          autoComplete="current-password"
+          enterKeyHint="go"
+          {...form.register("password")}
+          aria-invalid={!!form.formState.errors.password}
+        />
         {form.formState.errors.password && (
           <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
         )}
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline-offset-4 hover:underline lg:min-h-0">
+            Forgot your password?
+          </Link>
+        </div>
       </div>
 
       {/* Auth Error */}
@@ -114,7 +116,7 @@ function LoginForm() {
       )}
 
       {/* Submit */}
-      <Button type="submit" size="lg" className="w-full" disabled={isPending || !hydrated}>
+      <Button type="submit" size="lg" className={AUTH_BUTTON} disabled={isPending || !hydrated}>
         {isPending ? (
           <>
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -131,27 +133,20 @@ function LoginForm() {
 export default function LoginPage() {
   const { name } = useBranding();
   return (
-    <div className="flex flex-col gap-8">
-      <div>
-        <p className="text-sm font-medium text-primary">Welcome back to {name}</p>
-        <h1 className="mt-1 text-page-title">Sign in</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Use the email your administrator invited.</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <AuthHeading title="Sign in" description={`Welcome back to ${name}.`} />
 
       <Suspense fallback={
         <div className="space-y-4">
-          <div className="h-9 bg-muted animate-pulse rounded-lg" />
-          <div className="h-9 bg-muted animate-pulse rounded-lg" />
-          <div className="h-10 bg-primary/20 animate-pulse rounded-lg" />
+          <div className="h-12 animate-pulse rounded-lg bg-muted lg:h-10" />
+          <div className="h-12 animate-pulse rounded-lg bg-muted lg:h-10" />
+          <div className="h-12 animate-pulse rounded-lg bg-primary/20 lg:h-10" />
         </div>
       }>
         <LoginForm />
       </Suspense>
 
-      <div className="flex flex-col gap-1 border-t pt-6 text-sm text-muted-foreground">
-        <Link href="/forgot-password" className="w-fit font-medium text-primary hover:underline">Forgot your password?</Link>
-        <span>No account? Ask your administrator for an invite.</span>
-      </div>
+      <p className="text-center text-sm text-muted-foreground">New here? Ask your administrator for an invite.</p>
     </div>
   );
 }

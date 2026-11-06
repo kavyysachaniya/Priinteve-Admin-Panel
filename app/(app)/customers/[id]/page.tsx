@@ -2,9 +2,10 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
-import { Pencil, FileText, ReceiptText, Mail, Phone, MapPin, Building2, ShoppingBag, CheckSquare, StickyNote, UserCheck } from "lucide-react";
+import { ChevronDown, Pencil, FileText, ReceiptText, Mail, Phone, MapPin, Building2, ShoppingBag, UserCheck } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatCard } from "@/components/shared/stat-card";
+import { StatStrip } from "@/components/shared/stat-strip";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ActivityTimeline } from "@/components/shared/activity-timeline";
 import {
@@ -60,86 +61,54 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
                 <Pencil className="size-4" /> Edit
               </Link>
             </Button>
-            <Button variant="outline" asChild>
-              <Link href={`/users/new?customerId=${customer.id}&role=CLIENT`}>
-                <UserCheck className="size-4" /> Client Login
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href={`/quotations/new?customerId=${customer.id}`}>
-                <FileText className="size-4" /> New Quotation
-              </Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href={`/orders/new?customerId=${customer.id}`}>
-                <ShoppingBag className="size-4" /> New Order
-              </Link>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline">
+                  More <ChevronDown className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link href={`/quotations/new?customerId=${customer.id}`}><FileText className="size-4" /> New quotation</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/orders/new?customerId=${customer.id}`}><ShoppingBag className="size-4" /> New order</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={`/users/new?customerId=${customer.id}&role=CLIENT`}><UserCheck className="size-4" /> Client login</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button asChild>
               <Link href={`/invoices/new?customerId=${customer.id}`}>
-                <ReceiptText className="size-4" /> New Invoice
+                <ReceiptText className="size-4" /> New invoice
               </Link>
             </Button>
           </>
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <StatCard label="Total Business" value={formatCurrency(financials.totalBusinessPaise)} />
-        <StatCard label="Total Paid" value={formatCurrency(financials.totalPaidPaise)} />
-        <StatCard
-          label="Outstanding"
-          value={formatCurrency(financials.outstandingPaise)}
-          changeDirection={financials.outstandingPaise > 0 ? "down" : "neutral"}
-        />
-        <StatCard label="Quotations" value={String(financials.quotationsCount)} />
-        <StatCard label="Orders" value={String(financials.ordersCount)} />
-        <StatCard label="Invoices" value={String(financials.invoicesCount)} />
-      </div>
+      <StatStrip
+        className="mb-6"
+        stats={[
+          { label: "Total business", value: formatCurrency(financials.totalBusinessPaise) },
+          { label: "Paid", value: formatCurrency(financials.totalPaidPaise) },
+          { label: "Outstanding", value: formatCurrency(financials.outstandingPaise), tone: financials.outstandingPaise > 0 ? "bad" : "default", hint: financials.outstandingPaise > 0 ? "To collect" : "Nothing due" },
+        ]}
+      />
 
-      <Tabs defaultValue="overview">
-        <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
+      <Tabs defaultValue="activity">
+        <TabsList className="max-w-full justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+          <TabsTrigger value="activity">Activity</TabsTrigger>
           <TabsTrigger value="orders">Orders ({customer.orders.length})</TabsTrigger>
           <TabsTrigger value="quotations">Quotations ({customer.quotations.length})</TabsTrigger>
           <TabsTrigger value="invoices">Invoices ({customer.invoices.length})</TabsTrigger>
           <TabsTrigger value="payments">Payments ({customer.payments.length})</TabsTrigger>
           <TabsTrigger value="tasks">Tasks ({customer.tasks.length})</TabsTrigger>
           <TabsTrigger value="notes">Notes ({customer.notesList.length})</TabsTrigger>
-          <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="overview" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border bg-card p-5">
-            <h3 className="mb-3 flex items-center gap-1.5 text-section-title">
-              <Building2 className="size-4" /> Business Details
-            </h3>
-            <dl className="space-y-2.5 text-sm">
-              <Row label="Type" value={customer.type === "BUSINESS" ? "Business" : "Individual"} />
-              {customer.contactPerson && <Row label="Contact Person" value={customer.contactPerson} />}
-              <Row label="GSTIN" value={customer.gstin ?? "—"} />
-              <Row label="PAN" value={customer.pan ?? "—"} />
-              <Row label="Tags" value={customer.tags ?? "—"} />
-            </dl>
-          </div>
-          <div className="rounded-xl border bg-card p-5">
-            <h3 className="mb-3 flex items-center gap-1.5 text-section-title">
-              <MapPin className="size-4" /> Address
-            </h3>
-            <dl className="space-y-2.5 text-sm">
-              <Row label="Billing" value={customer.billingAddress ?? "—"} />
-              <Row label="Shipping" value={customer.shippingAddress || customer.billingAddress || "—"} />
-              <Row label="City / State" value={[customer.city, customer.state].filter(Boolean).join(", ") || "—"} />
-              <Row label="Pincode" value={customer.pincode ?? "—"} />
-            </dl>
-          </div>
-          {customer.notes && (
-            <div className="rounded-xl border bg-card p-5 lg:col-span-2">
-              <h3 className="mb-2 text-section-title">Notes</h3>
-              <p className="whitespace-pre-wrap text-sm text-muted-foreground">{customer.notes}</p>
-            </div>
-          )}
-        </TabsContent>
 
         <TabsContent value="orders">
           {customer.orders.length === 0 ? (
@@ -289,10 +258,10 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.tasks.length === 0 ? (
             <EmptyState title="No tasks yet" description="Create a task related to this customer." />
           ) : (
-            <div className="rounded-xl border bg-card p-4 space-y-2 text-xs">
+            <div className="divide-y rounded-xl border bg-card">
               {customer.tasks.map((task) => (
-                <div key={task.id} className="flex items-center justify-between p-2 rounded border">
-                  <Link href={`/tasks/${task.id}`} className="font-semibold hover:underline">
+                <div key={task.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <Link href={`/tasks/${task.id}`} className="min-w-0 truncate font-medium hover:underline">
                     {task.title}
                   </Link>
                   <TaskStatusBadge status={task.status} />
@@ -306,10 +275,10 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.notesList.length === 0 ? (
             <EmptyState title="No notes yet" description="Add a note attached to this customer." />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 text-xs">
+            <div className="grid gap-3 sm:grid-cols-2">
               {customer.notesList.map((note) => (
-                <div key={note.id} className="p-3 border rounded-md bg-card">
-                  <Link href={`/notes/${note.id}`} className="font-bold hover:underline block mb-1">
+                <div key={note.id} className="rounded-xl border bg-card p-4">
+                  <Link href={`/notes/${note.id}`} className="mb-1 block font-medium hover:underline">
                     {note.title}
                   </Link>
                   <p className="text-muted-foreground line-clamp-3">{note.content}</p>
@@ -320,11 +289,41 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
         </TabsContent>
 
         <TabsContent value="activity">
-          <div className="max-w-xl rounded-xl border bg-card p-5">
+          <div className="rounded-xl border bg-card p-5">
             <ActivityTimeline items={activity} />
           </div>
         </TabsContent>
       </Tabs>
+      </div>
+
+      <aside className="space-y-4">
+        <section className="rounded-xl border bg-card p-5">
+          <h2 className="mb-3 flex items-center gap-1.5 text-section-title"><Building2 className="size-4 text-muted-foreground" /> Details</h2>
+          <dl className="space-y-2.5 text-sm">
+            <Row label="Type" value={customer.type === "BUSINESS" ? "Business" : "Individual"} />
+            {customer.contactPerson && <Row label="Contact" value={customer.contactPerson} />}
+            <Row label="GSTIN" value={customer.gstin ?? "—"} />
+            <Row label="PAN" value={customer.pan ?? "—"} />
+            <Row label="Tags" value={customer.tags ?? "—"} />
+          </dl>
+        </section>
+        <section className="rounded-xl border bg-card p-5">
+          <h2 className="mb-3 flex items-center gap-1.5 text-section-title"><MapPin className="size-4 text-muted-foreground" /> Address</h2>
+          <dl className="space-y-2.5 text-sm">
+            <Row label="Billing" value={customer.billingAddress ?? "—"} />
+            <Row label="Shipping" value={customer.shippingAddress || customer.billingAddress || "—"} />
+            <Row label="City" value={[customer.city, customer.state].filter(Boolean).join(", ") || "—"} />
+            <Row label="Pincode" value={customer.pincode ?? "—"} />
+          </dl>
+        </section>
+        {customer.notes && (
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="mb-2 text-section-title">Notes</h2>
+            <p className="whitespace-pre-wrap text-sm text-muted-foreground">{customer.notes}</p>
+          </section>
+        )}
+      </aside>
+      </div>
     </div>
   );
 }

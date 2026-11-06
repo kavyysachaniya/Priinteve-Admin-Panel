@@ -30,7 +30,7 @@ export function QuickAction({
       aria-label={label}
       className={cn(
         "size-7 text-muted-foreground hover:text-foreground transition-colors",
-        destructive && "text-destructive hover:text-destructive hover:bg-destructive/10 "
+        destructive && "hover:text-destructive hover:bg-destructive/10"
       )}
       asChild={!!href}
       onClick={(e) => {
@@ -50,7 +50,7 @@ export function QuickAction({
 }
 
 /**
- * Delete action trigger button with permanently bright red Trash2 Lucide icon.
+ * Delete action trigger. Quiet until hovered, so a long table isn't a column of red icons.
  */
 export function DeleteRowButton({
   label = "Delete",
@@ -68,13 +68,13 @@ export function DeleteRowButton({
       title={label}
       aria-label={label}
       disabled={disabled}
-      className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors"
+      className="size-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
       onClick={(e) => {
         e.stopPropagation();
         onClick?.();
       }}
     >
-      <Trash2 className="size-3.5 text-destructive" />
+      <Trash2 className="size-3.5" />
     </Button>
   );
 }

@@ -7,6 +7,8 @@ import { InvoiceStatusBadge } from "@/components/shared/status-badge";
 import { InvoiceActions } from "@/components/invoices/invoice-actions";
 import { PaymentHistory } from "@/components/invoices/payment-history";
 import { DocumentPreview } from "@/components/documents/document-preview";
+import { formatCurrency } from "@/lib/money";
+import { StatStrip } from "@/components/shared/stat-strip";
 import { ActivityTimeline } from "@/components/shared/activity-timeline";
 import { getInvoiceDetail } from "@/lib/services/invoices";
 import { getCompanySettings } from "@/lib/services/settings";
@@ -76,17 +78,28 @@ export default async function InvoiceDetailPage({ params }: PageProps<"/invoices
         />
       </div>
 
-      <DocumentPreview doc={doc} />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,210mm)_minmax(0,1fr)] print:block">
+        <div className="min-w-0 overflow-x-auto">
+          <DocumentPreview doc={doc} />
+        </div>
 
-      <div className="print-hide mx-auto mt-6 w-full max-w-[210mm] space-y-6">
-        <div className="rounded-xl border bg-card p-5">
-          <h3 className="mb-3 text-section-title">Payment History</h3>
-          <PaymentHistory payments={invoice.payments} />
-        </div>
-        <div className="rounded-xl border bg-card p-5">
-          <h3 className="mb-3 text-section-title">Activity</h3>
-          <ActivityTimeline items={invoice.activityLogs} />
-        </div>
+        <aside className="print-hide space-y-4">
+          <StatStrip
+            className="lg:grid lg:grid-cols-1 lg:divide-x-0 lg:divide-y"
+            stats={[
+              { label: "Outstanding", value: formatCurrency(outstandingPaise), tone: outstandingPaise > 0 ? "bad" : "good", hint: outstandingPaise > 0 ? "To collect" : "Paid in full" },
+              { label: "Paid", value: formatCurrency(invoice.amountPaidPaise), hint: `of ${formatCurrency(invoice.totalPaise)}` },
+            ]}
+          />
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="mb-3 text-section-title">Payments</h2>
+            <PaymentHistory payments={invoice.payments} />
+          </section>
+          <section className="rounded-xl border bg-card p-5">
+            <h2 className="mb-3 text-section-title">Activity</h2>
+            <ActivityTimeline items={invoice.activityLogs} />
+          </section>
+        </aside>
       </div>
     </div>
   );

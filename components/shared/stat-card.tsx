@@ -24,7 +24,7 @@ export function StatCard({
         <p className="text-label text-muted-foreground">{label}</p>
         {Icon && <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} />}
       </div>
-      <p data-slot="money" className="mt-1.5 truncate font-serif text-[1.625rem] leading-tight tracking-[-0.01em] lining-nums tabular-nums" title={value}>{value}</p>
+      <p data-slot="money" className="mt-1.5 truncate text-figure" title={value}>{value}</p>
       {changeLabel && (
         <p
           className={cn(
