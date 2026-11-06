@@ -1,6 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
+import { after } from "next/server";
 import { flattenZodError, type FormActionResult } from "@/lib/actions/utils";
+import { currentCompanyOrNull, runWithCompany } from "@/lib/company-context";
+import { rateLimit } from "@/lib/rate-limit";
 import { requestPasswordReset, setPasswordWithToken } from "@/lib/services/account-tokens";
 import { accountPasswordSchema, forgotPasswordSchema } from "@/lib/validations/company";
 
@@ -10,13 +14,21 @@ import { accountPasswordSchema, forgotPasswordSchema } from "@/lib/validations/c
 export async function requestPasswordResetAction(values: { email: string }): Promise<FormActionResult> {
   const parsed = forgotPasswordSchema.safeParse(values);
   if (!parsed.success) return { success: false, message: "Enter a valid email." };
-  try {
-    await requestPasswordReset(parsed.data.email);
-  } catch (err) {
-    // Same reply either way, so failures can't be used to probe for accounts.
-    console.error("Error sending password reset:", err);
+  const reply: FormActionResult = { success: true, message: "If that email has an account, a reset link is on its way." };
+
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (!rateLimit(`reset:${ip}`, 5, 15 * 60 * 1000)) return reply;
+
+  // Sent after replying, so response time can't reveal whether an account exists.
+  const company = await currentCompanyOrNull();
+  if (company) {
+    after(() =>
+      runWithCompany(company.slug, () => requestPasswordReset(parsed.data.email)).catch((err) => {
+        console.error("Error sending password reset:", err);
+      }),
+    );
   }
-  return { success: true, message: "If that email has an account, a reset link is on its way." };
+  return reply;
 }
 
 export async function setPasswordWithTokenAction(values: { token: string; password: string; confirmPassword: string }): Promise<FormActionResult> {

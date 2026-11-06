@@ -88,9 +88,10 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Match all routes except static files and Next.js internals
+  // Match all routes except static files and Next.js internals. Only top-level files skip the proxy:
+  // a deeper path like /tasks/x.png is a page or action, and needs the company header and sign-in.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|svg|jpg|jpeg|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|[^/]+\\.(?:png|svg|jpg|jpeg|webp|ico)$).*)",
   ],
 };
 

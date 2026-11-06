@@ -32,7 +32,7 @@ export async function changeOwnPassword(userId: string, currentPassword: string,
   if (!(await verifyPassword(currentPassword, user.passwordHash))) {
     throw new Error("Your current password is incorrect.");
   }
-  await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(newPassword) } });
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(newPassword), passwordChangedAt: new Date() } });
   await logActivity({
     type: "account.password_changed",
     message: `${user.name} changed their password`,

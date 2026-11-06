@@ -55,6 +55,10 @@ Cleanup:
 - Refuses to clean up if a test journal entry falls inside a `CLOSED` accounting period, or if a test customer has orders.
 - Numbering sequences are not rolled back, so each run uses up quotation, invoice and journal numbers.
 
+### Hardening script
+
+`scripts/test-company-hardening.ts` covers paths that look like images, links ending when an account changes, password changes ending sessions, and sign-in attempts not filling the database. It needs a running server, `ALLOW_TEST_WRITES=yes`, `CLI_COMPANY_SLUG=<owner>` and `EMAIL_OUTBOX_FILE=<file>`.
+
 ### Company creation script
 
 `scripts/test-company-creation.ts` covers creating a company, invites, resets and who can open the Companies screen. It sends no real email. It needs a running server with `APP_ROOT_DOMAIN=localhost`, `DEFAULT_COMPANY_SLUG=<owner>` and `EMAIL_OUTBOX_FILE=<file>`, and the same file, `CLI_COMPANY_SLUG=<owner>` and `ALLOW_TEST_WRITES=yes` for the script.

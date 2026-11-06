@@ -41,9 +41,9 @@ function senderAddress() {
 
 export async function sendEmail(message: EmailMessage) {
   const company = await getCompanySettings();
-  const name = company.name.replace(/["\r\n]/g, "");
   const mail = {
-    from: `"${name}" <${senderAddress()}>`,
+    // An object, so nothing in a company's name can alter the address.
+    from: { name: company.name.replace(/[\r\n]/g, " "), address: senderAddress() },
     to: message.to,
     replyTo: company.email || undefined,
     subject: message.subject,

@@ -49,21 +49,23 @@ export async function GET() {
     ]);
 
     const company = await getCompanySettings();
+    // Commas, semicolons and line breaks would otherwise break the calendar file.
+    const escapeIcsText = (text: string) => text.replace(/\\/g, "\\\\").replace(/[;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
     const lines: string[] = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
       "PRODID:-//Business OS//Business Calendar//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
-      `X-WR-CALNAME:${company.name} Calendar`,
+      `X-WR-CALNAME:${escapeIcsText(company.name)} Calendar`,
       "X-WR-TIMEZONE:UTC",
-      `X-WR-CALDESC:Real-time sync of ${company.name} events, order deadlines, and deliveries.`,
+      `X-WR-CALDESC:Real-time sync of ${escapeIcsText(company.name)} events\\, order deadlines\\, and deliveries.`,
     ];
 
     // Calendar Events
     for (const e of events) {
       lines.push("BEGIN:VEVENT");
-      lines.push(`UID:event-${e.id}@priinteve.com`);
+      lines.push(`UID:event-${e.id}@calendar`);
       lines.push(`DTSTAMP:${formatIcalDate(new Date())}`);
       lines.push(`DTSTART:${formatIcalDate(e.startDate, e.startTime)}`);
       lines.push(`DTEND:${formatIcalDate(e.endDate || e.startDate, e.endTime || e.startTime)}`);
@@ -78,7 +80,7 @@ export async function GET() {
     for (const t of tasks) {
       if (t.dueDate) {
         lines.push("BEGIN:VEVENT");
-        lines.push(`UID:task-${t.id}@priinteve.com`);
+        lines.push(`UID:task-${t.id}@calendar`);
         lines.push(`DTSTAMP:${formatIcalDate(new Date())}`);
         lines.push(`DTSTART:${formatIcalDate(t.dueDate, t.dueTime)}`);
         lines.push(`DTEND:${formatIcalDate(t.dueDate, t.dueTime)}`);
@@ -91,7 +93,7 @@ export async function GET() {
     // Deliveries
     for (const d of deliveries) {
       lines.push("BEGIN:VEVENT");
-      lines.push(`UID:delivery-${d.id}@priinteve.com`);
+      lines.push(`UID:delivery-${d.id}@calendar`);
       lines.push(`DTSTAMP:${formatIcalDate(new Date())}`);
       lines.push(`DTSTART:${formatIcalDate(d.deliveryDate)}`);
       lines.push(`DTEND:${formatIcalDate(d.deliveryDate)}`);
@@ -104,7 +106,7 @@ export async function GET() {
     for (const j of jobs) {
       if (j.expectedCompletionDate) {
         lines.push("BEGIN:VEVENT");
-        lines.push(`UID:job-${j.id}@priinteve.com`);
+        lines.push(`UID:job-${j.id}@calendar`);
         lines.push(`DTSTAMP:${formatIcalDate(new Date())}`);
         lines.push(`DTSTART:${formatIcalDate(j.expectedCompletionDate)}`);
         lines.push(`DTEND:${formatIcalDate(j.expectedCompletionDate)}`);
@@ -122,7 +124,7 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
-        "Content-Disposition": 'inline; filename="priinteve-calendar.ics"',
+        "Content-Disposition": 'inline; filename="calendar.ics"',
         "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });

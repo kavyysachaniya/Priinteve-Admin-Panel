@@ -6,7 +6,7 @@ Many companies share one app and one database. This page explains how they're ke
 
 | Step | What happens | Code |
 |---|---|---|
-| 1. The address picks the company | `acme.<APP_ROOT_DOMAIN>` is company `acme`. Any other address (localhost, the root domain, a vercel.app address) is `DEFAULT_COMPANY_SLUG`. A browser can't choose: the header is always overwritten. | `proxy.ts`, `lib/company-host.ts` |
+| 1. The address picks the company | `acme.<APP_ROOT_DOMAIN>` is company `acme`. Reserved names like `www`, and nested subdomains, belong to no company. Any other address (localhost, the root domain, a vercel.app address) is `DEFAULT_COMPANY_SLUG`. A browser can't choose: the header is overwritten on every request except top-level static files. | `proxy.ts`, `lib/company-host.ts` |
 | 2. The company is looked up | Unknown or suspended companies get a notice, and can't read or write anything. | `lib/company-context.ts`, `app/layout.tsx` |
 | 3. PostgreSQL enforces it | Each query runs in a short transaction that names the company and switches to the restricted `company_tenant` role. Reads see only that company, new rows get its id, and writing another company's id is refused. | `lib/prisma.ts`, `scripts/apply-rls.ts` |
 | 4. Sessions stay with their company | A session works only on the address of the company it signed in to. | `auth.ts`, `proxy.ts`, `lib/auth/session.ts` |
@@ -47,6 +47,7 @@ Links expire: invites in 7 days, resets in 1 hour. Only a hash of each link's to
 | `APP_ROOT_DOMAIN` | `example.com` | Company addresses are `<slug>.example.com` |
 | `DEFAULT_COMPANY_SLUG` | `priinteve` | The company for every other address |
 | `CLI_COMPANY_SLUG` | `priinteve` | The company for scripts. Don't set it on the server |
+| `APP_URL` | `https://my-app.vercel.app` | Optional address for the default company, and the fixed Google sign-in address |
 
 Locally, set `APP_ROOT_DOMAIN=localhost`, so `acme.localhost:3000` is company `acme`.
 
@@ -55,9 +56,9 @@ Locally, set `APP_ROOT_DOMAIN=localhost`, so `acme.localhost:3000` is company `a
 Do these in order, once. Until the new code is deployed, the old code can't add records.
 
 1. Take a Neon restore point.
-2. Set `APP_ROOT_DOMAIN` and `DEFAULT_COMPANY_SLUG` on Vercel.
+2. Set these on Vercel: `APP_ROOT_DOMAIN`, `DEFAULT_COMPANY_SLUG`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`, and optionally `NEXT_PUBLIC_PRODUCT_NAME`. Remove `NEXTAUTH_URL` and `AUTH_URL` if set, because each company has its own address.
 3. Change the Vercel build command to `npx prisma db push && npm run db:index && npm run db:rls && next build`.
-4. Add `*.<your domain>` to the Vercel project's domains.
+4. Add `*.<your domain>` to the Vercel project's domains. If you use S3 attachments, add `https://*.<your domain>` to the bucket's CORS origins ([STORAGE.md](./STORAGE.md)), or uploads from company addresses will fail.
 5. On your own machine, make existing data the first company:
 
    ```bash
@@ -67,6 +68,8 @@ Do these in order, once. Until the new code is deployed, the old code can't add 
 
 6. Merge and deploy straight away.
 7. Everyone signs in again.
+8. Run the one-off scripts in [COMPANY-SETUP.md](./COMPANY-SETUP.md#updating-the-priinteve-database), with `CLI_COMPANY_SLUG` set to your company.
+9. Sign in, create a test company on the **Companies** screen, accept its invite, and upload a file to a task, to confirm email, addresses and storage work.
 
 ## Speed
 
@@ -78,5 +81,6 @@ Each query costs about three extra round trips to the database. That's a few mil
 - **Shared database:** a busy or failed database affects every company.
 - **Role:** the app connects as the database owner and switches to `company_tenant` for each query, so only `lib/prisma.ts` keeps it restricted. A dedicated login role would be a stronger later step.
 - **No foreign key to `Company`:** companies are suspended, never deleted.
-- **Files:** S3 keys aren't separated by company. Access goes through database rows, which are.
+- **Files:** S3 keys aren't separated by company. Attachment access goes through database rows, which are. Each company's admin uploads its own desktop-app installer, and installer keys have no company prefix.
+- **References between companies:** database foreign keys ignore company separation. Someone who already knows another company's record id could store it as a link on their own task and learn that the id exists. They can't read the record, and ids aren't guessable.
 - **Slack and Gmail:** platform owner only, because they use one shared bot and one fixed sign-in address.

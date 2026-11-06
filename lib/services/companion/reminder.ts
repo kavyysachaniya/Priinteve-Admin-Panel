@@ -1,7 +1,7 @@
 import type { SessionUser } from "@/lib/auth/session";
 import { getActiveTimerForUser } from "@/lib/services/projects";
 import { listOpenTasksDueBefore } from "@/lib/services/tasks";
-import { companionAppUrl, getCompanionSettings } from "@/lib/services/companion/settings";
+import { companyAppUrl, getCompanionSettings } from "@/lib/services/companion/settings";
 import { zonedDay } from "@/lib/services/companion/time";
 import { taskRowState } from "@/lib/services/companion/task-rows";
 import {
@@ -36,7 +36,7 @@ export async function buildReminder(user: SessionUser, options: { origin?: strin
   };
   if (!settings.reminderEnabled) return { ...schedule, quiet: true, briefing: null };
 
-  const appUrl = companionAppUrl(options.origin);
+  const appUrl = await companyAppUrl();
   const now = new Date();
   const today = zonedDay(settings.timezone, 0, now);
 

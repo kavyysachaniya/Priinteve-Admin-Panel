@@ -254,6 +254,8 @@ Implemented in `lib/services/projects.ts`; details in [PROJECTS.md](./PROJECTS.m
 
 - **Timing-safe login:** an unknown email still runs a bcrypt comparison against a dummy hash.
 - **Login lockout:** five failed attempts block an email within its company for 5 minutes (`lib/services/login-attempts.ts`). It's kept in the database, so it holds across instances. It's keyed by email, so someone can lock a real user out.
+- **Password changes end sessions:** a session from before the latest password change ends at its next 60-second re-check, including the session that made the change, which then signs in again.
+- **Invite and reset links** end when the account's email, password or status changes, and never work on an inactive account.
 - **Sessions belong to a company:** a token only works on the address of the company it signed in to ([COMPANIES.md](./COMPANIES.md)).
 - **`callbackUrl` is validated.** `safeCallbackUrl()` (`lib/auth/safe-redirect.ts`) allows same-site relative paths only and otherwise uses `/dashboard`.
 - **Client data is whitelisted.** `lib/auth/client-redaction.ts` builds what `CLIENT` users receive from project and task services, the task page and `GET /api/tasks/[id]`. `getTaskDetail` itself stays unredacted because services use it for access checks, so a new display caller must redact it.

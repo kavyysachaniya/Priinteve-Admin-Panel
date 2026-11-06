@@ -14,6 +14,8 @@ export async function isLoginBlocked(email: string, now = new Date()) {
 }
 
 export async function recordFailedLogin(email: string, now = new Date()) {
+  // Only real accounts are counted, so made-up emails can't fill the database.
+  if (!(await prisma.user.findFirst({ where: { email }, select: { id: true } }))) return;
   const { id: companyId } = await currentCompany();
   const existing = await prisma.loginAttempt.findFirst({ where: { email } });
   const inWindow = existing && now.getTime() - existing.lastAttempt.getTime() <= ATTEMPT_WINDOW_MS;

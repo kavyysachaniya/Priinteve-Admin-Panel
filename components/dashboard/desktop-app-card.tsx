@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "@/lib/product";
 import Link from "next/link";
 import { Download, MonitorDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ export function DesktopAppCard({ version, sizeBytes }: { version: string | null;
         </span>
         <div>
           <p className="text-sm font-semibold">
-            Priinteve Time Tracker for Windows
+            {PRODUCT_NAME} Time Tracker for Windows
             {version && <span className="ml-2 text-xs font-normal text-muted-foreground">v{version}</span>}
           </p>
           <p className="text-xs text-muted-foreground">

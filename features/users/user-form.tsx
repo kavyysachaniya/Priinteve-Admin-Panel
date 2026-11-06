@@ -69,7 +69,7 @@ export function UserForm({ defaultValues, customers, onSubmit, submitLabel = "Cr
         {/* Email */}
         <div className="space-y-2">
           <Label htmlFor="email">Email Address *</Label>
-          <Input id="email" type="email" placeholder="jane@priinteve.com" {...form.register("email")} />
+          <Input id="email" type="email" placeholder="jane@company.com" {...form.register("email")} />
           {form.formState.errors.email && <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>}
         </div>
 

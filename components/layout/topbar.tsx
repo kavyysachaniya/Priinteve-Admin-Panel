@@ -93,7 +93,7 @@ export function Topbar() {
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search customers, quotations, invoices…"
+            placeholder={user?.role === "CLIENT" ? "Search…" : "Search customers, quotations, invoices…"}
             className="h-9 bg-muted/50 pl-8 text-sm"
             onFocus={(e) => e.currentTarget.blur()}
             readOnly

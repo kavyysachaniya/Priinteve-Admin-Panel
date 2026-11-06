@@ -27,6 +27,8 @@ async function companyBySlug(slug: string): Promise<Company | null> {
   const hit = cache.get(slug);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.company;
   const company = await unscopedPrisma.company.findUnique({ where: { slug } });
+  // Random addresses each add an entry, so keep this bounded.
+  if (cache.size > 2000) cache.clear();
   cache.set(slug, { at: Date.now(), company });
   return company;
 }

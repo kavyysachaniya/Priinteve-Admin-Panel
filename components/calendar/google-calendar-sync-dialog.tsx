@@ -50,7 +50,7 @@ export function GoogleCalendarSyncDialog() {
             Sync with Google Calendar
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Subscribe to your live Priinteve schedule (events, order deadlines, deliveries, and tasks) in Google Calendar.
+            Subscribe to your live schedule (events, order deadlines, deliveries, and tasks) in Google Calendar.
           </DialogDescription>
         </DialogHeader>
 

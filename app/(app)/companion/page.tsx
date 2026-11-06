@@ -12,7 +12,7 @@ import { requirePermission } from "@/lib/auth/session";
 import { roleHasPermission } from "@/lib/auth/permissions";
 import {
   allowedSections,
-  companionAppUrl,
+  companyAppUrl,
   getCompanionSettings,
   getCompanionTeamPolicy,
   hasSavedCompanionSettings,
@@ -61,7 +61,7 @@ export default async function CompanionPage({ searchParams }: PageProps<"/compan
   const isAdmin = user.role === "ADMIN";
   const canManage = roleHasPermission(user.role, "companion:manage");
   const storageConfigured = isStorageConfigured();
-  const appUrl = companionAppUrl();
+  const appUrl = await companyAppUrl();
   const activeDevices = devices.filter((d) => !d.revokedAt);
 
   return (

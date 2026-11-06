@@ -2,8 +2,8 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { getDummyPasswordHash, verifyPassword } from "@/lib/auth/password";
-import { isClientAccessBlocked } from "@/lib/auth/client-access";
-import { currentCompany } from "@/lib/company-context";
+import { isClientAccessBlocked, passwordChangedSince } from "@/lib/auth/client-access";
+import { CompanyUnavailableError, currentCompany } from "@/lib/company-context";
 import { clearFailedLogin, isLoginBlocked, recordFailedLogin } from "@/lib/services/login-attempts";
 import type { UserRole } from "@prisma/client";
 
@@ -23,6 +23,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!credentials?.email || !credentials?.password) return null;
 
         const email = String(credentials.email).toLowerCase().trim();
+        if (email.length > 254 || !email.includes("@")) return null;
         const password = String(credentials.password);
 
         try {
@@ -62,8 +63,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             role: user.role as UserRole,
             customerId: user.customerId,
             company: company.slug,
+            passwordChangedAt: user.passwordChangedAt?.getTime() ?? null,
           };
-        } catch {
+        } catch (err) {
+          // A wrong password never gets here, so log the real problem behind this failed sign-in.
+          if (!(err instanceof CompanyUnavailableError)) console.error("Error during sign-in:", err);
           return null;
         }
       },
@@ -77,6 +81,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = user.role;
         token.customerId = user.customerId;
         token.company = user.company;
+        token.passwordChangedAt = user.passwordChangedAt ?? null;
         token.checkedAt = Date.now();
         return token;
       }
@@ -91,9 +96,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       try {
         const current = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { name: true, role: true, status: true, customerId: true, customer: { select: { status: true } } },
+          select: { name: true, role: true, status: true, customerId: true, passwordChangedAt: true, customer: { select: { status: true } } },
         });
         if (!current || current.status !== "ACTIVE" || isClientAccessBlocked(current)) return null;
+        if (passwordChangedSince(token.passwordChangedAt, current.passwordChangedAt)) return null;
         token.name = current.name;
         token.role = current.role;
         token.customerId = current.customerId;

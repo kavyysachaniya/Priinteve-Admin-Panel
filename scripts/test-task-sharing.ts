@@ -6,7 +6,7 @@ import * as taskService from "../lib/services/tasks";
 import { addTaskComment } from "../lib/services/task-comments";
 import { confirmTaskAttachment } from "../lib/services/attachments";
 import { ensureDueNotifications } from "../lib/services/notifications";
-import { updateProject } from "../lib/services/projects";
+import { assertCanEditProject, updateProject } from "../lib/services/projects";
 import { storageKey } from "../lib/services/storage";
 import type { SessionUser } from "../lib/auth/session";
 
@@ -92,6 +92,10 @@ async function run() {
     const ownKey = `${storageKey("tasks", fileTask.id)}/${clientA.id}/already/file.pdf`;
     await prisma.attachment.create({ data: { fileName: `own-${ts}.pdf`, fileUrl: "s3://test/x", entityType: "task", entityId: fileTask.id, storageKey: ownKey, uploadedById: clientA.id } });
     await assert.rejects(confirmTaskAttachment(clientA, { taskId: fileTask.id, key: ownKey, fileName: "again.pdf" }), /already/, "a key can't be recorded twice");
+
+    // --- Employees can only change projects they can see ---
+    await assert.rejects(assertCanEditProject(projectA.id, outsider), "an unassigned employee can't edit a project");
+    await assertCanEditProject(projectA.id, member);
 
     // --- Employees can only change tasks they can see ---
     const guarded = await prisma.task.create({ data: { title: `Guarded ${ts}`, projectId: projectA.id } });

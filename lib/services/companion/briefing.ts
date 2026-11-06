@@ -1,7 +1,7 @@
 import type { SessionUser } from "@/lib/auth/session";
 import {
   allowedSections,
-  companionAppUrl,
+  companyAppUrl,
   getCompanionSettings,
   getCompanionTeamPolicy,
   type CompanionSectionKey,
@@ -85,7 +85,7 @@ export async function buildBriefing(
 
   const [settings, policy] = await Promise.all([getCompanionSettings(user.id, user.name), getCompanionTeamPolicy()]);
   const allowed = allowedSections(user.role, policy);
-  const ctx: BriefingContext = { user, settings, appUrl: companionAppUrl(options.origin), now: new Date() };
+  const ctx: BriefingContext = { user, settings, appUrl: await companyAppUrl(), now: new Date() };
 
   const active = INTEGRATIONS.filter((i) => (!i.section || allowed[i.section]) && (daily || !i.daily));
   const results = await Promise.allSettled(active.map((i) => withTimeout(i.run(ctx), INTEGRATION_TIMEOUT_MS)));

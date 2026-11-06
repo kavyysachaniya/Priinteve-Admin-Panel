@@ -68,19 +68,24 @@ export async function requestPasswordReset(email: string) {
 const usableTokenWhere = (token: string) => ({ tokenHash: hashToken(token), usedAt: null, expiresAt: { gt: new Date() } });
 
 export async function isAccountTokenUsable(token: string) {
-  return Boolean(await prisma.accountToken.findFirst({ where: usableTokenWhere(token), select: { id: true } }));
+  return Boolean(await prisma.accountToken.findFirst({ where: { ...usableTokenWhere(token), user: { status: "ACTIVE" } }, select: { id: true } }));
 }
 
 /** False if the link is wrong, used or expired. */
 export async function setPasswordWithToken(token: string, password: string): Promise<boolean> {
-  const row = await prisma.accountToken.findFirst({ where: usableTokenWhere(token), include: { user: { select: { email: true } } } });
+  const row = await prisma.accountToken.findFirst({
+    where: { ...usableTokenWhere(token), user: { status: "ACTIVE" } },
+    include: { user: { select: { email: true } } },
+  });
   if (!row) return false;
   const passwordHash = await hashPassword(password);
-  await prisma.$transaction(async (tx) => {
-    await tx.user.update({ where: { id: row.userId }, data: { passwordHash } });
-    await tx.accountToken.update({ where: { id: row.id }, data: { usedAt: new Date() } });
+  return prisma.$transaction(async (tx) => {
+    // Claiming the link first means two requests at once can't both use it.
+    const claimed = await tx.accountToken.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
+    if (claimed.count !== 1) return false;
+    await tx.user.update({ where: { id: row.userId }, data: { passwordHash, passwordChangedAt: new Date() } });
     await tx.accountToken.deleteMany({ where: { userId: row.userId, usedAt: null } });
     await tx.loginAttempt.deleteMany({ where: { email: row.user.email } });
+    return true;
   }, TX_OPTIONS);
-  return true;
 }

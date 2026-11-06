@@ -196,6 +196,8 @@ model User {
   name         String
   email        String
   passwordHash String?
+  /// Sessions from before this are ended.
+  passwordChangedAt DateTime?
   role         UserRole   @default(EMPLOYEE)
   status       UserStatus @default(ACTIVE)
   lastLoginAt  DateTime?

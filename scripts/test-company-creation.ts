@@ -58,7 +58,7 @@ async function signIn(host: string, email: string, password: string) {
   return { cookie: cookie(), signedIn: session.body.includes(email) };
 }
 
-const outbox = (): Array<{ to: string; subject: string; text: string; html: string; from: string; replyTo?: string }> =>
+const outbox = (): Array<{ to: string; subject: string; text: string; html: string; from: { name: string; address: string }; replyTo?: string }> =>
   existsSync(OUTBOX as string) ? readFileSync(OUTBOX as string, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
 const tokenIn = (text: string) => /\/(?:invite|reset-password)\/([A-Za-z0-9_-]{20,})/.exec(text)?.[1] as string;
 
@@ -117,7 +117,7 @@ async function run() {
     // --- The invite email ---
     const invite = outbox().find((m) => m.to === adminEmail);
     assert(invite, "the first admin gets an invite");
-    assert(invite.from.includes(`New Co ${ts}`), "email carries the company's name");
+    assert.strictEqual(invite.from.name, `New Co ${ts}`, "email carries the company's name");
     assert(invite.text.includes(companyUrl(slug) + "/invite/"), "the link goes to the company's own address");
     const inviteToken = tokenIn(invite.text);
     assert((await request(host, `/invite/${inviteToken}`)).body.includes("Set your password"), "the invite page opens signed out");

@@ -3,6 +3,7 @@
 // Makes all existing data the first company, which owns the platform. Safe to re-run if it stops
 // part-way: every step checks whether it's already done, and existing rows are only filled if empty.
 import { Prisma } from "@prisma/client";
+import { isValidCompanySlug } from "../lib/company-host";
 import { unscopedPrisma as db } from "../lib/prisma-unscoped";
 
 const COMPANY = `current_setting('app.company_id'::text, true)`;
@@ -10,6 +11,9 @@ const COMPANY = `current_setting('app.company_id'::text, true)`;
 async function run() {
   const [slug, name] = process.argv.slice(2);
   if (!slug || !name) throw new Error('Usage: migrate-to-companies.ts <slug> "<Company name>"');
+  if (!isValidCompanySlug(slug)) throw new Error("The slug must use lowercase letters, numbers and hyphens.");
+  const owner = await db.$queryRawUnsafe<Array<{ slug: string }>>(`SELECT "slug" FROM "Company" WHERE "isPlatformOwner" = true`).catch(() => []);
+  if (owner.length > 0 && owner[0].slug !== slug) throw new Error(`The platform owner is already "${owner[0].slug}".`);
 
   await db.$executeRawUnsafe(`DO $$ BEGIN CREATE TYPE "CompanyStatus" AS ENUM ('ACTIVE', 'SUSPENDED'); EXCEPTION WHEN duplicate_object THEN NULL; END $$`);
   await db.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "Company" (

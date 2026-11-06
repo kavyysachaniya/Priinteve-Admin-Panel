@@ -45,6 +45,7 @@ async function run() {
   const hash = await hashPassword(PASSWORD);
   const userIds: string[] = [];
   const hadSignature = await prisma.companyAsset.findFirst({ where: { kind: "signature" } });
+  const hadLogo = await prisma.companyAsset.findFirst({ where: { kind: "logo" } });
   const companyName = `Brand Test ${ts}`;
   try {
     const customer = await prisma.customer.create({ data: { type: "BUSINESS", name: `Brand ${ts}`, phone: `5${String(ts).slice(-9)}`, status: "ACTIVE" } });
@@ -57,6 +58,7 @@ async function run() {
     const client = await mk("client", "CLIENT", customer.id);
 
     await saveBrandAsset("signature", PNG);
+    if (!hadLogo) await saveBrandAsset("logo", PNG);
     await assert.rejects(saveBrandAsset("logo", Buffer.from("<svg onload=alert(1)>")), "SVG is refused");
     await assert.rejects(saveBrandAsset("logo", Buffer.concat([PNG, Buffer.alloc(3 * 1024 * 1024)])), "oversized files are refused");
 
@@ -89,6 +91,7 @@ async function run() {
   } finally {
     await updateCompanySettings({ name: original.name, brandColor: original.brandColor });
     if (!hadSignature) await removeBrandAsset("signature");
+    if (!hadLogo) await removeBrandAsset("logo");
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
     await prisma.customer.deleteMany({ where: { name: `Brand ${ts}` } });
     await prisma.$disconnect();

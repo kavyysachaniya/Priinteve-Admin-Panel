@@ -11,7 +11,7 @@ import { currentCompany } from "@/lib/company-context";
 import type { AccountType, Prisma } from "@prisma/client";
 
 // ---------------------------------------------------------------------------
-// Default Chart of Accounts for Priinteve
+// Default Chart of Accounts
 // ---------------------------------------------------------------------------
 
 export const DEFAULT_CHART_OF_ACCOUNTS = [

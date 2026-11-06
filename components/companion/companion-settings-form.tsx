@@ -210,7 +210,7 @@ export function CompanionSettingsForm({
             {websites.fields.map((row, index) => (
               <div key={row.id} className="flex items-start gap-2">
                 <Input aria-label="Site name" placeholder="Main site" className="w-40" {...register(`websites.${index}.label`)} />
-                <Input aria-label="Address" placeholder="https://priinteve.com" {...register(`websites.${index}.url`)} />
+                <Input aria-label="Address" placeholder="https://example.com" {...register(`websites.${index}.url`)} />
                 <Button type="button" variant="ghost" size="icon" aria-label="Remove site" onClick={() => websites.remove(index)}>
                   <Trash2 className="size-4" />
                 </Button>
@@ -229,7 +229,7 @@ export function CompanionSettingsForm({
           title="Slack"
           description={
             slackConfigured
-              ? "Counts messages from the last 24 hours that contain an error keyword. Invite the Priinteve bot to each channel."
+              ? "Counts messages from the last 24 hours that contain an error keyword. Invite the Slack bot to each channel."
               : "Slack isn't connected on the server yet (SLACK_BOT_TOKEN). You can still save channels."
           }
         >

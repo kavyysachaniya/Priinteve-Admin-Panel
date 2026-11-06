@@ -82,7 +82,7 @@ export async function fetchPublicUrl(rawUrl: string, timeoutMs: number): Promise
       redirect: "manual",
       signal,
       cache: "no-store",
-      headers: { "User-Agent": "PriinteveCompanion/1.0 (+uptime check)", Accept: "text/html,*/*" },
+      headers: { "User-Agent": "CompanionUptimeCheck/1.0", Accept: "text/html,*/*" },
     });
     const location = res.headers.get("location");
     if (res.status >= 300 && res.status < 400 && location) {

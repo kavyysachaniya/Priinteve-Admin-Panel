@@ -36,8 +36,12 @@ async function run() {
       const t = `"${model}"`;
       await db.$executeRawUnsafe(`GRANT SELECT, INSERT, UPDATE, DELETE ON ${t} TO ${ROLE}`);
       await db.$executeRawUnsafe(`ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`);
-      await db.$executeRawUnsafe(`DROP POLICY IF EXISTS company_isolation ON ${t}`);
-      await db.$executeRawUnsafe(`CREATE POLICY company_isolation ON ${t} USING ("companyId" = ${COMPANY}) WITH CHECK ("companyId" = ${COMPANY})`);
+      // Only ever added, never replaced: a table with RLS on and no policy briefly denies everything.
+      const [{ count }] = await db.$queryRaw<Array<{ count: bigint }>>`
+        SELECT count(*) AS count FROM pg_policies WHERE schemaname = 'public' AND tablename = ${model} AND policyname = 'company_isolation'`;
+      if (Number(count) === 0) {
+        await db.$executeRawUnsafe(`CREATE POLICY company_isolation ON ${t} USING ("companyId" = ${COMPANY}) WITH CHECK ("companyId" = ${COMPANY})`);
+      }
     }
     for (const shared of SHARED_MODELS) await db.$executeRawUnsafe(`REVOKE ALL ON "${shared}" FROM ${ROLE}`);
     console.log(`Company separation applied to ${models.length} tables.`);

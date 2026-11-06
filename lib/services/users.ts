@@ -66,6 +66,7 @@ export async function createUser(input: CreateUserInput) {
   const passwordHash = input.password ? await hashPassword(input.password) : null;
   return prisma.user.create({
     data: {
+      passwordChangedAt: passwordHash ? new Date() : null,
       name: input.name,
       email: input.email.toLowerCase().trim(),
       passwordHash,
@@ -77,6 +78,10 @@ export async function createUser(input: CreateUserInput) {
   });
 }
 
+async function revokeAccountLinks(userId: string) {
+  await prisma.accountToken.deleteMany({ where: { userId, usedAt: null } });
+}
+
 export async function updateUser(id: string, input: UpdateUserInput) {
   const data: Record<string, unknown> = {};
   if (input.name !== undefined) data.name = input.name;
@@ -84,12 +89,18 @@ export async function updateUser(id: string, input: UpdateUserInput) {
   if (input.role !== undefined) data.role = input.role;
   if (input.status !== undefined) data.status = input.status;
   if (input.customerId !== undefined) data.customerId = input.customerId || null;
-  if (input.password) data.passwordHash = await hashPassword(input.password);
+  if (input.password) {
+    data.passwordHash = await hashPassword(input.password);
+    data.passwordChangedAt = new Date();
+  }
 
+  // A link already sent may have gone to the wrong person, so these changes end it.
+  if (input.email !== undefined || input.password || input.status !== undefined) await revokeAccountLinks(id);
   return prisma.user.update({ where: { id }, data });
 }
 
 export async function deactivateUser(id: string) {
+  await revokeAccountLinks(id);
   return prisma.user.update({
     where: { id },
     data: { status: "INACTIVE" },

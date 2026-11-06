@@ -19,6 +19,10 @@ for (const file of ROOTS.flatMap((root) => files(root))) {
   if (/prisma-unscoped/.test(code)) problems.push(`${file}: imports the unscoped client`);
   if (/new PrismaClient\(/.test(code)) problems.push(`${file}: creates its own database client`);
   if (/prisma\.\$(queryRaw|executeRaw)/.test(code)) problems.push(`${file}: runs raw SQL outside the company's scope`);
+  if (/prisma\.\$transaction\(\s*\[/.test(code)) problems.push(`${file}: uses the array form of $transaction`);
+  // One company's name must never show to another. The installer's file name comes from the desktop app.
+  const withoutInstallerName = code.replace(/Priinteve-Companion-Setup/g, "");
+  if (/priinteve/i.test(withoutInstallerName)) problems.push(`${file}: mentions a specific company`);
 }
 assert.deepStrictEqual(problems, [], `Code that bypasses company separation:\n${problems.join("\n")}`);
 console.log("PASS: check-company-isolation");

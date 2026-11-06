@@ -280,13 +280,13 @@ export async function listProjects(params: ListProjectsParams = {}, user?: Sessi
       ids.length
         ? prisma.projectTimeEntry.groupBy({
             by: ["projectId"],
-            where: { projectId: { in: ids } },
+            where: { projectId: { in: ids }, ...(user?.role === "CLIENT" ? { approvedAt: { not: null } } : {}) },
             _sum: { durationSeconds: true },
           })
         : [],
       ids.length
         ? prisma.projectTimeEntry.findMany({
-            where: { projectId: { in: ids }, status: "RUNNING" },
+            where: { projectId: { in: ids }, status: "RUNNING", ...(user?.role === "CLIENT" ? { id: "__NONE__" } : {}) },
             select: { projectId: true, startedAt: true },
           })
         : [],
@@ -549,6 +549,11 @@ export async function createProject(values: ProjectFormValues, userId?: string) 
   }).catch(() => {});
 
   return project;
+}
+
+/** Employees can only change projects they're assigned to. */
+export async function assertCanEditProject(id: string, user: SessionUser) {
+  if (!(await getProjectById(id, user))) throw new Error("Project not found");
 }
 
 export async function updateProject(id: string, values: ProjectFormValues, userId?: string) {

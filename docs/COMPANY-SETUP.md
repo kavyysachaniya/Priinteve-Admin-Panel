@@ -65,8 +65,8 @@ Do these in order, once, when these features first go live. **Don't re-run the s
 2. Run:
 
    ```bash
-   npx tsx scripts/backfill-client-visibility.ts
-   npx tsx scripts/backfill-branding.ts
+   CLI_COMPANY_SLUG=priinteve npx tsx scripts/backfill-client-visibility.ts
+   CLI_COMPANY_SLUG=priinteve npx tsx scripts/backfill-branding.ts
    ```
 
 3. Share existing tasks with clients where you want them to see them.

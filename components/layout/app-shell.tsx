@@ -6,7 +6,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-const STORAGE_KEY = "priinteve.sidebar.collapsed";
+const STORAGE_KEY = "sidebar.collapsed";
 
 /**
  * The collapsed flag lives in localStorage, which the server can't read. Modelling

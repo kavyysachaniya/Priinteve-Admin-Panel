@@ -150,13 +150,13 @@ export function SetupGuide(props: SetupGuideProps) {
           <p>Changes apply on the next briefing. There&apos;s no need to reinstall or restart the app.</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>
-              <strong>Websites:</strong> full addresses such as <Mono>https://priinteve.com</Mono>. Slower than 3 seconds shows as
+              <strong>Websites:</strong> full addresses such as <Mono>https://example.com</Mono>. Slower than 3 seconds shows as
               slow; no answer in 8 seconds shows as down.
             </li>
             <li>
               <strong>Slack:</strong> use the channel <em>ID</em>. Open the channel in Slack, click its name, and copy the ID at the
-              bottom (it starts with <Mono>C</Mono>). The Priinteve bot must be invited to the channel (
-              <Mono>/invite @Priinteve Companion</Mono>).
+              bottom (it starts with <Mono>C</Mono>). The Slack bot must be invited to the channel (
+              <Mono>/invite @your-bot-name</Mono>).
             </li>
             <li>
               <strong>Tasks:</strong> overdue, today&apos;s and tomorrow&apos;s open tasks from the planner appear

@@ -1,3 +1,4 @@
+import { companyUrl } from "@/lib/company-host";
 import { prisma } from "@/lib/prisma";
 import { currentCompany } from "@/lib/company-context";
 import type { UserRole } from "@prisma/client";
@@ -103,7 +104,12 @@ export async function integrationEnvStatus() {
   };
 }
 
-/** Public base URL of the panel, used for OAuth redirect URIs and links in the briefing. */
+/** This company's address, for the desktop app's setup guide and links. */
+export async function companyAppUrl(): Promise<string> {
+  return companyUrl((await currentCompany()).slug);
+}
+
+/** The one fixed address Google signs in to, so Gmail stays with the platform owner. */
 export function companionAppUrl(fallbackOrigin?: string): string {
   const raw = process.env.APP_URL || process.env.NEXTAUTH_URL || fallbackOrigin || "http://localhost:3000";
   return raw.replace(/\/+$/, "");

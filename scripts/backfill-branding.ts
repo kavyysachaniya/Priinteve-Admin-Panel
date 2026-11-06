@@ -9,11 +9,11 @@ async function run() {
     console.log("No company settings yet; nothing to do.");
     return;
   }
-  const logo = await prisma.companyAsset.findFirst({ where: { kind: "logo" } });
-  if (!logo) {
-    const data = readFileSync("public/Logo.png");
-    await prisma.companyAsset.create({ data: { kind: "logo", mimeType: "image/png", data } });
-    console.log("Stored the existing logo.");
+  const data = readFileSync("public/Logo.png");
+  for (const kind of ["logo", "favicon"]) {
+    if (await prisma.companyAsset.findFirst({ where: { kind } })) continue;
+    await prisma.companyAsset.create({ data: { kind, mimeType: "image/png", data } });
+    console.log(`Stored the existing ${kind}.`);
   }
   if (!settings.setupCompletedAt) {
     await prisma.companySettings.update({ where: { id: settings.id }, data: { setupCompletedAt: new Date() } });
