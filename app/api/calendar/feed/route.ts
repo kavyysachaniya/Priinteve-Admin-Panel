@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCompanySettings } from "@/lib/services/settings";
+import { requirePermission } from "@/lib/auth/session";
+import { toApiErrorResponse } from "@/lib/auth/api";
+import { visibleTasksWhere } from "@/lib/auth/task-sharing";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +30,8 @@ function escapeIcalText(str: string): string {
 
 export async function GET() {
   try {
+    // The proxy only checks the cookie. This also catches deactivated users and missing permission.
+    const user = await requirePermission("calendar:view");
     const now = new Date();
     const past = new Date(now.getFullYear(), now.getMonth() - 2, 1);
     const future = new Date(now.getFullYear(), now.getMonth() + 6, 1);
@@ -37,7 +42,7 @@ export async function GET() {
         include: { customer: { select: { name: true } } },
       }),
       prisma.task.findMany({
-        where: { dueDate: { gte: past, lte: future } },
+        where: { AND: [visibleTasksWhere(user), { dueDate: { gte: past, lte: future } }] },
       }),
       prisma.delivery.findMany({
         where: { deliveryDate: { gte: past, lte: future } },
@@ -129,7 +134,6 @@ export async function GET() {
       },
     });
   } catch (err) {
-    console.error("Error generating calendar feed:", err);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    return toApiErrorResponse(err);
   }
 }

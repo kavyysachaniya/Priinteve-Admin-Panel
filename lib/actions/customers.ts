@@ -32,6 +32,13 @@ export async function updateCustomerAction(id: string, values: CustomerFormValue
     return { success: false, message: "Please fix the highlighted fields.", fieldErrors: flattenZodError(parsed.error) };
   }
   try {
+    // Deactivating a customer ends its clients' access, so that's an admin decision.
+    if (session.role !== "ADMIN") {
+      const current = await customerService.getCustomerById(id);
+      if (current && current.status !== parsed.data.status) {
+        return { success: false, message: "Only an admin can change a customer's status." };
+      }
+    }
     await customerService.updateCustomer(id, parsed.data, session.id);
     revalidatePath("/customers");
     revalidatePath(`/customers/${id}`);

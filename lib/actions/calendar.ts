@@ -7,13 +7,13 @@ import { flattenZodError, friendlyError, type FormActionResult } from "@/lib/act
 import { requirePermission } from "@/lib/auth/session";
 
 export async function createCalendarEventAction(values: CalendarEventFormValues): Promise<FormActionResult> {
-  await requirePermission("calendar:create");
+  const user = await requirePermission("calendar:create");
   const parsed = calendarEventFormSchema.safeParse(values);
   if (!parsed.success) {
     return { success: false, message: "Please fix the highlighted fields.", fieldErrors: flattenZodError(parsed.error) };
   }
   try {
-    const event = await calendarService.createCalendarEvent(parsed.data);
+    const event = await calendarService.createCalendarEvent(parsed.data, user);
     revalidatePath("/calendar");
     return { success: true, id: event.id };
   } catch (err) {
@@ -22,13 +22,13 @@ export async function createCalendarEventAction(values: CalendarEventFormValues)
 }
 
 export async function updateCalendarEventAction(id: string, values: CalendarEventFormValues): Promise<FormActionResult> {
-  await requirePermission("calendar:create");
+  const user = await requirePermission("calendar:create");
   const parsed = calendarEventFormSchema.safeParse(values);
   if (!parsed.success) {
     return { success: false, message: "Please fix the highlighted fields.", fieldErrors: flattenZodError(parsed.error) };
   }
   try {
-    await calendarService.updateCalendarEvent(id, parsed.data);
+    await calendarService.updateCalendarEvent(id, parsed.data, user);
     revalidatePath("/calendar");
     revalidatePath(`/calendar/event/${id}`);
     return { success: true, id };
@@ -38,9 +38,9 @@ export async function updateCalendarEventAction(id: string, values: CalendarEven
 }
 
 export async function deleteCalendarEventAction(id: string) {
-  await requirePermission("calendar:create");
+  const user = await requirePermission("calendar:create");
   try {
-    await calendarService.deleteCalendarEvent(id);
+    await calendarService.deleteCalendarEvent(id, user);
     revalidatePath("/calendar");
     return { success: true as const, message: "Event deleted" };
   } catch (err) {

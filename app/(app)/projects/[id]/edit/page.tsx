@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { ProjectForm } from "@/components/projects/project-form";
 import { getProjectById } from "@/lib/services/projects";
 import { listAllActiveCustomers } from "@/lib/services/customers";
-import { prisma } from "@/lib/prisma";
+import { listStaffForProjectForm } from "@/lib/services/users";
 
 export async function generateMetadata({
   params,
@@ -34,11 +34,7 @@ export default async function EditProjectPage({
   const [project, customers, users] = await Promise.all([
     getProjectById(id, user),
     listAllActiveCustomers(),
-    prisma.user.findMany({
-      where: { status: "ACTIVE" },
-      select: { id: true, name: true, email: true },
-      orderBy: { name: "asc" },
-    }),
+    listStaffForProjectForm(),
   ]);
 
   if (!project) {

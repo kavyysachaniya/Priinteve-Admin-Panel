@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addMonths, subMonths, addWeeks, subWeeks } from "date-fns";
+import { requireAuth } from "@/lib/auth/session";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { PageHeader } from "@/components/shared/page-header";
 import { GoogleCalendarSyncDialog } from "@/components/calendar/google-calendar-sync-dialog";
@@ -26,11 +27,12 @@ export default async function CalendarPage({
   const prevDate = view === "month" ? subMonths(currentDate, 1) : subWeeks(currentDate, 1);
   const nextDate = view === "month" ? addMonths(currentDate, 1) : addWeeks(currentDate, 1);
 
+  const user = await requireAuth();
   const [events, customers, orders, tasks] = await Promise.all([
-    getCalendarItemsForRange(rangeStart, rangeEnd),
+    getCalendarItemsForRange(rangeStart, rangeEnd, user),
     listAllActiveCustomers(),
     listOrdersForPicker(),
-    listTasksForPicker(),
+    listTasksForPicker(user),
   ]);
 
   return (

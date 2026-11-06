@@ -43,7 +43,7 @@ export async function updateProjectAction(id: string, values: ProjectFormValues)
     };
   }
   try {
-    await projectService.assertCanEditProject(id, user);
+    await projectService.assertCanEditProject(id, user, parsed.data);
     await projectService.updateProject(id, parsed.data, user.id);
     revalidatePath("/projects");
     revalidatePath(`/projects/${id}`);

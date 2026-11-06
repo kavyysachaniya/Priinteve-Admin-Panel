@@ -551,9 +551,21 @@ export async function createProject(values: ProjectFormValues, userId?: string) 
   return project;
 }
 
-/** Employees can only change projects they're assigned to. */
-export async function assertCanEditProject(id: string, user: SessionUser) {
-  if (!(await getProjectById(id, user))) throw new Error("Project not found");
+/**
+ * Employees can only change projects they're assigned to. Only admins can change who a project is
+ * for or who works on it, because that decides which clients and staff can see it.
+ */
+export async function assertCanEditProject(id: string, user: SessionUser, values: ProjectFormValues) {
+  const project = await getProjectById(id, user);
+  if (!project) throw new Error("Project not found");
+  if (user.role === "ADMIN") return;
+
+  const team = (ids: string[]) => [...ids].sort().join();
+  const changesTeam =
+    values.assignedEmployeeIds !== undefined && team(values.assignedEmployeeIds) !== team(project.assignments.map((a) => a.employeeId));
+  if ((values.customerId || null) !== project.customerId || (values.assignedToId || null) !== project.assignedToId || changesTeam) {
+    throw new Error("Only an admin can change a project's customer or team.");
+  }
 }
 
 export async function updateProject(id: string, values: ProjectFormValues, userId?: string) {

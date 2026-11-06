@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import * as userService from "@/lib/services/users";
+import { logActivity } from "@/lib/services/activity";
 import { sendInviteEmail } from "@/lib/services/account-tokens";
 import { userFormSchema, changePasswordSchema } from "@/lib/validations/user";
 import { flattenZodError, friendlyError, type FormActionResult } from "@/lib/actions/utils";
@@ -43,7 +44,7 @@ export async function createUserAction(values: unknown): Promise<FormActionResul
 }
 
 export async function updateUserAction(id: string, values: unknown): Promise<FormActionResult> {
-  await requirePermission("users:manage");
+  const session = await requirePermission("users:manage");
 
   const parsed = userFormSchema.safeParse(values);
   if (!parsed.success) {
@@ -52,7 +53,19 @@ export async function updateUserAction(id: string, values: unknown): Promise<For
 
   try {
     const { password, ...data } = parsed.data;
+    if (session.id === id && data.status !== "ACTIVE") {
+      return { success: false, message: "You cannot deactivate your own account." };
+    }
+    const before = await userService.getUserById(id);
     await userService.updateUser(id, { ...data, password: password || undefined });
+    const changes = [
+      before?.role !== data.role ? `role to ${data.role}` : null,
+      before?.status !== data.status ? `status to ${data.status}` : null,
+      password ? "password" : null,
+    ].filter(Boolean);
+    if (changes.length > 0) {
+      await logActivity({ type: "user.access_changed", message: `${session.name} changed ${data.name}'s ${changes.join(", ")}`, entityType: "user", entityId: id, userId: session.id });
+    }
     revalidatePath("/users");
     revalidatePath(`/users/${id}`);
     return { success: true, id };
@@ -62,7 +75,7 @@ export async function updateUserAction(id: string, values: unknown): Promise<For
 }
 
 export async function changePasswordAction(id: string, values: unknown): Promise<FormActionResult> {
-  await requirePermission("users:manage");
+  const session = await requirePermission("users:manage");
 
   const parsed = changePasswordSchema.safeParse(values);
   if (!parsed.success) {
@@ -71,6 +84,7 @@ export async function changePasswordAction(id: string, values: unknown): Promise
 
   try {
     await userService.updateUser(id, { password: parsed.data.password });
+    await logActivity({ type: "user.access_changed", message: `${session.name} reset a user's password`, entityType: "user", entityId: id, userId: session.id });
     revalidatePath(`/users/${id}`);
     return { success: true };
   } catch (err) {

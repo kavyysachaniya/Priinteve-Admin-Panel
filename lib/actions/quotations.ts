@@ -56,6 +56,7 @@ export async function changeQuotationStatusAction(id: string, status: QuotationS
 
 export async function convertQuotationToInvoiceAction(id: string) {
   await requirePermission("quotations:convert");
+  await requirePermission("invoices:create");
   try {
     const invoice = await quotationService.convertQuotationToInvoice(id);
     revalidatePath("/quotations");

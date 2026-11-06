@@ -189,21 +189,23 @@ model AccountToken {
 }
 
 model User {
-  accountTokens AccountToken[]
+  accountTokens     AccountToken[]
+  createdNotes      Note[]          @relation("CreatedNotes")
+  createdEvents     CalendarEvent[] @relation("CreatedEvents")
   /// Filled in by the database from the current company; see lib/prisma.ts.
-  companyId    String     @default(dbgenerated("current_setting('app.company_id'::text, true)"))
-  id           String     @id @default(cuid())
-  name         String
-  email        String
-  passwordHash String?
+  companyId         String          @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id                String          @id @default(cuid())
+  name              String
+  email             String
+  passwordHash      String?
   /// Sessions from before this are ended.
   passwordChangedAt DateTime?
-  role         UserRole   @default(EMPLOYEE)
-  status       UserStatus @default(ACTIVE)
-  lastLoginAt  DateTime?
-  createdById  String?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  role              UserRole        @default(EMPLOYEE)
+  status            UserStatus      @default(ACTIVE)
+  lastLoginAt       DateTime?
+  createdById       String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
 
   customerId String?
   customer   Customer? @relation("ClientCustomer", fields: [customerId], references: [id])
@@ -695,6 +697,9 @@ model Task {
 }
 
 model CalendarEvent {
+  /// The author. Only they or an admin can change it.
+  createdById String?
+  createdBy   User?    @relation("CreatedEvents", fields: [createdById], references: [id])
   /// Filled in by the database from the current company; see lib/prisma.ts.
   companyId   String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id          String   @id @default(cuid())
@@ -725,13 +730,16 @@ model CalendarEvent {
 }
 
 model Note {
+  /// The author. Only they or an admin can change it.
+  createdById String?
+  createdBy   User?   @relation("CreatedNotes", fields: [createdById], references: [id])
   /// Filled in by the database from the current company; see lib/prisma.ts.
-  companyId String  @default(dbgenerated("current_setting('app.company_id'::text, true)"))
-  id        String  @id @default(cuid())
-  title     String
-  content   String
-  tags      String?
-  pinned    Boolean @default(false)
+  companyId   String  @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id          String  @id @default(cuid())
+  title       String
+  content     String
+  tags        String?
+  pinned      Boolean @default(false)
 
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id])

@@ -99,6 +99,14 @@ export async function setTaskCommentInternal(user: SessionUser, input: { comment
   if (!comment) throw new Error("That comment could not be found.");
   await visibleTask(comment.taskId, user);
   await prisma.taskComment.update({ where: { id: comment.id }, data: { internal: input.internal } });
+  await logActivity({
+    type: input.internal ? "task.comment_made_internal" : "task.comment_shared",
+    message: `${user.name} ${input.internal ? "hid a comment from" : "shared a comment with"} the client`,
+    entityType: "task",
+    entityId: comment.taskId,
+    taskId: comment.taskId,
+    userId: user.id,
+  });
   return comment.taskId;
 }
 

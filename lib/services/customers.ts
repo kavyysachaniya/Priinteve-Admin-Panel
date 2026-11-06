@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { visibleTasksWhere } from "@/lib/auth/task-sharing";
+import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/services/activity";
 import type { CustomerFormValues } from "@/lib/validations/customer";
 import type { Prisma, CustomerStatus } from "@prisma/client";
@@ -93,7 +95,7 @@ export async function getCustomerById(id: string) {
   }
 }
 
-export async function getCustomerWithFinancials(id: string) {
+export async function getCustomerWithFinancials(id: string, user: SessionUser) {
   try {
     const customer = await prisma.customer.findUnique({
       where: { id },
@@ -102,7 +104,7 @@ export async function getCustomerWithFinancials(id: string) {
         quotations: { orderBy: { createdAt: "desc" } },
         payments: { orderBy: { paymentDate: "desc" }, include: { invoice: { select: { number: true } } } },
         orders: { orderBy: { createdAt: "desc" } },
-        tasks: { orderBy: { createdAt: "desc" } },
+        tasks: { where: visibleTasksWhere(user), orderBy: { createdAt: "desc" } },
         notesList: { orderBy: { createdAt: "desc" } },
       },
     });

@@ -40,6 +40,15 @@ async function run() {
       assert(res.status >= 300 && res.status < 400 && (res.headers.get("location") ?? "").includes("/login"), `${path} requires sign-in, got ${res.status}`);
     }
 
+    // --- A password in the address is removed straight away ---
+    const leaked = await fetch(`${BASE}/login?email=a%40b.com&password=Secret123&callbackUrl=%2Ftasks`, { redirect: "manual" });
+    assert(leaked.status >= 300 && leaked.status < 400, `a password in the address is redirected, got ${leaked.status}`);
+    const cleaned = leaked.headers.get("location") ?? "";
+    assert(!/password|Secret123|a%40b/.test(cleaned), "the redirect drops the password and email");
+    assert(cleaned.includes("callbackUrl"), "and keeps the rest");
+    const loginPage = await (await fetch(`${BASE}/login`)).text();
+    assert(/<form[^>]*method="post"/i.test(loginPage), "the form can never put the password in the address");
+
     // --- Links die when the account changes ---
     let token = await invite();
     assert(await isAccountTokenUsable(token), "a new link works");

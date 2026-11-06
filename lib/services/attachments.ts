@@ -137,6 +137,14 @@ export async function setTaskAttachmentInternal(user: SessionUser, input: { atta
   if (user.role === "CLIENT") throw new Error("Only the team can change who sees a file.");
   const attachment = await attachmentForUser(user, input.attachmentId);
   await prisma.attachment.update({ where: { id: attachment.id }, data: { internal: input.internal } });
+  await logActivity({
+    type: input.internal ? "task.attachment_made_internal" : "task.attachment_shared",
+    message: `${user.name} ${input.internal ? "hid" : "shared"} file "${attachment.fileName}" ${input.internal ? "from" : "with"} the client`,
+    entityType: "task",
+    entityId: attachment.entityId,
+    taskId: attachment.entityId,
+    userId: user.id,
+  });
   return attachment.entityId;
 }
 

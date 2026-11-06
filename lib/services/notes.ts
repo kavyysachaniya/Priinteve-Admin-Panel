@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/services/activity";
 import type { NoteFormValues } from "@/lib/validations/note";
 import type { Prisma, Note } from "@prisma/client";
@@ -82,9 +83,19 @@ export function noteToFormValues(note: Note): NoteFormValues {
   };
 }
 
-export async function createNote(data: NoteFormValues) {
+/** The team can read notes. Only the author or an admin can change one. */
+async function assertCanChangeNote(id: string, user: SessionUser) {
+  const note = await prisma.note.findUnique({ where: { id }, select: { createdById: true } });
+  if (!note) throw new Error("Note not found");
+  if (user.role !== "ADMIN" && note.createdById !== user.id) {
+    throw new Error("Only the person who wrote a note, or an admin, can change it.");
+  }
+}
+
+export async function createNote(data: NoteFormValues, user: SessionUser) {
   const note = await prisma.note.create({
     data: {
+      createdById: user.id,
       title: data.title,
       content: data.content,
       tags: data.tags || null,
@@ -102,12 +113,14 @@ export async function createNote(data: NoteFormValues) {
     entityId: note.id,
     customerId: note.customerId ?? undefined,
     orderId: note.orderId ?? undefined,
+    userId: user.id,
   });
 
   return note;
 }
 
-export async function updateNote(id: string, data: NoteFormValues) {
+export async function updateNote(id: string, data: NoteFormValues, user: SessionUser) {
+  await assertCanChangeNote(id, user);
   const note = await prisma.note.update({
     where: { id },
     data: {
@@ -133,7 +146,8 @@ export async function updateNote(id: string, data: NoteFormValues) {
   return note;
 }
 
-export async function togglePinNote(id: string) {
+export async function togglePinNote(id: string, user: SessionUser) {
+  await assertCanChangeNote(id, user);
   const existing = await prisma.note.findUnique({ where: { id } });
   if (!existing) throw new Error("Note not found");
 
@@ -143,7 +157,8 @@ export async function togglePinNote(id: string) {
   });
 }
 
-export async function deleteNote(id: string) {
+export async function deleteNote(id: string, user: SessionUser) {
+  await assertCanChangeNote(id, user);
   return prisma.note.delete({ where: { id } });
 }
 

@@ -94,8 +94,9 @@ async function run() {
     await assert.rejects(confirmTaskAttachment(clientA, { taskId: fileTask.id, key: ownKey, fileName: "again.pdf" }), /already/, "a key can't be recorded twice");
 
     // --- Employees can only change projects they can see ---
-    await assert.rejects(assertCanEditProject(projectA.id, outsider), "an unassigned employee can't edit a project");
-    await assertCanEditProject(projectA.id, member);
+    const projectAValues = { name: projectA.name, code: "", description: "", status: "NOT_STARTED", priority: "MEDIUM", customerId: customerA.id, assignedToId: "", startDate: "", dueDate: "", notes: "" } as never as Parameters<typeof assertCanEditProject>[2];
+    await assert.rejects(assertCanEditProject(projectA.id, outsider, projectAValues), "an unassigned employee can't edit a project");
+    await assertCanEditProject(projectA.id, member, projectAValues);
 
     // --- Employees can only change tasks they can see ---
     const guarded = await prisma.task.create({ data: { title: `Guarded ${ts}`, projectId: projectA.id } });

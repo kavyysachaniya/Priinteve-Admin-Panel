@@ -34,6 +34,14 @@ export async function proxy(request: NextRequest) {
   else requestHeaders.delete(COMPANY_HEADER);
   const proceed = () => NextResponse.next({ request: { headers: requestHeaders } });
 
+  // Sign-in details must never stay in an address, where history and logs keep them.
+  if (pathname === "/login" && (request.nextUrl.searchParams.has("password") || request.nextUrl.searchParams.has("email"))) {
+    const clean = request.nextUrl.clone();
+    clean.searchParams.delete("password");
+    clean.searchParams.delete("email");
+    return NextResponse.redirect(clean);
+  }
+
   // Allow public paths always
   if (isPublicPath(pathname)) {
     return proceed();
@@ -64,7 +72,8 @@ export async function proxy(request: NextRequest) {
         pathname.startsWith("/api/time-entries") ||
         pathname.startsWith("/api/notifications") ||
         pathname.startsWith("/api/attachments") ||
-        pathname.startsWith("/account") ||
+        pathname === "/account" ||
+        pathname.startsWith("/account/") ||
         pathname.startsWith("/api/auth");
 
       if (!isAllowedForClient) {

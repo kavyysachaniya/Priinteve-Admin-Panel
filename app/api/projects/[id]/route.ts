@@ -45,7 +45,7 @@ export async function PUT(
       return NextResponse.json({ error: "Validation error", details: parsed.error.format() }, { status: 400 });
     }
 
-    await projectService.assertCanEditProject(id, user);
+    await projectService.assertCanEditProject(id, user, parsed.data);
     const updated = await projectService.updateProject(id, parsed.data, user.id);
     return NextResponse.json(updated);
   } catch (err) {

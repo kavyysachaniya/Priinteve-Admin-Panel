@@ -7,13 +7,13 @@ import { flattenZodError, friendlyError, type FormActionResult } from "@/lib/act
 import { requirePermission } from "@/lib/auth/session";
 
 export async function createNoteAction(values: NoteFormValues): Promise<FormActionResult> {
-  await requirePermission("notes:create");
+  const user = await requirePermission("notes:create");
   const parsed = noteFormSchema.safeParse(values);
   if (!parsed.success) {
     return { success: false, message: "Please fix the highlighted fields.", fieldErrors: flattenZodError(parsed.error) };
   }
   try {
-    const note = await noteService.createNote(parsed.data);
+    const note = await noteService.createNote(parsed.data, user);
     revalidatePath("/notes");
     revalidatePath("/planner");
     return { success: true, id: note.id };
@@ -23,13 +23,13 @@ export async function createNoteAction(values: NoteFormValues): Promise<FormActi
 }
 
 export async function updateNoteAction(id: string, values: NoteFormValues): Promise<FormActionResult> {
-  await requirePermission("notes:edit");
+  const user = await requirePermission("notes:edit");
   const parsed = noteFormSchema.safeParse(values);
   if (!parsed.success) {
     return { success: false, message: "Please fix the highlighted fields.", fieldErrors: flattenZodError(parsed.error) };
   }
   try {
-    await noteService.updateNote(id, parsed.data);
+    await noteService.updateNote(id, parsed.data, user);
     revalidatePath("/notes");
     revalidatePath(`/notes/${id}`);
     revalidatePath("/planner");
@@ -40,9 +40,9 @@ export async function updateNoteAction(id: string, values: NoteFormValues): Prom
 }
 
 export async function togglePinNoteAction(id: string) {
-  await requirePermission("notes:edit");
+  const user = await requirePermission("notes:edit");
   try {
-    const note = await noteService.togglePinNote(id);
+    const note = await noteService.togglePinNote(id, user);
     revalidatePath("/notes");
     revalidatePath(`/notes/${id}`);
     revalidatePath("/planner");
@@ -53,9 +53,9 @@ export async function togglePinNoteAction(id: string) {
 }
 
 export async function deleteNoteAction(id: string) {
-  await requirePermission("notes:delete");
+  const user = await requirePermission("notes:delete");
   try {
-    await noteService.deleteNote(id);
+    await noteService.deleteNote(id, user);
     revalidatePath("/notes");
     revalidatePath("/planner");
     return { success: true, message: "Note deleted" };

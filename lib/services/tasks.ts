@@ -4,7 +4,7 @@ import { createNotification } from "@/lib/services/notifications";
 import { canAccessProject } from "@/lib/auth/projects";
 import { deleteObjectQuietly } from "@/lib/services/storage";
 import { redactBoardTaskForClient, redactTaskListItemForClient } from "@/lib/auth/client-redaction";
-import { clientCanSeeTask, clientTaskWhere, nextClientVisible } from "@/lib/auth/task-sharing";
+import { clientCanSeeTask, employeeCanSeeTask, nextClientVisible, visibleTasksWhere } from "@/lib/auth/task-sharing";
 import type { SessionUser } from "@/lib/auth/session";
 import type { TaskFormValues } from "@/lib/validations/task";
 import { currentWeekKey, groupWeeklyCompleted, shiftWeek, weekRange } from "@/lib/week";
@@ -43,12 +43,7 @@ function assertEmployeeCanChange(
   },
 ) {
   if (user?.role !== "EMPLOYEE") return;
-  const allowed =
-    task.assignedToId === user.id ||
-    task.createdById === user.id ||
-    task.mentions.some((m) => m.employeeId === user.id) ||
-    (task.project ? canAccessProject(user, task.project) : false);
-  if (!allowed) throw new Error("You do not have access to this task.");
+  if (!employeeCanSeeTask(user.id, task)) throw new Error("You do not have access to this task.");
 }
 
 const TASK_ACCESS_INCLUDE = {
@@ -131,9 +126,10 @@ export interface ListTasksParams {
 }
 
 /** A lightweight, uncompleted-tasks list for "link a task" selects (calendar events). */
-export async function listTasksForPicker(projectId?: string) {
+export async function listTasksForPicker(user: SessionUser, projectId?: string) {
   return prisma.task.findMany({
     where: {
+      ...visibleTasksWhere(user),
       status: { notIn: ["COMPLETED", "CANCELLED"] },
       ...(projectId ? { projectId } : {}),
     },
@@ -183,21 +179,11 @@ function buildTaskWhere(params: ListTasksParams, user?: SessionUser): Prisma.Tas
   // Role-based visibility scoping
   if (user?.role === "CLIENT") {
     if (!user.customerId) return null;
-    Object.assign(where, clientTaskWhere(user.customerId));
+    Object.assign(where, visibleTasksWhere(user));
   } else if (user?.role === "EMPLOYEE") {
-    if (params.assignedToMe) {
-      where.assignedToId = user.id;
-    } else if (params.taggedMe) {
-      where.mentions = { some: { employeeId: user.id } };
-    } else if (!params.projectId) {
-      // General employee view: tasks in assigned projects OR assigned to me OR tagged me
-      where.OR = [
-        { project: { assignments: { some: { employeeId: user.id } } } },
-        { project: { assignedToId: user.id } },
-        { assignedToId: user.id },
-        { mentions: { some: { employeeId: user.id } } },
-      ];
-    }
+    where.AND = [visibleTasksWhere(user)];
+    if (params.assignedToMe) where.assignedToId = user.id;
+    if (params.taggedMe) where.mentions = { some: { employeeId: user.id } };
   } else {
     // ADMIN
     if (params.assignedToMe && user) {
@@ -417,10 +403,8 @@ export async function getTaskDetail(id: string, user?: SessionUser) {
         if (!clientCanSeeTask(user.customerId, task)) {
           return null; // Don't leak existence
         }
-      } else if (user.role === "EMPLOYEE" && task.project) {
-        if (!canAccessProject(user, task.project)) {
-          return null;
-        }
+      } else if (user.role === "EMPLOYEE" && !employeeCanSeeTask(user.id, task)) {
+        return null;
       }
     }
 
@@ -711,6 +695,17 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
     }
   }
 
+  if (task.clientVisible !== existing.clientVisible) {
+    await logActivity({
+      type: task.clientVisible ? "task.shared" : "task.unshared",
+      message: `Task ${task.clientVisible ? "shared with" : "hidden from"} the client: "${task.title}"`,
+      entityType: "task",
+      entityId: task.id,
+      projectId: targetProjectId ?? undefined,
+      userId: user?.id,
+    });
+  }
+
   await logActivity({
     type: "task.updated",
     message: `Task updated: "${task.title}"`,
@@ -840,13 +835,29 @@ export async function deleteTask(id: string, user?: SessionUser) {
   if (!existing) throw new Error("Task not found");
   assertEmployeeCanChange(user, existing);
 
+  if (user?.role === "EMPLOYEE" && existing.createdById !== user.id) {
+    throw new Error("Only the person who created a task, or an admin, can delete it.");
+  }
+
   // Attachments link by entityType/entityId (no foreign key), so remove them with the task.
   const files = await prisma.attachment.findMany({ where: { entityType: "task", entityId: id }, select: { storageKey: true } });
   const deleted = await prisma.$transaction(async (tx) => {
     await tx.attachment.deleteMany({ where: { entityType: "task", entityId: id } });
+    // Time on the task stays, but an unshared task's title mustn't reach clients once the link is gone.
+    if (!existing.clientVisible) {
+      await tx.projectTimeEntry.updateMany({ where: { taskId: id }, data: { taskDescription: null } });
+    }
     return tx.task.delete({ where: { id } });
   }, TX_OPTIONS);
   await Promise.all(files.map((f) => deleteObjectQuietly(f.storageKey)));
+  await logActivity({
+    type: "task.deleted",
+    message: `Task deleted: "${deleted.title}"`,
+    entityType: "task",
+    entityId: id,
+    projectId: deleted.projectId ?? undefined,
+    userId: user?.id,
+  });
   return deleted;
 }
 

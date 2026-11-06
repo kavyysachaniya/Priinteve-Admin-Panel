@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
+import { requireAuth } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
 import { getCalendarEventDetail } from "@/lib/services/calendar";
 import { listAllActiveCustomers } from "@/lib/services/customers";
@@ -14,11 +15,12 @@ export const metadata = { title: "Calendar Event Details" };
 
 export default async function CalendarEventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const user = await requireAuth();
   const [event, customers, orders, tasks] = await Promise.all([
     getCalendarEventDetail(id),
     listAllActiveCustomers(),
     listOrdersForPicker(),
-    listTasksForPicker(),
+    listTasksForPicker(user),
   ]);
   if (!event) notFound();
 

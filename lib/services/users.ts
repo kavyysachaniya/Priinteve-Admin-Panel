@@ -82,7 +82,27 @@ async function revokeAccountLinks(userId: string) {
   await prisma.accountToken.deleteMany({ where: { userId, usedAt: null } });
 }
 
+/** Refuses a change that would leave the company with nobody who can manage it. */
+async function assertKeepsAnAdmin(id: string) {
+  const target = await prisma.user.findUnique({ where: { id }, select: { role: true, status: true } });
+  if (target?.role !== "ADMIN" || target.status !== "ACTIVE") return;
+  const others = await prisma.user.count({ where: { role: "ADMIN", status: "ACTIVE", id: { not: id } } });
+  if (others === 0) throw new Error("This is the last active admin. Make someone else an admin first.");
+}
+
+/** Who can be assigned to a project: staff only, with no contact details. */
+export async function listStaffForProjectForm() {
+  return prisma.user.findMany({
+    where: { status: "ACTIVE", role: { not: "CLIENT" } },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 export async function updateUser(id: string, input: UpdateUserInput) {
+  if ((input.role !== undefined && input.role !== "ADMIN") || (input.status !== undefined && input.status !== "ACTIVE")) {
+    await assertKeepsAnAdmin(id);
+  }
   const data: Record<string, unknown> = {};
   if (input.name !== undefined) data.name = input.name;
   if (input.email !== undefined) data.email = input.email.toLowerCase().trim();
@@ -96,10 +116,19 @@ export async function updateUser(id: string, input: UpdateUserInput) {
 
   // A link already sent may have gone to the wrong person, so these changes end it.
   if (input.email !== undefined || input.password || input.status !== undefined) await revokeAccountLinks(id);
+
+  // Old notifications can quote the previous customer's tasks and comments.
+  if (input.customerId !== undefined) {
+    const current = await prisma.user.findUnique({ where: { id }, select: { customerId: true, role: true } });
+    if (current?.role === "CLIENT" && current.customerId !== (input.customerId || null)) {
+      await prisma.notification.deleteMany({ where: { userId: id } });
+    }
+  }
   return prisma.user.update({ where: { id }, data });
 }
 
 export async function deactivateUser(id: string) {
+  await assertKeepsAnAdmin(id);
   await revokeAccountLinks(id);
   return prisma.user.update({
     where: { id },

@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { roleHasPermission } from "@/lib/auth/permissions";
+import { visibleTasksWhere } from "@/lib/auth/task-sharing";
+import type { SessionUser } from "@/lib/auth/session";
 import { deriveInvoiceStatus } from "@/lib/services/invoices";
 import { format, startOfDay, startOfMonth, startOfYear, subDays, eachDayOfInterval, eachMonthOfInterval, endOfYear } from "date-fns";
 
@@ -248,7 +251,7 @@ export async function getNeedsAttention() {
   }
 }
 
-export async function getDashboardPhase2Data() {
+export async function getDashboardPhase2Data(user: SessionUser) {
   try {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -257,8 +260,7 @@ export async function getDashboardPhase2Data() {
     const [todayTasks, pendingProductionCount, deliveriesTodayCount, recentExpenses] = await Promise.all([
       prisma.task.findMany({
         where: {
-          dueDate: { gte: todayStart, lte: todayEnd },
-          status: { not: "COMPLETED" },
+          AND: [visibleTasksWhere(user), { dueDate: { gte: todayStart, lte: todayEnd }, status: { not: "COMPLETED" } }],
         },
         include: { customer: { select: { name: true } } },
         take: 5,
@@ -272,12 +274,14 @@ export async function getDashboardPhase2Data() {
           status: { in: ["SCHEDULED", "OUT_FOR_DELIVERY"] },
         },
       }),
-      prisma.expense.findMany({
-        where: { status: "RECORDED" },
-        orderBy: { date: "desc" },
-        take: 5,
-        include: { category: { select: { name: true } }, vendor: { select: { businessName: true } } },
-      }),
+      roleHasPermission(user.role, "expenses:view")
+        ? prisma.expense.findMany({
+            where: { status: "RECORDED" },
+            orderBy: { date: "desc" },
+            take: 5,
+            include: { category: { select: { name: true } }, vendor: { select: { businessName: true } } },
+          })
+        : [],
     ]);
 
     return {
