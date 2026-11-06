@@ -23,7 +23,7 @@ function toHtml(companyName: string, paragraphs: string[]) {
   return `<div style="font-family:sans-serif;font-size:14px;line-height:1.5;color:#222"><p style="font-size:16px;font-weight:600">${escapeHtml(companyName)}</p>${body}</div>`;
 }
 
-let transport: nodemailer.Transporter | null = null;
+let transport: ReturnType<typeof nodemailer.createTransport> | null = null;
 
 function getTransport() {
   const { EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS } = process.env;

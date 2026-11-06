@@ -84,3 +84,7 @@ If you enable previews, don't just copy the production `DATABASE_URL` into Previ
 | Slow pages or "Timed out fetching a new connection from the connection pool" | `pgbouncer=true` in `DATABASE_URL`, or the app and database are far apart | Remove the flag; co-locate regions |
 | `prisma db push` fails or wants to drop data | Destructive schema change | Rehearse on a Neon branch; migrate data manually first |
 | "A record with these details already exists." when saving expenses on a demo database | `seed-realistic.ts` numbering collision | See [DATABASE.md](./DATABASE.md#gotchas) |
+
+## Known dependency advisories
+
+`npm audit` reports `prisma`, `@prisma/config` and `deepmerge-ts` as high. The fix needs Prisma 7, a major upgrade, and the issue is in the build-time config loader, which only reads this repository's own config. Plan the upgrade separately, and re-check `npm audit` before each release. `package.json` overrides `nodemailer` for `next-auth`, which hasn't declared support for version 10 but only uses it for an email sign-in provider this app doesn't have.
