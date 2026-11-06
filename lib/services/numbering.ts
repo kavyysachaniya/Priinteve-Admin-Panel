@@ -1,3 +1,4 @@
+import { currentCompany } from "@/lib/company-context";
 import { prisma, TX_OPTIONS } from "@/lib/prisma";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
@@ -28,7 +29,8 @@ export async function issueDocumentNumber(
   key: SequenceKey
 ): Promise<string> {
   const year = new Date().getFullYear();
-  const existing = await tx.numberingSequence.findUnique({ where: { key } });
+  const { id: companyId } = await currentCompany();
+  const existing = await tx.numberingSequence.findFirst({ where: { key } });
 
   if (!existing) {
     await tx.numberingSequence.create({
@@ -41,7 +43,7 @@ export async function issueDocumentNumber(
   const startNumber = existing.year === year ? existing.nextNumber : 1;
 
   await tx.numberingSequence.update({
-    where: { key },
+    where: { companyId_key: { companyId, key } },
     data: { year: currentYear, nextNumber: startNumber + 1 },
   });
 
@@ -55,7 +57,7 @@ export async function getNumberingSequences() {
 
   return Promise.all(
     keys.map(async (key) => {
-      const existing = await prisma.numberingSequence.findUnique({ where: { key } });
+      const existing = await prisma.numberingSequence.findFirst({ where: { key } });
       if (existing) return existing;
       return prisma.numberingSequence.create({
         data: { key, prefix: DEFAULTS[key].prefix, year, nextNumber: 1, padding: 4 },
@@ -68,8 +70,9 @@ export async function updateSequencePrefix(key: SequenceKey, prefix: string) {
   const cleanPrefix = prefix.trim().toUpperCase();
   if (!cleanPrefix) throw new Error("Prefix can't be empty");
   const year = new Date().getFullYear();
+  const { id: companyId } = await currentCompany();
   return prisma.numberingSequence.upsert({
-    where: { key },
+    where: { companyId_key: { companyId, key } },
     update: { prefix: cleanPrefix },
     create: { key, prefix: cleanPrefix, year, nextNumber: 1, padding: 4 },
   });

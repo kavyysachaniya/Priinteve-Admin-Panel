@@ -7,6 +7,7 @@ declare module "next-auth" {
     id?: string;
     role?: UserRole;
     customerId?: string | null;
+    company?: string;
   }
 
   interface Session {
@@ -14,6 +15,7 @@ declare module "next-auth" {
       id: string;
       role: UserRole;
       customerId?: string | null;
+      company?: string;
       name?: string | null;
       email?: string | null;
       image?: string | null;
@@ -26,6 +28,8 @@ declare module "next-auth/jwt" {
     id?: string;
     role?: UserRole;
     customerId?: string | null;
+    /** The company signed in to. A token only works on that company's address. */
+    company?: string;
     /** Epoch ms when role/status were last re-read from the database. */
     checkedAt?: number;
   }

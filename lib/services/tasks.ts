@@ -640,26 +640,16 @@ export async function updateTask(id: string, data: TaskFormValues, user?: Sessio
   const mentionsToAdd = newMentionIds.filter((id) => !currentMentionIds.includes(id));
   const mentionsToRemove = currentMentionIds.filter((id) => !newMentionIds.includes(id));
 
-  await prisma.$transaction([
-    ...(mentionsToRemove.length > 0
-      ? [
-          prisma.taskMention.deleteMany({
-            where: { taskId: id, employeeId: { in: mentionsToRemove } },
-          }),
-        ]
-      : []),
-    ...(mentionsToAdd.length > 0
-      ? [
-          prisma.taskMention.createMany({
-            data: mentionsToAdd.map((uid) => ({
-              taskId: id,
-              employeeId: uid,
-              taggedById: user?.id ?? uid,
-            })),
-          }),
-        ]
-      : []),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    if (mentionsToRemove.length > 0) {
+      await tx.taskMention.deleteMany({ where: { taskId: id, employeeId: { in: mentionsToRemove } } });
+    }
+    if (mentionsToAdd.length > 0) {
+      await tx.taskMention.createMany({
+        data: mentionsToAdd.map((uid) => ({ taskId: id, employeeId: uid, taggedById: user?.id ?? uid })),
+      });
+    }
+  });
 
   const task = await prisma.task.update({
     where: { id },

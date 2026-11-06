@@ -106,6 +106,7 @@ Report honestly what you ran and what failed. Details: [docs/TESTING.md](./docs/
 
 ## Things to avoid
 
+- Importing `lib/prisma-unscoped.ts` outside `lib/prisma.ts`, `lib/company-context.ts`, `lib/services/platform/*` and one-off scripts ([COMPANIES.md](./docs/COMPANIES.md)).
 - Running `prisma migrate` or editing `prisma/migrations/`.
 - Running `scripts/test-accounting-phase4.ts` or `prisma/seed-realistic.ts` against a database that matters.
 - Committing `.env`, generated files (`.next/`, `node_modules/`), or credentials.

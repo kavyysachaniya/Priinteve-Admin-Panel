@@ -1,3 +1,4 @@
+import { currentCompany } from "@/lib/company-context";
 import { NextResponse, type NextRequest } from "next/server";
 import { requirePermission } from "@/lib/auth/session";
 import { toApiErrorResponse } from "@/lib/auth/api";
@@ -16,7 +17,8 @@ export async function GET(request: NextRequest) {
     if (!allowedSections(user.role, await getCompanionTeamPolicy()).gmail) {
       return backToCompanion(appUrl, "gmail_not_allowed", "gmail");
     }
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    const { isPlatformOwner } = await currentCompany();
+    if (!isPlatformOwner || !process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
       return backToCompanion(appUrl, "google_not_configured", "gmail");
     }
     if (!isEncryptionConfigured()) return backToCompanion(appUrl, "encryption_not_configured", "gmail");

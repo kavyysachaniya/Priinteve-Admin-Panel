@@ -57,7 +57,7 @@ export default async function CompanionPage({ searchParams }: PageProps<"/compan
     hasSavedCompanionSettings(user.id),
   ]);
   const allowed = allowedSections(user.role, policy);
-  const env = integrationEnvStatus();
+  const env = await integrationEnvStatus();
   const isAdmin = user.role === "ADMIN";
   const canManage = roleHasPermission(user.role, "companion:manage");
   const storageConfigured = isStorageConfigured();

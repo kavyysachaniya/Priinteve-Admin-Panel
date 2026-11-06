@@ -1,5 +1,7 @@
 # Architecture
 
+> Many companies share this app. The web address picks the company and PostgreSQL enforces the separation. See [COMPANIES.md](./COMPANIES.md).
+
 How Priinteve Business OS is put together: the layers, how a request moves through them, and the design decisions that shape the code.
 
 Related: [AUTHORIZATION.md](./AUTHORIZATION.md) · [DATABASE.md](./DATABASE.md) · [DOCUMENTS.md](./DOCUMENTS.md) · [MODULES.md](./MODULES.md)

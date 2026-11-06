@@ -1,3 +1,4 @@
+import { currentCompany } from "@/lib/company-context";
 import { plural, truncate, worstStatus, type BriefingContext, type BriefingItem, type IntegrationResult } from "@/lib/services/companion/types";
 
 // Counts error messages from the last 24 hours in the user's channels, through the
@@ -107,7 +108,7 @@ export async function slackIntegration(ctx: BriefingContext): Promise<Integratio
   const channels = ctx.settings.slackChannels;
   if (channels.length === 0) return null;
 
-  const token = process.env.SLACK_BOT_TOKEN;
+  const token = (await currentCompany()).isPlatformOwner ? process.env.SLACK_BOT_TOKEN : undefined;
   if (!token) {
     return {
       section: {

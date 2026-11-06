@@ -10,6 +10,7 @@ Internal admin panel for Priinteve (printing, design, digital services): sales (
 
 ## Architecture rules
 
+- Many companies share one database, and PostgreSQL keeps them apart. Use `prisma` from `lib/prisma.ts`, never `lib/prisma-unscoped.ts`. Use only the callback form of `prisma.$transaction`. Services don't filter by company. New models need the `companyId` field. See `docs/COMPANIES.md`.
 - Database access goes in `lib/services/*`. Pages (async Server Components) call services; Client Components never import Prisma. Don't add to the four existing exceptions listed in `docs/ARCHITECTURE.md#services`.
 - Every mutation from the UI is a Server Action in `lib/actions/*` with this shape:
   1. `requirePermission(...)`, as the first line;
@@ -49,7 +50,7 @@ Internal admin panel for Priinteve (printing, design, digital services): sales (
 
 ## Database
 
-- PostgreSQL (Neon) via Prisma 6. Change the schema with `npm run db:push`. **Never** `prisma migrate` — `prisma/migrations/` is a stale SQLite leftover.
+- PostgreSQL (Neon) via Prisma 6. Change the schema with `npm run db:push`, which also applies company separation. **Never** `prisma migrate` — `prisma/migrations/` is a stale SQLite leftover.
 - On Windows, stop `npm run dev` before `db push` or `prisma generate` (the engine DLL is locked).
 - Don't add `pgbouncer=true` to `DATABASE_URL`.
 - `Customer.notes` is a text column; the relation is `notesList`.
@@ -80,9 +81,10 @@ npx eslint <files you changed>           # no new errors (the repo has older one
 npm run build                            # before anything ships
 npx tsx scripts/test-flow.ts             # after quotation/invoice/payment/money changes
 npx tsx scripts/test-project-timer.ts    # after project/timer changes
+npx tsx scripts/check-company-isolation.ts   # after any database code
 ```
 
-- The scripts write to the database in `.env`; prefer a Neon branch.
+- The scripts write to the database in `.env`; prefer a Neon branch. Scripts that use the database need `CLI_COMPANY_SLUG=<slug>`.
 - `scripts/test-accounting-phase4.ts` doesn't clean up — throwaway databases only.
 - For UI changes, run `npm run dev` and check the page in a browser.
 - See `docs/TESTING.md`.

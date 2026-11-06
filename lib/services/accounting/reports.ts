@@ -354,8 +354,8 @@ export interface GSTReport {
 
 export async function getGSTReport(range: DateRange): Promise<GSTReport> {
   const [outputGstAccount, inputGstAccount] = await Promise.all([
-    prisma.account.findUnique({ where: { code: "2100" } }),
-    prisma.account.findUnique({ where: { code: "1200" } }),
+    prisma.account.findFirst({ where: { code: "2100" } }),
+    prisma.account.findFirst({ where: { code: "1200" } }),
   ]);
 
   const outputEntries: GSTEntry[] = [];

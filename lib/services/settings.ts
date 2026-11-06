@@ -4,7 +4,8 @@ import type { CompanySettings, Prisma } from "@prisma/client";
 export const DEFAULT_COMPANY_NAME = "Your Company";
 
 const DEFAULT_SETTINGS: CompanySettings = {
-  id: "default",
+  id: "",
+  companyId: "",
   name: DEFAULT_COMPANY_NAME,
   tagline: null,
   logoUrl: null,
@@ -35,12 +36,18 @@ const DEFAULT_SETTINGS: CompanySettings = {
   updatedAt: new Date(),
 };
 
+/** The database supplies the id and the company. */
+function newCompanySettings() {
+  const { id: _id, companyId: _companyId, ...data } = DEFAULT_SETTINGS;
+  return data;
+}
+
 /** Returns the single CompanySettings row, creating it with sensible defaults on first access. */
 export async function getCompanySettings(): Promise<CompanySettings> {
   try {
     const existing = await prisma.companySettings.findFirst();
     if (existing) return existing;
-    return await prisma.companySettings.create({ data: DEFAULT_SETTINGS });
+    return await prisma.companySettings.create({ data: newCompanySettings() });
   } catch (err) {
     console.error("Error fetching company settings:", err);
     return DEFAULT_SETTINGS;
@@ -49,7 +56,7 @@ export async function getCompanySettings(): Promise<CompanySettings> {
 
 /** For forms that save settings: fails on a database error rather than showing blank details to overwrite. */
 export async function getCompanySettingsForEditing(): Promise<CompanySettings> {
-  return (await prisma.companySettings.findFirst()) ?? prisma.companySettings.create({ data: DEFAULT_SETTINGS });
+  return (await prisma.companySettings.findFirst()) ?? prisma.companySettings.create({ data: newCompanySettings() });
 }
 
 export async function updateCompanySettings(data: Prisma.CompanySettingsUpdateInput) {

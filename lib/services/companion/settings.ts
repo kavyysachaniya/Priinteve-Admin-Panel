@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { currentCompany } from "@/lib/company-context";
 import type { UserRole } from "@prisma/client";
 import {
   companionSettingsDefaults,
@@ -68,7 +69,7 @@ const DEFAULT_POLICY: CompanionTeamPolicyValues = {
 };
 
 export async function getCompanionTeamPolicy(): Promise<CompanionTeamPolicyValues> {
-  const row = await prisma.companionTeamPolicy.findUnique({ where: { id: "default" } });
+  const row = await prisma.companionTeamPolicy.findUnique({ where: { id: (await currentCompany()).id } });
   if (!row) return DEFAULT_POLICY;
   const parsed = companionTeamPolicySchema.safeParse(row);
   return parsed.success ? parsed.data : DEFAULT_POLICY;
@@ -76,8 +77,8 @@ export async function getCompanionTeamPolicy(): Promise<CompanionTeamPolicyValue
 
 export async function updateCompanionTeamPolicy(values: CompanionTeamPolicyValues) {
   return prisma.companionTeamPolicy.upsert({
-    where: { id: "default" },
-    create: { id: "default", ...values },
+    where: { id: (await currentCompany()).id },
+    create: { id: (await currentCompany()).id, ...values },
     update: values,
   });
 }
@@ -93,11 +94,12 @@ export function allowedSections(role: UserRole, policy: CompanionTeamPolicyValue
 }
 
 /** Which server-side integrations have their environment variables set (shown as hints in the UI). */
-export function integrationEnvStatus() {
+export async function integrationEnvStatus() {
+  const { isPlatformOwner } = await currentCompany();
   return {
     encryption: Boolean(process.env.COMPANION_ENCRYPTION_KEY),
-    slack: Boolean(process.env.SLACK_BOT_TOKEN),
-    google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    slack: isPlatformOwner && Boolean(process.env.SLACK_BOT_TOKEN),
+    google: isPlatformOwner && Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
   };
 }
 

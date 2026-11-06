@@ -1,3 +1,4 @@
+import { currentCompany } from "@/lib/company-context";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_COMPANY_NAME, getCompanySettings, getCompanySettingsForEditing, updateCompanySettings } from "@/lib/services/settings";
@@ -44,7 +45,7 @@ export const getBranding = cache(async (): Promise<Branding> => {
 });
 
 export async function getBrandAsset(kind: BrandAssetKind) {
-  return prisma.companyAsset.findUnique({ where: { kind }, select: { mimeType: true, data: true } });
+  return prisma.companyAsset.findFirst({ where: { kind }, select: { mimeType: true, data: true } });
 }
 
 export async function saveBrandAsset(kind: BrandAssetKind, bytes: Uint8Array) {
@@ -52,7 +53,8 @@ export async function saveBrandAsset(kind: BrandAssetKind, bytes: Uint8Array) {
   if (problem) throw new Error(problem);
   const mimeType = sniffImageType(bytes) as string;
   const data = Buffer.from(bytes);
-  await prisma.companyAsset.upsert({ where: { kind }, create: { kind, mimeType, data }, update: { mimeType, data } });
+  const { id: companyId } = await currentCompany();
+  await prisma.companyAsset.upsert({ where: { companyId_kind: { companyId, kind } }, create: { kind, mimeType, data }, update: { mimeType, data } });
 }
 
 export async function removeBrandAsset(kind: BrandAssetKind) {

@@ -44,7 +44,7 @@ async function run() {
   const original = await getCompanySettings();
   const hash = await hashPassword(PASSWORD);
   const userIds: string[] = [];
-  const hadSignature = await prisma.companyAsset.findUnique({ where: { kind: "signature" } });
+  const hadSignature = await prisma.companyAsset.findFirst({ where: { kind: "signature" } });
   const companyName = `Brand Test ${ts}`;
   try {
     const customer = await prisma.customer.create({ data: { type: "BUSINESS", name: `Brand ${ts}`, phone: `5${String(ts).slice(-9)}`, status: "ACTIVE" } });

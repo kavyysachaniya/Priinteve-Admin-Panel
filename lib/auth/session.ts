@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { currentCompanyOrNull } from "@/lib/company-context";
 import type { UserRole } from "@prisma/client";
 import type { Permission } from "@/lib/auth/permissions";
 import { roleHasPermission } from "@/lib/auth/permissions";
@@ -9,6 +10,7 @@ export type SessionUser = {
   email: string;
   role: UserRole;
   customerId?: string | null;
+  company?: string;
 };
 
 /** Thrown when no valid session exists. Maps to HTTP 401. */
@@ -34,7 +36,11 @@ export class AuthorizationError extends Error {
 export async function getSession() {
   const session = await auth();
   if (!session?.user) return null;
-  return session.user as SessionUser;
+  const user = session.user as SessionUser;
+  // A session belongs to the company it signed in to, whatever address it's used on.
+  const company = await currentCompanyOrNull();
+  if (!company || user.company !== company.slug) return null;
+  return user;
 }
 
 /**

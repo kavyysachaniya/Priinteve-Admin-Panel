@@ -1,5 +1,7 @@
 # Database
 
+> Every table except `Company` has a `companyId` that PostgreSQL enforces, and many unique values are unique per company. See [COMPANIES.md](./COMPANIES.md).
+
 The data model, its constraints, and the rules for changing it. The source of truth is `prisma/schema.prisma`.
 
 Related: [BUSINESS-LOGIC.md](./BUSINESS-LOGIC.md) · [DEVELOPMENT.md](./DEVELOPMENT.md) · [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)

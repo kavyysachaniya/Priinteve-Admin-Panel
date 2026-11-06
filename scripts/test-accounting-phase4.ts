@@ -1,3 +1,4 @@
+import { currentCompany } from "../lib/company-context";
 import { prisma } from "../lib/prisma";
 import * as customerService from "../lib/services/customers";
 import * as productService from "../lib/services/products";
@@ -31,7 +32,7 @@ async function main() {
     if (!isNaN(num) && num > maxExpense) maxExpense = num;
   }
   await prisma.numberingSequence.upsert({
-    where: { key: "expense" },
+    where: { companyId_key: { companyId: (await currentCompany()).id, key: "expense" } },
     update: { nextNumber: Math.max(maxExpense + 1, 2) },
     create: { key: "expense", prefix: "EXP", year, nextNumber: Math.max(maxExpense + 1, 2) },
   });
@@ -45,7 +46,7 @@ async function main() {
     if (!isNaN(num) && num > maxInvoice) maxInvoice = num;
   }
   await prisma.numberingSequence.upsert({
-    where: { key: "invoice" },
+    where: { companyId_key: { companyId: (await currentCompany()).id, key: "invoice" } },
     update: { nextNumber: Math.max(maxInvoice + 1, 2) },
     create: { key: "invoice", prefix: "INV", year, nextNumber: Math.max(maxInvoice + 1, 2) },
   });
@@ -59,7 +60,7 @@ async function main() {
     if (!isNaN(num) && num > maxJournal) maxJournal = num;
   }
   await prisma.numberingSequence.upsert({
-    where: { key: "journal" },
+    where: { companyId_key: { companyId: (await currentCompany()).id, key: "journal" } },
     update: { nextNumber: Math.max(maxJournal + 1, 2) },
     create: { key: "journal", prefix: "JE", year, nextNumber: Math.max(maxJournal + 1, 2) },
   });

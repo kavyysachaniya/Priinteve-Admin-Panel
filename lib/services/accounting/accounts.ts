@@ -7,6 +7,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { currentCompany } from "@/lib/company-context";
 import type { AccountType, Prisma } from "@prisma/client";
 
 // ---------------------------------------------------------------------------
@@ -71,9 +72,10 @@ export const SYSTEM_ACCOUNT_CODES = {
 // ---------------------------------------------------------------------------
 
 export async function seedChartOfAccounts() {
+  const { id: companyId } = await currentCompany();
   for (const acc of DEFAULT_CHART_OF_ACCOUNTS) {
     await prisma.account.upsert({
-      where: { code: acc.code },
+      where: { companyId_code: { companyId, code: acc.code } },
       update: { name: acc.name },
       create: {
         code: acc.code,
@@ -157,7 +159,7 @@ export async function listAccounts(opts?: { type?: AccountType; activeOnly?: boo
 }
 
 export async function getAccountByCode(code: string) {
-  return prisma.account.findUnique({ where: { code } });
+  return prisma.account.findFirst({ where: { code } });
 }
 
 export async function getAccountById(id: string) {

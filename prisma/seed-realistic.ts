@@ -1,31 +1,31 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
+import { currentCompany } from "../lib/company-context";
 
-const prisma = new PrismaClient();
 
 async function main() {
   console.log("🌱 Populating Neon PostgreSQL with realistic Priinteve business test data...");
 
   // 1. Create Product Categories
   const catCards = await prisma.productCategory.upsert({
-    where: { name: "NFC & Digital Cards" },
+    where: { companyId_name: { companyId: (await currentCompany()).id, name: "NFC & Digital Cards" } },
     update: {},
     create: { name: "NFC & Digital Cards" },
   });
 
   const catDisplay = await prisma.productCategory.upsert({
-    where: { name: "Display Standees & QR" },
+    where: { companyId_name: { companyId: (await currentCompany()).id, name: "Display Standees & QR" } },
     update: {},
     create: { name: "Display Standees & QR" },
   });
 
   const catPrint = await prisma.productCategory.upsert({
-    where: { name: "Print Collaterals" },
+    where: { companyId_name: { companyId: (await currentCompany()).id, name: "Print Collaterals" } },
     update: {},
     create: { name: "Print Collaterals" },
   });
 
   const catDesign = await prisma.productCategory.upsert({
-    where: { name: "Design & Digital Services" },
+    where: { companyId_name: { companyId: (await currentCompany()).id, name: "Design & Digital Services" } },
     update: {},
     create: { name: "Design & Digital Services" },
   });

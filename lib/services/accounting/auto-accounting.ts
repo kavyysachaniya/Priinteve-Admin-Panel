@@ -20,7 +20,7 @@ import { createJournalEntry } from "./journal";
 // ---------------------------------------------------------------------------
 
 async function requireAccount(code: string, db: Prisma.TransactionClient) {
-  const acc = await db.account.findUnique({ where: { code } });
+  const acc = await db.account.findFirst({ where: { code } });
   if (!acc) {
     throw new Error(
       `Accounting setup error: Required account with code "${code}" not found. ` +
@@ -44,7 +44,7 @@ export const REVENUE_ACCOUNT_CODES: Record<string, string> = {
 
 // We default to 4900 (Other Service Revenue) unless the product category maps to something specific.
 async function getRevenueAccountId(db: Prisma.TransactionClient): Promise<string> {
-  const acc = await db.account.findUnique({ where: { code: SYSTEM_ACCOUNT_CODES.SALES_REVENUE } });
+  const acc = await db.account.findFirst({ where: { code: SYSTEM_ACCOUNT_CODES.SALES_REVENUE } });
   return acc?.id ?? (await requireAccount(SYSTEM_ACCOUNT_CODES.SALES_REVENUE, db)).id;
 }
 
@@ -70,7 +70,7 @@ async function getExpenseAccountId(categoryName: string, db: Prisma.TransactionC
   const code = EXPENSE_CATEGORY_MAP[categoryName] ?? SYSTEM_ACCOUNT_CODES.OTHER_EXPENSES;
   const acc = await db.account.findFirst({ where: { code } });
   if (acc) return acc.id;
-  const fallback = await db.account.findUnique({ where: { code: SYSTEM_ACCOUNT_CODES.OTHER_EXPENSES } });
+  const fallback = await db.account.findFirst({ where: { code: SYSTEM_ACCOUNT_CODES.OTHER_EXPENSES } });
   if (!fallback) throw new Error("Expense account not configured. Please seed the Chart of Accounts.");
   return fallback.id;
 }
@@ -83,7 +83,7 @@ async function resolveCashBankAccountId(
 ): Promise<string> {
   // If a specific account was chosen, use it
   if (paymentAccountId) {
-    const acc = await db.account.findUnique({ where: { id: paymentAccountId } });
+    const acc = await db.account.findFirst({ where: { id: paymentAccountId } });
     if (acc) return acc.id;
   }
 
@@ -92,12 +92,12 @@ async function resolveCashBankAccountId(
   if (method === "BANK_TRANSFER" || method === "CARD") {
     code = SYSTEM_ACCOUNT_CODES.BANK_HDFC;
   } else if (method === "UPI") {
-    const upi = await db.account.findUnique({ where: { code: "1030" } });
+    const upi = await db.account.findFirst({ where: { code: "1030" } });
     if (upi) return upi.id;
     code = SYSTEM_ACCOUNT_CODES.BANK_HDFC; // UPI usually settles to bank
   }
 
-  const acc = await db.account.findUnique({ where: { code } });
+  const acc = await db.account.findFirst({ where: { code } });
   if (!acc) throw new Error(`Cash/Bank account (${code}) not configured. Please seed the Chart of Accounts.`);
   return acc.id;
 }
@@ -112,14 +112,14 @@ export async function postInvoiceJournal(
   db: Prisma.TransactionClient
 ) {
   // Skip if accounting isn't set up (non-fatal)
-  const arAccount = await db.account.findUnique({
+  const arAccount = await db.account.findFirst({
     where: { code: SYSTEM_ACCOUNT_CODES.ACCOUNTS_RECEIVABLE },
   });
   if (!arAccount) return; // graceful: accounting not yet seeded
 
   const revenueAccountId  = await getRevenueAccountId(db);
   const gstAccountId      = invoice.taxPaise > 0
-    ? (await db.account.findUnique({ where: { code: SYSTEM_ACCOUNT_CODES.OUTPUT_GST_PAYABLE } }))?.id
+    ? (await db.account.findFirst({ where: { code: SYSTEM_ACCOUNT_CODES.OUTPUT_GST_PAYABLE } }))?.id
     : undefined;
 
   const lines = [];
@@ -182,7 +182,7 @@ export async function postPaymentJournal(
   createdById: string | undefined,
   db: Prisma.TransactionClient
 ) {
-  const arAccount = await db.account.findUnique({
+  const arAccount = await db.account.findFirst({
     where: { code: SYSTEM_ACCOUNT_CODES.ACCOUNTS_RECEIVABLE },
   });
   if (!arAccount) return;
@@ -239,7 +239,7 @@ export async function postExpenseJournal(
   const expenseAccountId  = await getExpenseAccountId(categoryName, db);
   const cashBankId        = await resolveCashBankAccountId(expense.paymentMethod, expense.paymentAccountId, db);
   const inputGstAccount   = expense.gstAmountPaise > 0
-    ? await db.account.findUnique({ where: { code: SYSTEM_ACCOUNT_CODES.INPUT_GST_RECEIVABLE } })
+    ? await db.account.findFirst({ where: { code: SYSTEM_ACCOUNT_CODES.INPUT_GST_RECEIVABLE } })
     : null;
 
   const lines = [];

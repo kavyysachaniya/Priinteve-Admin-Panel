@@ -3,49 +3,15 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { getDummyPasswordHash, verifyPassword } from "@/lib/auth/password";
 import { isClientAccessBlocked } from "@/lib/auth/client-access";
+import { currentCompany } from "@/lib/company-context";
+import { clearFailedLogin, isLoginBlocked, recordFailedLogin } from "@/lib/services/login-attempts";
 import type { UserRole } from "@prisma/client";
 
 const USER_RECHECK_INTERVAL_MS = 60_000;
 
-// In-memory brute force protection for login attempts per email
-interface LoginAttempt {
-  count: number;
-  lastAttempt: number;
-  blockedUntil?: number;
-}
-const loginAttempts = new Map<string, LoginAttempt>();
-const MAX_FAILED_ATTEMPTS = 5;
-const BLOCK_DURATION_MS = 5 * 60 * 1000; // 5 minutes
-const ATTEMPT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
-function recordFailedLogin(email: string) {
-  const now = Date.now();
-  const entry = loginAttempts.get(email);
-  if (!entry || now - entry.lastAttempt > ATTEMPT_WINDOW_MS) {
-    loginAttempts.set(email, { count: 1, lastAttempt: now });
-  } else {
-    entry.count += 1;
-    entry.lastAttempt = now;
-    if (entry.count >= MAX_FAILED_ATTEMPTS) {
-      entry.blockedUntil = now + BLOCK_DURATION_MS;
-    }
-  }
-
-  // Periodic cleanup if map grows
-  if (loginAttempts.size > 1000) {
-    for (const [k, v] of loginAttempts.entries()) {
-      if (now - v.lastAttempt > ATTEMPT_WINDOW_MS && (!v.blockedUntil || v.blockedUntil <= now)) {
-        loginAttempts.delete(k);
-      }
-    }
-  }
-}
-
-function clearFailedLogin(email: string) {
-  loginAttempts.delete(email);
-}
-
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  // The address decides the company, so sign-in must work on every company's address.
+  trustHost: true,
   providers: [
     Credentials({
       name: "credentials",
@@ -59,15 +25,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = String(credentials.email).toLowerCase().trim();
         const password = String(credentials.password);
 
-        // Check brute-force lockout
-        const attempt = loginAttempts.get(email);
-        const now = Date.now();
-        if (attempt?.blockedUntil && attempt.blockedUntil > now) {
-          return null;
-        }
-
         try {
-          const user = await prisma.user.findUnique({
+          const company = await currentCompany();
+          if (await isLoginBlocked(email)) return null;
+
+          const user = await prisma.user.findFirst({
             where: { email },
             include: { customer: { select: { status: true } } },
           });
@@ -75,17 +37,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Every path does one real compare, so timing doesn't reveal which accounts exist or are active.
           if (!user || !user.passwordHash) {
             await verifyPassword(password, await getDummyPasswordHash());
-            recordFailedLogin(email);
+            await recordFailedLogin(email);
             return null;
           }
 
           const valid = await verifyPassword(password, user.passwordHash);
           if (!valid || user.status !== "ACTIVE" || isClientAccessBlocked(user)) {
-            recordFailedLogin(email);
+            await recordFailedLogin(email);
             return null;
           }
 
-          clearFailedLogin(email);
+          await clearFailedLogin(email);
 
           // Update lastLoginAt asynchronously (don't block login)
           prisma.user.update({
@@ -99,6 +61,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             role: user.role as UserRole,
             customerId: user.customerId,
+            company: company.slug,
           };
         } catch {
           return null;
@@ -113,6 +76,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.role = user.role;
         token.customerId = user.customerId;
+        token.company = user.company;
         token.checkedAt = Date.now();
         return token;
       }
@@ -144,6 +108,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.id = token.id as string;
         session.user.role = token.role as UserRole;
         session.user.customerId = (token.customerId as string | null) ?? null;
+        session.user.company = token.company as string;
       }
       return session;
     },

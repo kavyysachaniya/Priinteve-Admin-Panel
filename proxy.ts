@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { COMPANY_HEADER, companySlugFromHost } from "@/lib/company-host";
 
 // Routes that don't require authentication
 const PUBLIC_PATHS = [
@@ -22,9 +23,17 @@ function isPublicPath(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Which company this request is for comes only from its address: always overwrite the header,
+  // so a browser can't choose a company by sending it.
+  const slug = companySlugFromHost(request.headers.get("host"), process.env.APP_ROOT_DOMAIN, process.env.DEFAULT_COMPANY_SLUG);
+  const requestHeaders = new Headers(request.headers);
+  if (slug) requestHeaders.set(COMPANY_HEADER, slug);
+  else requestHeaders.delete(COMPANY_HEADER);
+  const proceed = () => NextResponse.next({ request: { headers: requestHeaders } });
+
   // Allow public paths always
   if (isPublicPath(pathname)) {
-    return NextResponse.next();
+    return proceed();
   }
 
   // Cryptographically verify the session JWT (signature + expiry) without
@@ -37,8 +46,9 @@ export async function proxy(request: NextRequest) {
     (await getToken({ req: request, secret, secureCookie: true })) ??
     (await getToken({ req: request, secret, secureCookie: false }));
 
-  // If authenticated, allow through (with role-based module restrictions)
-  if (token) {
+  // If authenticated for this company, allow through (with role-based module restrictions). All
+  // companies share AUTH_SECRET, so a valid token from another company counts as signed out.
+  if (token && token.company === slug) {
     if (token.role === "CLIENT") {
       const isAllowedForClient =
         pathname.startsWith("/projects") ||
@@ -65,7 +75,7 @@ export async function proxy(request: NextRequest) {
       }
     }
 
-    return NextResponse.next();
+    return proceed();
   }
 
   // Not authenticated → redirect to login, preserving intended destination

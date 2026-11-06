@@ -12,7 +12,7 @@ Related: [DEVELOPMENT.md](./DEVELOPMENT.md) · [DATABASE.md](./DATABASE.md) · [
 |---|---|
 | Hosting platform | Vercel, project `priinteve-admin-panel` (verified in the Vercel project settings; there is no `vercel.json` or `vercel.ts` in the repo) |
 | Git integration | GitHub `kavyysachaniya/Priinteve-Admin-Panel`; production branch `main`. Every push to `main` deploys to production; other branches create Preview deployments. |
-| Build command (set in Vercel) | `npx prisma db push && next build`. It applies the schema to the database in `DATABASE_URL`/`DIRECT_URL` and regenerates the Prisma client on every build. |
+| Build command (set in Vercel) | `npx prisma db push && npm run db:index && npm run db:rls && next build`, once companies are live ([COMPANIES.md](./COMPANIES.md#going-live-on-a-database-from-before-companies)). Before that, `npx prisma db push && next build`. It applies the schema to the database in `DATABASE_URL`/`DIRECT_URL` and regenerates the Prisma client on every build. |
 | Build command (`package.json`) | `npm run build` → `next build` (Turbopack) |
 | Start command | `npm start` → `next start` (port 3000 unless `PORT` is set) |
 | Node.js | ≥ 20.9.0 |

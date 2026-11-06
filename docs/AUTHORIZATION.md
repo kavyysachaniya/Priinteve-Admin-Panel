@@ -253,7 +253,8 @@ Implemented in `lib/services/projects.ts`; details in [PROJECTS.md](./PROJECTS.m
 ## Other security notes
 
 - **Timing-safe login:** an unknown email still runs a bcrypt comparison against a dummy hash.
-- **Login lockout is per instance.** Five failed attempts block an email for 5 minutes (`auth.ts`). The count is held in memory, so on Vercel it applies per instance and resets on a cold start. It is keyed by email only, so someone can lock a real user out.
+- **Login lockout:** five failed attempts block an email within its company for 5 minutes (`lib/services/login-attempts.ts`). It's kept in the database, so it holds across instances. It's keyed by email, so someone can lock a real user out.
+- **Sessions belong to a company:** a token only works on the address of the company it signed in to ([COMPANIES.md](./COMPANIES.md)).
 - **`callbackUrl` is validated.** `safeCallbackUrl()` (`lib/auth/safe-redirect.ts`) allows same-site relative paths only and otherwise uses `/dashboard`.
 - **Client data is whitelisted.** `lib/auth/client-redaction.ts` builds what `CLIENT` users receive from project and task services, the task page and `GET /api/tasks/[id]`. `getTaskDetail` itself stays unredacted because services use it for access checks, so a new display caller must redact it.
 - **Project form pages:** `/projects/new` needs `projects:create`. `/projects/[id]/edit` needs `projects:edit` and the normal project scope, so employees get a 404 on projects they aren't assigned to.

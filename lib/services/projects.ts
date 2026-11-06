@@ -495,7 +495,7 @@ export async function getProjectStats(user?: SessionUser) {
 async function uniqueProjectCode(raw: string | undefined, projectId?: string) {
   const code = raw?.trim().toUpperCase() || null;
   if (!code) return null;
-  const clash = await prisma.project.findUnique({ where: { code }, select: { id: true } });
+  const clash = await prisma.project.findFirst({ where: { code }, select: { id: true } });
   if (clash && clash.id !== projectId) throw new Error(`Project code "${code}" is already used by another project.`);
   return code;
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { currentCompany } from "@/lib/company-context";
 import { logActivity } from "@/lib/services/activity";
 import {
   createDownloadUrl,
@@ -21,7 +22,7 @@ const INSTALLER_PREFIX = storageKey("companion", "installer");
 
 export async function getInstallerInfo() {
   const row = await prisma.companionTeamPolicy.findUnique({
-    where: { id: "default" },
+    where: { id: (await currentCompany()).id },
     select: {
       installerKey: true,
       installerFileName: true,
@@ -66,7 +67,7 @@ export async function confirmInstallerUpload(userId: string, key: string, fileNa
     throw new Error("Couldn't verify the file checksum. Please upload again.");
   }
 
-  const previous = await prisma.companionTeamPolicy.findUnique({ where: { id: "default" }, select: { installerKey: true } });
+  const previous = await prisma.companionTeamPolicy.findUnique({ where: { id: (await currentCompany()).id }, select: { installerKey: true } });
   const data = {
     installerKey: key,
     installerFileName: safeFileName(fileName, "Priinteve-Companion-Setup.exe"),
@@ -75,7 +76,7 @@ export async function confirmInstallerUpload(userId: string, key: string, fileNa
     installerVersion: version,
     installerSha256: sha256,
   };
-  await prisma.companionTeamPolicy.upsert({ where: { id: "default" }, create: { id: "default", ...data }, update: data });
+  await prisma.companionTeamPolicy.upsert({ where: { id: (await currentCompany()).id }, create: { id: (await currentCompany()).id, ...data }, update: data });
   if (previous?.installerKey && previous.installerKey !== key) await deleteObjectQuietly(previous.installerKey);
 
   await logActivity({
@@ -89,7 +90,7 @@ export async function confirmInstallerUpload(userId: string, key: string, fileNa
 
 export async function getInstallerDownloadUrl(): Promise<string | null> {
   const row = await prisma.companionTeamPolicy.findUnique({
-    where: { id: "default" },
+    where: { id: (await currentCompany()).id },
     select: { installerKey: true, installerFileName: true },
   });
   if (!row?.installerKey || !row.installerFileName) return null;
@@ -110,7 +111,7 @@ export interface UpdateOffer {
  */
 export async function getUpdateOffer(currentVersion: string): Promise<UpdateOffer> {
   const row = await prisma.companionTeamPolicy.findUnique({
-    where: { id: "default" },
+    where: { id: (await currentCompany()).id },
     select: {
       installerKey: true,
       installerFileName: true,

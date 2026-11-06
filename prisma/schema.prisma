@@ -167,9 +167,11 @@ enum TimeEntryStatus {
 // ---------------------------------------------------------------------------
 
 model User {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId    String     @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id           String     @id @default(cuid())
   name         String
-  email        String     @unique
+  email        String
   passwordHash String?
   role         UserRole   @default(EMPLOYEE)
   status       UserStatus @default(ACTIVE)
@@ -178,36 +180,40 @@ model User {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
-  customerId   String?
-  customer     Customer?  @relation("ClientCustomer", fields: [customerId], references: [id])
+  customerId String?
+  customer   Customer? @relation("ClientCustomer", fields: [customerId], references: [id])
 
   activityLogs                 ActivityLog[]
-  assignedTasks                Task[]                 @relation("AssignedTasks")
-  assignedOrders               Order[]                @relation("AssignedOrders")
-  assignedProductionJobs       ProductionJob[]        @relation("AssignedProductionJobs")
-  productionHistories          ProductionJobHistory[] @relation("ProductionHistories")
-  journalEntries               JournalEntry[]         @relation("JECreatedBy")
-  createdProjects              Project[]              @relation("CreatedProjects")
-  assignedProjects             Project[]              @relation("AssignedProjects")
+  assignedTasks                Task[]                  @relation("AssignedTasks")
+  assignedOrders               Order[]                 @relation("AssignedOrders")
+  assignedProductionJobs       ProductionJob[]         @relation("AssignedProductionJobs")
+  productionHistories          ProductionJobHistory[]  @relation("ProductionHistories")
+  journalEntries               JournalEntry[]          @relation("JECreatedBy")
+  createdProjects              Project[]               @relation("CreatedProjects")
+  assignedProjects             Project[]               @relation("AssignedProjects")
   projectTimeEntries           ProjectTimeEntry[]
-  approvedTimeEntries          ProjectTimeEntry[]     @relation("TimeEntryApprovedBy")
-  timeEntryCorrections         TimeEntryCorrection[]  @relation("TimeEntryCorrectedBy")
+  approvedTimeEntries          ProjectTimeEntry[]      @relation("TimeEntryApprovedBy")
+  timeEntryCorrections         TimeEntryCorrection[]   @relation("TimeEntryCorrectedBy")
   timerOperations              TimerOperation[]
-  projectAssignments          ProjectAssignment[]    @relation("AssignedEmployee")
-  assignedByProjectAssignments ProjectAssignment[]    @relation("AssignedByEmployee")
-  taskMentions                 TaskMention[]          @relation("UserTaskMentions")
-  taggedMentions               TaskMention[]          @relation("UserTaggedMentions")
-  createdTasks                 Task[]                 @relation("CreatedTasks")
-  notifications                Notification[]         @relation("UserNotifications")
+  projectAssignments           ProjectAssignment[]     @relation("AssignedEmployee")
+  assignedByProjectAssignments ProjectAssignment[]     @relation("AssignedByEmployee")
+  taskMentions                 TaskMention[]           @relation("UserTaskMentions")
+  taggedMentions               TaskMention[]           @relation("UserTaggedMentions")
+  createdTasks                 Task[]                  @relation("CreatedTasks")
+  notifications                Notification[]          @relation("UserNotifications")
   taskComments                 TaskComment[]
   companionSettings            CompanionSettings?
   companionDevices             CompanionDevice[]
   companionGmailAccounts       CompanionGmailAccount[]
 
+  @@unique([companyId, email])
   @@index([customerId])
+  @@index([companyId])
 }
 
 model Customer {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId       String         @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id              String         @id @default(cuid())
   type            CustomerType   @default(INDIVIDUAL)
   name            String
@@ -239,35 +245,43 @@ model Customer {
   events         CalendarEvent[]
   activityLogs   ActivityLog[]
   projects       Project[]
-  clientUsers    User[]         @relation("ClientCustomer")
+  clientUsers    User[]          @relation("ClientCustomer")
 
   @@index([status])
   @@index([name])
+  @@index([companyId])
 }
 
 model ProductCategory {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id        String   @id @default(cuid())
-  name      String   @unique
+  name      String
   createdAt DateTime @default(now())
 
   products Product[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
 }
 
 model Product {
-  id                String          @id @default(cuid())
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId         String           @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id                String           @id @default(cuid())
   name              String
-  type              ProductType     @default(PRODUCT)
+  type              ProductType      @default(PRODUCT)
   categoryId        String?
   category          ProductCategory? @relation(fields: [categoryId], references: [id])
   description       String?
   sku               String?
-  unit              String          @default("Unit")
+  unit              String           @default("Unit")
   sellingPricePaise Int
   costPricePaise    Int?
-  gstRate           Float           @default(0)
-  status            ProductStatus   @default(ACTIVE)
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  gstRate           Float            @default(0)
+  status            ProductStatus    @default(ACTIVE)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   quotationItems QuotationItem[]
   invoiceItems   InvoiceItem[]
@@ -276,19 +290,22 @@ model Product {
 
   @@index([status])
   @@index([type])
+  @@index([companyId])
 }
 
 model Quotation {
-  id            String          @id @default(cuid())
-  number        String          @unique
-  customerId    String
-  customer      Customer        @relation(fields: [customerId], references: [id])
-  issueDate     DateTime
-  validUntil    DateTime
-  status        QuotationStatus @default(DRAFT)
-  notes         String?
-  terms         String?
-  paymentTerms  String?
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId    String          @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id           String          @id @default(cuid())
+  number       String
+  customerId   String
+  customer     Customer        @relation(fields: [customerId], references: [id])
+  issueDate    DateTime
+  validUntil   DateTime
+  status       QuotationStatus @default(DRAFT)
+  notes        String?
+  terms        String?
+  paymentTerms String?
 
   subtotalPaise Int @default(0)
   discountPaise Int @default(0)
@@ -303,18 +320,22 @@ model Quotation {
   convertedInvoice Invoice? @relation("QuotationConversion")
 
   // one quotation converts to at most one order
-  convertedOrder Order?    @relation("QuotationOrderConversion")
+  convertedOrder Order? @relation("QuotationOrderConversion")
 
   tasks Task[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([customerId])
   @@index([status])
+  @@index([companyId])
 }
 
 model QuotationItem {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId       String    @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id              String    @id @default(cuid())
   quotationId     String
   quotation       Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
@@ -330,11 +351,14 @@ model QuotationItem {
   sortOrder       Int       @default(0)
 
   @@index([quotationId])
+  @@index([companyId])
 }
 
 model Order {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId              String        @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id                     String        @id @default(cuid())
-  number                 String        @unique // e.g. ORD-2026-0001
+  number                 String // e.g. ORD-2026-0001
   customerId             String
   customer               Customer      @relation(fields: [customerId], references: [id])
   sourceQuotationId      String?       @unique
@@ -366,11 +390,15 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([customerId])
   @@index([status])
+  @@index([companyId])
 }
 
 model OrderItem {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId       String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id              String   @id @default(cuid())
   orderId         String
   order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -386,11 +414,14 @@ model OrderItem {
   sortOrder       Int      @default(0)
 
   @@index([orderId])
+  @@index([companyId])
 }
 
 model ProductionJob {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId              String           @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id                     String           @id @default(cuid())
-  number                 String           @unique // e.g. PROD-2026-0001
+  number                 String // e.g. PROD-2026-0001
   orderId                String
   order                  Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
   customerId             String
@@ -415,15 +446,19 @@ model ProductionJob {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([orderId])
   @@index([customerId])
   @@index([status])
+  @@index([companyId])
 }
 
 model ProductionJobHistory {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId       String           @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id              String           @id @default(cuid())
   productionJobId String
-  productionJob   ProductionJob   @relation(fields: [productionJobId], references: [id], onDelete: Cascade)
+  productionJob   ProductionJob    @relation(fields: [productionJobId], references: [id], onDelete: Cascade)
   status          ProductionStatus
   notes           String?
   changedById     String?
@@ -431,24 +466,27 @@ model ProductionJobHistory {
   createdAt       DateTime         @default(now())
 
   @@index([productionJobId])
+  @@index([companyId])
 }
 
 model Delivery {
-  id              String         @id @default(cuid())
-  number          String         @unique // e.g. DEL-2026-0001
-  orderId         String         @unique
-  order           Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  customerId      String
-  customer        Customer       @relation(fields: [customerId], references: [id])
-  deliveryAddress String
-  contactNumber   String
-  deliveryDate    DateTime
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId          String         @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id                 String         @id @default(cuid())
+  number             String // e.g. DEL-2026-0001
+  orderId            String         @unique
+  order              Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId         String
+  customer           Customer       @relation(fields: [customerId], references: [id])
+  deliveryAddress    String
+  contactNumber      String
+  deliveryDate       DateTime
   actualDeliveryDate DateTime?
-  deliveryMethod  DeliveryMethod @default(COURIER)
-  trackingNumber  String?
-  assignedPerson  String?
-  notes           String?
-  status          DeliveryStatus @default(PENDING)
+  deliveryMethod     DeliveryMethod @default(COURIER)
+  trackingNumber     String?
+  assignedPerson     String?
+  notes              String?
+  status             DeliveryStatus @default(PENDING)
 
   history      DeliveryStatusHistory[]
   activityLogs ActivityLog[]
@@ -456,11 +494,15 @@ model Delivery {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([customerId])
   @@index([status])
+  @@index([companyId])
 }
 
 model DeliveryStatusHistory {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId  String         @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id         String         @id @default(cuid())
   deliveryId String
   delivery   Delivery       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
@@ -469,11 +511,14 @@ model DeliveryStatusHistory {
   createdAt  DateTime       @default(now())
 
   @@index([deliveryId])
+  @@index([companyId])
 }
 
 model Invoice {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId   String        @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id          String        @id @default(cuid())
-  number      String        @unique
+  number      String
   customerId  String
   customer    Customer      @relation(fields: [customerId], references: [id])
   invoiceDate DateTime
@@ -493,20 +538,24 @@ model Invoice {
   sourceQuotationId String?    @unique
   sourceQuotation   Quotation? @relation("QuotationConversion", fields: [sourceQuotationId], references: [id])
 
-  items        InvoiceItem[]
-  payments     Payment[]
-  tasks        Task[]
-  activityLogs ActivityLog[]
+  items          InvoiceItem[]
+  payments       Payment[]
+  tasks          Task[]
+  activityLogs   ActivityLog[]
   journalEntries JournalEntry[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([customerId])
   @@index([status])
+  @@index([companyId])
 }
 
 model InvoiceItem {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId       String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id              String   @id @default(cuid())
   invoiceId       String
   invoice         Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
@@ -522,9 +571,12 @@ model InvoiceItem {
   sortOrder       Int      @default(0)
 
   @@index([invoiceId])
+  @@index([companyId])
 }
 
 model Payment {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId       String        @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id              String        @id @default(cuid())
   customerId      String
   customer        Customer      @relation(fields: [customerId], references: [id])
@@ -548,23 +600,26 @@ model Payment {
   @@index([invoiceId])
   @@index([paymentAccountId])
   @@index([paymentDate])
+  @@index([companyId])
 }
 
 model Task {
-  id          String       @id @default(cuid())
-  title       String
-  description String?
-  status      TaskStatus   @default(TODO)
-  priority    TaskPriority @default(MEDIUM)
-  dueDate     DateTime?
-  dueTime     String?
-  tags        String?
-  reminder    DateTime?
-  position    Float        @default(0)
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId        String       @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id               String       @id @default(cuid())
+  title            String
+  description      String?
+  status           TaskStatus   @default(TODO)
+  priority         TaskPriority @default(MEDIUM)
+  dueDate          DateTime?
+  dueTime          String?
+  tags             String?
+  reminder         DateTime?
+  position         Float        @default(0)
   /// Planned effort in minutes (optional).
   estimatedMinutes Int?
   /// Shared with the project's client. Clients see only shared tasks.
-  clientVisible Boolean @default(false)
+  clientVisible    Boolean      @default(false)
   completedAt      DateTime?
 
   assignedToId String?
@@ -574,7 +629,7 @@ model Task {
   customer   Customer? @relation(fields: [customerId], references: [id])
 
   orderId String?
-  order   Order?   @relation(fields: [orderId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id])
 
   quotationId String?
   quotation   Quotation? @relation(fields: [quotationId], references: [id])
@@ -585,14 +640,14 @@ model Task {
   productionJobId String?
   productionJob   ProductionJob? @relation(fields: [productionJobId], references: [id])
 
-  projectId       String?
-  project         Project?       @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  createdById     String?
-  createdBy       User?          @relation("CreatedTasks", fields: [createdById], references: [id])
-  createdByRole   UserRole?
-  mentions        TaskMention[]
-  comments        TaskComment[]
-  timeEntries     ProjectTimeEntry[]
+  projectId     String?
+  project       Project?           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdById   String?
+  createdBy     User?              @relation("CreatedTasks", fields: [createdById], references: [id])
+  createdByRole UserRole?
+  mentions      TaskMention[]
+  comments      TaskComment[]
+  timeEntries   ProjectTimeEntry[]
 
   events CalendarEvent[]
   notes  Note[]
@@ -611,10 +666,13 @@ model Task {
   @@index([completedAt])
   @@index([assignedToId])
   @@index([status, position])
+  @@index([companyId])
 }
 
 model CalendarEvent {
-  id          String    @id @default(cuid())
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId   String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id          String   @id @default(cuid())
   title       String
   description String?
   startDate   DateTime
@@ -626,7 +684,7 @@ model CalendarEvent {
   customer   Customer? @relation(fields: [customerId], references: [id])
 
   orderId String?
-  order   Order?   @relation(fields: [orderId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id])
 
   taskId String?
   task   Task?   @relation(fields: [taskId], references: [id])
@@ -638,20 +696,23 @@ model CalendarEvent {
   @@index([customerId])
   @@index([orderId])
   @@index([taskId])
+  @@index([companyId])
 }
 
 model Note {
-  id      String  @id @default(cuid())
-  title   String
-  content String
-  tags    String?
-  pinned  Boolean @default(false)
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String  @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id        String  @id @default(cuid())
+  title     String
+  content   String
+  tags      String?
+  pinned    Boolean @default(false)
 
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id])
 
   orderId String?
-  order   Order?   @relation(fields: [orderId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id])
 
   taskId String?
   task   Task?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
@@ -663,13 +724,16 @@ model Note {
   @@index([customerId])
   @@index([orderId])
   @@index([taskId])
+  @@index([companyId])
 }
 
 model Project {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId    String          @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id           String          @id @default(cuid())
   name         String
   /// Optional short code (e.g. "PRI-WEB"), shown in time reports and exports.
-  code         String?         @unique
+  code         String?
   description  String?
   status       ProjectStatus   @default(NOT_STARTED)
   priority     ProjectPriority @default(MEDIUM)
@@ -690,14 +754,18 @@ model Project {
   tasks        Task[]
   activityLogs ActivityLog[]
 
+  @@unique([companyId, code])
   @@index([status])
   @@index([priority])
   @@index([customerId])
   @@index([assignedToId])
   @@index([name])
+  @@index([companyId])
 }
 
 model ProjectAssignment {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId    String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id           String   @id @default(cuid())
   projectId    String
   project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -710,9 +778,12 @@ model ProjectAssignment {
   @@unique([projectId, employeeId])
   @@index([employeeId])
   @@index([projectId])
+  @@index([companyId])
 }
 
 model ProjectTimeEntry {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId        String          @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id               String          @id @default(cuid())
   projectId        String
   project          Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -758,11 +829,14 @@ model ProjectTimeEntry {
   @@index([userId, endedAt])
   @@index([sessionId])
   @@index([taskId])
+  @@index([companyId])
 }
 
 /// Audit trail for every manual change to a time entry. The snapshot keeps the values
 /// before the change, so a deleted entry can still be reconstructed.
 model TimeEntryCorrection {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId   String            @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id          String            @id @default(cuid())
   entryId     String?
   entry       ProjectTimeEntry? @relation(fields: [entryId], references: [id], onDelete: SetNull)
@@ -780,11 +854,14 @@ model TimeEntryCorrection {
   @@index([projectId])
   @@index([changedById])
   @@index([createdAt])
+  @@index([companyId])
 }
 
 /// Ledger of timer operations sent by clients (desktop journal). Replaying an opId returns
 /// the stored result instead of applying the operation twice.
 model TimerOperation {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId  String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id         String   @id @default(cuid())
   opId       String   @unique
   userId     String
@@ -798,9 +875,12 @@ model TimerOperation {
   result     Json
 
   @@index([userId, receivedAt])
+  @@index([companyId])
 }
 
 model TaskMention {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId  String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id         String   @id @default(cuid())
   taskId     String
   task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -812,9 +892,12 @@ model TaskMention {
 
   @@index([taskId])
   @@index([employeeId])
+  @@index([companyId])
 }
 
 model Notification {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
@@ -827,9 +910,12 @@ model Notification {
 
   @@index([userId, read])
   @@index([userId, createdAt])
+  @@index([companyId])
 }
 
 model Vendor {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId     String       @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id            String       @id @default(cuid())
   businessName  String
   contactPerson String?
@@ -852,21 +938,29 @@ model Vendor {
 
   @@index([status])
   @@index([businessName])
+  @@index([companyId])
 }
 
 model ExpenseCategory {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId   String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id          String   @id @default(cuid())
-  name        String   @unique
+  name        String
   description String?
   isSystem    Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   expenses Expense[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
 }
 
 model Expense {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId        String          @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id               String          @id @default(cuid())
-  number           String          @unique // e.g. EXP-2026-0001
+  number           String // e.g. EXP-2026-0001
   date             DateTime
   vendorId         String?
   vendor           Vendor?         @relation(fields: [vendorId], references: [id])
@@ -884,12 +978,12 @@ model Expense {
   paymentAccountFK Account? @relation("ExpensePaymentAccount", fields: [paymentAccountId], references: [id])
 
   // Legacy text field kept for backward compat
-  paymentAccount   String?
+  paymentAccount String?
 
-  referenceNumber  String?
-  receiptUrl       String?
-  notes            String?
-  status           ExpenseStatus   @default(RECORDED)
+  referenceNumber String?
+  receiptUrl      String?
+  notes           String?
+  status          ExpenseStatus @default(RECORDED)
 
   activityLogs   ActivityLog[]
   journalEntries JournalEntry[]
@@ -897,20 +991,24 @@ model Expense {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([date])
   @@index([status])
   @@index([vendorId])
   @@index([categoryId])
   @@index([paymentAccountId])
+  @@index([companyId])
 }
 
 model Attachment {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId    String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id           String   @id @default(cuid())
   fileName     String
-  fileUrl      String   // s3://<bucket>/<storageKey> for files in S3
+  fileUrl      String // s3://<bucket>/<storageKey> for files in S3
   fileSize     Int?
   mimeType     String?
-  entityType   String   // "task" (used); "expense" | "vendor" | "order" | "customer" reserved
+  entityType   String // "task" (used); "expense" | "vendor" | "order" | "customer" reserved
   entityId     String
   /// S3 object key (under the panel prefix). See lib/services/storage.ts.
   storageKey   String?
@@ -920,10 +1018,13 @@ model Attachment {
   createdAt    DateTime @default(now())
 
   @@index([entityType, entityId])
+  @@index([companyId])
 }
 
 model ActivityLog {
-  id         String   @id @default(cuid())
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId  String @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id         String @id @default(cuid())
   type       String
   message    String
   entityType String
@@ -936,7 +1037,7 @@ model ActivityLog {
   quotation   Quotation? @relation(fields: [quotationId], references: [id])
 
   orderId String?
-  order   Order?   @relation(fields: [orderId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id])
 
   productionJobId String?
   productionJob   ProductionJob? @relation(fields: [productionJobId], references: [id])
@@ -954,7 +1055,7 @@ model ActivityLog {
   expense   Expense? @relation(fields: [expenseId], references: [id])
 
   vendorId String?
-  vendor   Vendor?  @relation(fields: [vendorId], references: [id])
+  vendor   Vendor? @relation(fields: [vendorId], references: [id])
 
   taskId String?
   task   Task?   @relation(fields: [taskId], references: [id])
@@ -973,23 +1074,31 @@ model ActivityLog {
   @@index([vendorId])
   @@index([projectId])
   @@index([entityType, entityId])
+  @@index([companyId])
 }
 
 /// Logo, favicon, signature and stamp. Small images (2 MB at most) kept with the company's data.
 model CompanyAsset {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String   @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id        String   @id @default(cuid())
-  kind      String   @unique
+  kind      String
   mimeType  String
   data      Bytes
   updatedAt DateTime @updatedAt
+
+  @@unique([companyId, kind])
+  @@index([companyId])
 }
 
 model CompanySettings {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId        String    @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   /// Main colour as #rrggbb; null keeps the default theme.
-  brandColor String?
+  brandColor       String?
   /// Set when an admin finishes the setup wizard.
   setupCompletedAt DateTime?
-  id String @id @default(cuid())
+  id               String    @id @default(cuid())
 
   name    String  @default("Your Company")
   logoUrl String?
@@ -1020,15 +1129,23 @@ model CompanySettings {
   defaultDueDays      Int   @default(15)
 
   updatedAt DateTime @updatedAt
+
+  @@unique([companyId])
+  @@index([companyId])
 }
 
 model NumberingSequence {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId  String @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id         String @id @default(cuid())
-  key        String @unique // "quotation" | "invoice" | "order" | "production" | "delivery" | "expense" | "journal"
+  key        String // "quotation" | "invoice" | "order" | "production" | "delivery" | "expense" | "journal"
   prefix     String
   year       Int
   nextNumber Int    @default(1)
   padding    Int    @default(4)
+
+  @@unique([companyId, key])
+  @@index([companyId])
 }
 
 // ---------------------------------------------------------------------------
@@ -1056,8 +1173,10 @@ enum AccountingPeriodStatus {
 
 // Chart of Accounts
 model Account {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId   String      @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id          String      @id @default(cuid())
-  code        String      @unique // e.g. "1010", "4010"
+  code        String // e.g. "1010", "4010"
   name        String
   type        AccountType
   description String?
@@ -1079,12 +1198,16 @@ model Account {
   // Expenses paid from this account
   expensesPayment Expense[] @relation("ExpensePaymentAccount")
 
+  @@unique([companyId, code])
   @@index([type])
   @@index([isActive])
+  @@index([companyId])
 }
 
 // Accounting Periods
 model AccountingPeriod {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String                 @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id        String                 @id @default(cuid())
   name      String // e.g. "FY 2026-27"
   startDate DateTime
@@ -1095,12 +1218,15 @@ model AccountingPeriod {
 
   @@index([status])
   @@index([startDate])
+  @@index([companyId])
 }
 
 // Journal Entries (double-entry accounting)
 model JournalEntry {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId   String             @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id          String             @id @default(cuid())
-  number      String             @unique // e.g. "JE-2026-0001"
+  number      String // e.g. "JE-2026-0001"
   date        DateTime
   description String
   reference   String? // e.g. "INV-2026-0001"
@@ -1116,9 +1242,9 @@ model JournalEntry {
   expense    Expense? @relation(fields: [expenseId], references: [id])
 
   // Reversal linkage
-  reversedById    String?       @unique
-  reversedBy      JournalEntry? @relation("JEReversalLink", fields: [reversedById], references: [id])
-  reversalFor     JournalEntry? @relation("JEReversalLink")
+  reversedById String?       @unique
+  reversedBy   JournalEntry? @relation("JEReversalLink", fields: [reversedById], references: [id])
+  reversalFor  JournalEntry? @relation("JEReversalLink")
 
   createdById String?
   createdBy   User?   @relation("JECreatedBy", fields: [createdById], references: [id])
@@ -1128,15 +1254,19 @@ model JournalEntry {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([companyId, number])
   @@index([date])
   @@index([status])
   @@index([invoiceId])
   @@index([paymentId])
   @@index([expenseId])
+  @@index([companyId])
 }
 
 // Individual debit/credit lines within a Journal Entry
 model JournalEntryLine {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId      String       @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id             String       @id @default(cuid())
   journalEntryId String
   journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
@@ -1156,8 +1286,8 @@ model JournalEntryLine {
   @@index([journalEntryId])
   @@index([debitAccountId])
   @@index([creditAccountId])
+  @@index([companyId])
 }
-
 
 // ---------------------------------------------------------------------------
 // Morning Companion (desktop briefing app). See docs/COMPANION.md.
@@ -1176,9 +1306,11 @@ enum CompanionAccountStatus {
 }
 
 model CompanionSettings {
-  id     String @id @default(cuid())
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id        String @id @default(cuid())
+  userId    String @unique
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   mascotName String @default("Inky")
   ownerName  String @default("")
@@ -1204,11 +1336,15 @@ model CompanionSettings {
   reminderDays    Json    @default("[1,2,3,4,5,6]")
 
   updatedAt DateTime @updatedAt
+
+  @@index([companyId])
 }
 
 /// Single row (id "default"): team-wide companion settings. Which briefing sections employees
 /// may use (admins always get all), and the current Windows installer stored in S3.
 model CompanionTeamPolicy {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId           String    @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id                  String    @id @default("default")
   employeeWebsites    Boolean   @default(true)
   employeeSlack       Boolean   @default(true)
@@ -1221,9 +1357,13 @@ model CompanionTeamPolicy {
   installerVersion    String?
   installerSha256     String?
   updatedAt           DateTime  @updatedAt
+
+  @@index([companyId])
 }
 
 model CompanionDevice {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId  String    @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id         String    @id @default(cuid())
   userId     String
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1234,9 +1374,12 @@ model CompanionDevice {
   createdAt  DateTime  @default(now())
 
   @@index([userId])
+  @@index([companyId])
 }
 
 model CompanionGmailAccount {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId             String                 @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id                    String                 @id @default(cuid())
   userId                String
   user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1252,20 +1395,56 @@ model CompanionGmailAccount {
   updatedAt             DateTime               @updatedAt
 
   @@unique([userId, email])
+  @@index([companyId])
 }
 
 /// Discussion thread on a task. Visible to anyone who can see the task.
 model TaskComment {
-  id        String   @id @default(cuid())
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String    @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id        String    @id @default(cuid())
   taskId    String
-  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task      Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
   authorId  String
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   body      String
   /// Staff-only. Clients never receive internal comments.
-  internal  Boolean  @default(true)
+  internal  Boolean   @default(true)
   editedAt  DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   @@index([taskId, createdAt])
+  @@index([companyId])
+}
+
+/// One customer of the platform. The only table shared by all companies; every other table has a
+/// companyId that PostgreSQL enforces. Details: docs/COMPANIES.md.
+enum CompanyStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model Company {
+  id              String        @id @default(cuid())
+  /// The company's web address: <slug>.<APP_ROOT_DOMAIN>
+  slug            String        @unique
+  name            String
+  status          CompanyStatus @default(ACTIVE)
+  /// True only for the company that runs the platform; its admins can create companies.
+  isPlatformOwner Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+}
+
+/// Failed sign-ins, so lockouts hold across server instances.
+model LoginAttempt {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId    String    @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id           String    @id @default(cuid())
+  email        String
+  count        Int       @default(0)
+  lastAttempt  DateTime  @default(now())
+  blockedUntil DateTime?
+
+  @@unique([companyId, email])
+  @@index([companyId])
 }

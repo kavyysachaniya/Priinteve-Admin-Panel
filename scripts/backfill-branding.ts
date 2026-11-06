@@ -9,7 +9,7 @@ async function run() {
     console.log("No company settings yet; nothing to do.");
     return;
   }
-  const logo = await prisma.companyAsset.findUnique({ where: { kind: "logo" } });
+  const logo = await prisma.companyAsset.findFirst({ where: { kind: "logo" } });
   if (!logo) {
     const data = readFileSync("public/Logo.png");
     await prisma.companyAsset.create({ data: { kind: "logo", mimeType: "image/png", data } });

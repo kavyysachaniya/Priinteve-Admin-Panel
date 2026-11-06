@@ -1,8 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../lib/prisma";
+import { currentCompany } from "../lib/company-context";
 import fs from "fs";
 import path from "path";
 
-const prisma = new PrismaClient();
 
 const DEFAULT_EXPENSE_CATEGORIES = [
   "Paper & Raw Materials",
@@ -55,10 +55,11 @@ const DEFAULT_NUMBERING_SEQUENCES = [
 async function main() {
   console.log("🌱 Starting Neon PostgreSQL database seeding...");
 
+    const { id: companyId } = await currentCompany();
   // 1. Seed Expense Categories
   for (const catName of DEFAULT_EXPENSE_CATEGORIES) {
     await prisma.expenseCategory.upsert({
-      where: { name: catName },
+      where: { companyId_name: { companyId, name: catName } },
       update: {},
       create: { name: catName, isSystem: true },
     });
@@ -75,7 +76,7 @@ async function main() {
   // 3. Seed Numbering Sequences
   for (const seq of DEFAULT_NUMBERING_SEQUENCES) {
     await prisma.numberingSequence.upsert({
-      where: { key: seq.key },
+      where: { companyId_key: { companyId, key: seq.key } },
       update: {},
       create: seq,
     });

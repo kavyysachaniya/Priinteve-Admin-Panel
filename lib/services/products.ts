@@ -1,3 +1,4 @@
+import { currentCompany } from "@/lib/company-context";
 import { prisma } from "@/lib/prisma";
 import { rupeesToPaise, paiseToRupees } from "@/lib/money";
 import type { ProductFormValues } from "@/lib/validations/product";
@@ -82,8 +83,9 @@ export async function getProductById(id: string) {
 async function resolveCategoryId(categoryName: string | undefined): Promise<string | null> {
   const name = categoryName?.trim();
   if (!name) return null;
+  const { id: companyId } = await currentCompany();
   const category = await prisma.productCategory.upsert({
-    where: { name },
+    where: { companyId_name: { companyId, name } },
     update: {},
     create: { name },
   });

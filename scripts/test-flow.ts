@@ -4,7 +4,7 @@
 // Accept → Convert to Invoice → Partial Payment → Full Payment → Dashboard.
 // It removes everything it creates (and leftovers from earlier runs) so the
 // test customer's revenue never lingers in real dashboards/reports.
-import { prisma } from "../lib/prisma";
+import { prisma, TX_OPTIONS } from "../lib/prisma";
 import * as customerService from "../lib/services/customers";
 import * as productService from "../lib/services/products";
 import * as quotationService from "../lib/services/quotations";
@@ -54,8 +54,8 @@ async function cleanupTestFlowData() {
 
   if (customers.some((c) => c.orders.length)) throw new Error("Refusing cleanup: a test customer has orders, which this script never creates.");
 
-  await prisma.$transaction([
-    prisma.activityLog.deleteMany({
+  await prisma.$transaction(async (tx) => {
+    await tx.activityLog.deleteMany({
       where: {
         OR: [
           { customerId: { in: customerIds } },
@@ -65,12 +65,12 @@ async function cleanupTestFlowData() {
           { entityId: { in: [...customerIds, ...quotationIds, ...invoiceIds, ...paymentIds, ...productIds] } },
         ],
       },
-    }),
-    prisma.journalEntry.deleteMany({ where: { id: { in: journals.map((j) => j.id) } } }),
-    prisma.payment.deleteMany({ where: { id: { in: paymentIds } } }),
-    prisma.invoice.deleteMany({ where: { id: { in: invoiceIds } } }),
-    prisma.quotation.deleteMany({ where: { id: { in: quotationIds } } }),
-    prisma.product.deleteMany({
+    });
+    await tx.journalEntry.deleteMany({ where: { id: { in: journals.map((j) => j.id) } } });
+    await tx.payment.deleteMany({ where: { id: { in: paymentIds } } });
+    await tx.invoice.deleteMany({ where: { id: { in: invoiceIds } } });
+    await tx.quotation.deleteMany({ where: { id: { in: quotationIds } } });
+    await tx.product.deleteMany({
       where: {
         id: { in: productIds },
         name: TEST_PRODUCT_NAME,
@@ -78,9 +78,9 @@ async function cleanupTestFlowData() {
         invoiceItems: { none: {} },
         orderItems: { none: {} },
       },
-    }),
-    prisma.customer.deleteMany({ where: { id: { in: customerIds } } }),
-  ]);
+    });
+    await tx.customer.deleteMany({ where: { id: { in: customerIds } } });
+  }, TX_OPTIONS);
   return customers.length;
 }
 
