@@ -5,7 +5,8 @@ import type { UserRole, UserStatus } from "@prisma/client";
 export interface CreateUserInput {
   name: string;
   email: string;
-  password: string;
+  /** Leave out to have the user choose one through an emailed invite. */
+  password?: string;
   role: UserRole;
   status?: UserStatus;
   customerId?: string | null;
@@ -62,7 +63,7 @@ export async function getUserById(id: string) {
 }
 
 export async function createUser(input: CreateUserInput) {
-  const passwordHash = await hashPassword(input.password);
+  const passwordHash = input.password ? await hashPassword(input.password) : null;
   return prisma.user.create({
     data: {
       name: input.name,

@@ -1,3 +1,4 @@
+import { Building2 } from "lucide-react";
 import {
   LayoutDashboard,
   Users,
@@ -36,6 +37,8 @@ export interface NavItem {
   /** Route prefixes (besides href) that should also mark this item active. */
   matchPrefixes?: string[];
   requiredPermission?: Permission;
+  /** Only admins of the company that runs the platform. */
+  platformOwnerOnly?: boolean;
 }
 
 export interface NavSection {
@@ -95,6 +98,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "OTHER",
     items: [
+      { label: "Companies", href: "/companies", icon: Building2, platformOwnerOnly: true },
       { label: "Users", href: "/users", icon: UserCheck, requiredPermission: "users:manage" },
       { label: "Settings", href: "/settings", icon: Settings, requiredPermission: "settings:view" },
     ],

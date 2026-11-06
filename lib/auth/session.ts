@@ -78,6 +78,17 @@ export async function requirePermission(permission: Permission): Promise<Session
 }
 
 /**
+ * Require an admin of the company that runs the platform. The ADMIN role alone isn't enough:
+ * every company has admins. Only this company's admins can create or suspend companies.
+ */
+export async function requirePlatformOwner(): Promise<SessionUser> {
+  const user = await requireRole("ADMIN");
+  const company = await currentCompanyOrNull();
+  if (!company?.isPlatformOwner) throw new AuthorizationError();
+  return user;
+}
+
+/**
  * Check (non-throwing) if current user has a permission.
  * Returns false if not authenticated or lacking permission.
  */

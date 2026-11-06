@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
@@ -148,7 +149,8 @@ export default function LoginPage() {
       </div>
 
       <p className="text-center text-xs text-muted-foreground mt-6">
-        Contact your administrator if you need access.
+        <Link href="/forgot-password" className="text-primary hover:underline">Forgot your password?</Link>
+        <span className="block mt-1">Contact your administrator if you need access.</span>
       </p>
     </div>
   );

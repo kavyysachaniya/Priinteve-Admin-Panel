@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 type TxClient = Omit<PrismaClient, "$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends">;
 
 export type EntityType =
-  | "customer"
+  "company" | "customer"
   | "quotation"
   | "invoice"
   | "payment"

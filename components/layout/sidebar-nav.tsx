@@ -1,5 +1,6 @@
 "use client";
 
+import { useBranding } from "@/components/layout/branding-provider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -27,12 +28,14 @@ export function SidebarNav({
   const pathname = usePathname();
   const { data: session } = useSession();
   const role = session?.user?.role;
+  const { isPlatformOwner } = useBranding();
 
   // Filter sections and items based on role / permissions
   const sectionsToUse: NavSection[] = role === "CLIENT" ? CLIENT_NAV_SECTIONS : NAV_SECTIONS;
   const filteredSections = sectionsToUse
     .map((section: NavSection) => {
       const filteredItems = section.items.filter((item) => {
+        if (item.platformOwnerOnly) return role === "ADMIN" && isPlatformOwner;
         if (!item.requiredPermission) return true;
         if (!role) return false; // Hide protected items if session is not loaded yet
         return ROLE_PERMISSIONS[role]?.includes(item.requiredPermission) ?? false;

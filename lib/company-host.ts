@@ -10,6 +10,16 @@ export const RESERVED_SLUGS = new Set(["www", "admin", "app", "api", "mail", "st
 export const isValidCompanySlug = (slug: string) =>
   /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(slug) && !RESERVED_SLUGS.has(slug);
 
+/** A company's web address. The default company keeps APP_URL if one is set. */
+export function companyUrl(slug: string): string {
+  const appUrl = process.env.APP_URL?.replace(/\/+$/, "");
+  if (appUrl && slug && slug === process.env.DEFAULT_COMPANY_SLUG) return appUrl;
+  const root = process.env.APP_ROOT_DOMAIN?.trim().toLowerCase() || "localhost";
+  const local = root === "localhost";
+  const host = slug ? `${slug}.${root}` : root;
+  return local ? `http://${host}:${process.env.PORT || 3000}` : `https://${host}`;
+}
+
 /**
  * `acme.example.com` is company `acme` when the root domain is `example.com`. Any other address
  * (the root domain itself, localhost, a vercel.app address) is the default company, if one is set.

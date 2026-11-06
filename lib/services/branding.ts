@@ -16,6 +16,8 @@ export interface Branding {
   brandColor: string | null;
   logoUrl: string | null;
   faviconUrl: string | null;
+  /** Shows the platform owner's admins the Companies screen. requirePlatformOwner() is the real check. */
+  isPlatformOwner: boolean;
 }
 
 export async function getBrandAssetUrls(): Promise<BrandAssetUrls> {
@@ -30,17 +32,18 @@ export async function getBrandAssetUrls(): Promise<BrandAssetUrls> {
 /** What every page shows, signed in or not. Holds nothing private. Read once per request. */
 export const getBranding = cache(async (): Promise<Branding> => {
   try {
-    const [settings, urls] = await Promise.all([getCompanySettings(), getBrandAssetUrls()]);
+    const [settings, urls, company] = await Promise.all([getCompanySettings(), getBrandAssetUrls(), currentCompany()]);
     return {
       name: settings.name,
       tagline: settings.tagline,
       brandColor: settings.brandColor,
       logoUrl: urls.logo,
       faviconUrl: urls.favicon,
+      isPlatformOwner: company.isPlatformOwner,
     };
   } catch (err) {
     console.error("Error fetching branding:", err);
-    return { name: DEFAULT_COMPANY_NAME, tagline: null, brandColor: null, logoUrl: null, faviconUrl: null };
+    return { name: DEFAULT_COMPANY_NAME, tagline: null, brandColor: null, logoUrl: null, faviconUrl: null, isPlatformOwner: false };
   }
 });
 

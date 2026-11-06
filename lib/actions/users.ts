@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import * as userService from "@/lib/services/users";
+import { sendInviteEmail } from "@/lib/services/account-tokens";
 import { userFormSchema, changePasswordSchema } from "@/lib/validations/user";
 import { flattenZodError, friendlyError, type FormActionResult } from "@/lib/actions/utils";
 import { requirePermission, requireAuth } from "@/lib/auth/session";
@@ -18,18 +19,24 @@ export async function createUserAction(values: unknown): Promise<FormActionResul
   }
 
   const { password, ...data } = parsed.data;
-  if (!password) {
-    return { success: false, message: "Password is required for new users." };
-  }
 
   try {
     const user = await userService.createUser({
       ...data,
-      password,
+      password: password || undefined,
       createdById: session.id,
     });
     revalidatePath("/users");
-    return { success: true, id: user.id };
+    if (password) return { success: true, id: user.id };
+
+    // No password given: they choose their own through an emailed invite.
+    try {
+      await sendInviteEmail(user);
+      return { success: true, id: user.id, message: `Invite sent to ${user.email}.` };
+    } catch (err) {
+      console.error("Error sending user invite:", err);
+      return { success: true, id: user.id, message: "User created, but the invite email failed. Edit the user to set a password." };
+    }
   } catch (err) {
     return { success: false, message: friendlyError(err) };
   }

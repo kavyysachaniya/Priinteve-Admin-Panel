@@ -136,12 +136,12 @@ export function UserForm({ defaultValues, customers, onSubmit, submitLabel = "Cr
         {/* Password */}
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="password">
-            {isEdit ? "New Password (leave blank to keep current)" : "Password *"}
+            {isEdit ? "New Password (leave blank to keep current)" : "Password (leave blank to email an invite)"}
           </Label>
           <Input
             id="password"
             type="password"
-            placeholder={isEdit ? "Leave blank to keep unchanged" : "Minimum 8 characters"}
+            placeholder={isEdit ? "Leave blank to keep unchanged" : "They'll choose their own by email"}
             autoComplete="new-password"
             {...form.register("password")}
           />

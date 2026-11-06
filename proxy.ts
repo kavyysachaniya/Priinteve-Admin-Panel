@@ -7,6 +7,9 @@ import { COMPANY_HEADER, companySlugFromHost } from "@/lib/company-host";
 const PUBLIC_PATHS = [
   "/login",
   "/api/auth",
+  "/forgot-password",
+  "/invite/",
+  "/reset-password/",
   "/api/branding", // the logo shows on the login page; the route protects signature and stamp
   "/_next",
   "/favicon.ico",

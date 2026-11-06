@@ -24,6 +24,22 @@ Services don't filter by company, so a forgotten filter can't leak data.
 
 `scripts/check-company-isolation.ts` fails if code bypasses these rules, and `npx tsx scripts/apply-rls.ts --check` fails if a table is unprotected.
 
+## Creating a company
+
+1. Sign in as an admin of the platform-owner company. **Companies** appears in the sidebar.
+2. Enter the company's name, web address, and first admin's name and email, then select **Create company and send invite**.
+3. The first admin gets an email, sets a password, signs in on the company's address, and is sent to the setup wizard ([COMPANY-SETUP.md](./COMPANY-SETUP.md)).
+
+From the same screen you can resend a pending invite, or suspend and reactivate a company. Suspending keeps its data and stops all access within 30 seconds, because each server caches company details briefly. You can see each company's name, address, status and first admin, but not its data.
+
+There's no separate superadmin login: admins of the company with `isPlatformOwner` are the superadmins. Every action is checked by `requirePlatformOwner()`, because the `ADMIN` role alone isn't enough. Keep this group small, since a compromised account could suspend paying customers.
+
+## Email
+
+Invites and password resets go through the SMTP account in `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` and `EMAIL_FROM`, in the company's name with replies to its email address. For Gmail, `EMAIL_PASS` must be an app password. Gmail limits daily sending and may replace the from address with the account's own, so a dedicated email service suits larger volumes. `EMAIL_OUTBOX_FILE` writes messages to a file instead, for tests.
+
+Links expire: invites in 7 days, resets in 1 hour. Only a hash of each link's token is stored.
+
 ## Settings
 
 | Setting | Example | Purpose |

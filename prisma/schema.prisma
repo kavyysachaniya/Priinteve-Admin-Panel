@@ -166,7 +166,30 @@ enum TimeEntryStatus {
 // Core entities
 // ---------------------------------------------------------------------------
 
+enum AccountTokenPurpose {
+  INVITE
+  PASSWORD_RESET
+}
+
+/// Invite and password-reset links. Only a hash is stored.
+model AccountToken {
+  /// Filled in by the database from the current company; see lib/prisma.ts.
+  companyId String              @default(dbgenerated("current_setting('app.company_id'::text, true)"))
+  id        String              @id @default(cuid())
+  tokenHash String              @unique
+  purpose   AccountTokenPurpose
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  @@index([companyId])
+  @@index([userId])
+}
+
 model User {
+  accountTokens AccountToken[]
   /// Filled in by the database from the current company; see lib/prisma.ts.
   companyId    String     @default(dbgenerated("current_setting('app.company_id'::text, true)"))
   id           String     @id @default(cuid())
