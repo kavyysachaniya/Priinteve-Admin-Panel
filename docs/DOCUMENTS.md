@@ -34,7 +34,7 @@ The bottom block is wrapped in `<div data-pdf-anchor-bottom className="mt-auto">
 
 | Section | Component | Content |
 |---|---|---|
-| Header | `document-header.tsx` | The bird logo (`brand-logo.tsx`: `company.logoUrl`, else `/Logo.png`); company `name` and `tagline`; the title (`QUOTATION` / `INVOICE` / `ORDER`); the number; dates — Issue Date + Valid Until (quotation), Invoice Date + Due Date (invoice) or Order Date + Expected Completion (order) |
+| Header | `document-header.tsx` | The logo (`brand-logo.tsx`: `doc.assets.logo`, else the company's first letter); company `name` and `tagline`; the title (`QUOTATION` / `INVOICE` / `ORDER`); the number; dates — Issue Date + Valid Until (quotation), Invoice Date + Due Date (invoice) or Order Date + Expected Completion (order) |
 | From | `company-details.tsx` | Company name, address lines, city/state/pincode, phone, email, GSTIN — each only if set |
 | Bill To | `customer-details.tsx` | Customer name, "Attn:" contact person (business customers only), billing address, city/state/pincode, phone, email, GSTIN |
 | Items | `document-items-table.tsx` | Columns: `#`, Item (name + optional description), Qty, Rate, Disc. (`—` when 0), GST %, Amount (line total incl. GST) |
@@ -95,10 +95,21 @@ The same exporter powers **Export PDF** on the report pages (`components/reports
 - **The downloaded PDF is an image.** Text can't be selected or searched. Use Print → "Save as PDF" when you need selectable text.
 - **The PDF has no page margins of its own.** Pages after the first start directly at the cut line, and the table header row is not repeated.
 - **The PDF follows the on-screen width.** The preview is at most 210 mm wide. If the browser window is narrower, the captured image is scaled up to A4 width, the document becomes taller, and a one-page invoice can spill onto a second page. Export from a window wide enough to show the full A4 preview.
-- **The letterhead shows the bird logo.** `components/shared/brand-logo.tsx` renders `company.logoUrl` or falls back to `/Logo.png` with a plain `<img>` (not `next/image`), so the PDF export captures it. There is no Settings field to set `logoUrl` yet. The same component draws the sidebar and login logo.
 - **Bank details are optional.** If Settings has neither a bank name nor an account number, the Bank Details block is left out and only the thank-you line remains.
 - **Keep the structure the exporter relies on.** If you add a section to `DocumentPreview`, make it a direct child of the container (or a child of the `data-pdf-anchor-bottom` wrapper) so it becomes a break point. Blocks nested deeper can be cut in the PDF.
 - **Keep `prevent-break`** on blocks that must not be split when printed.
+
+## Uploaded letterhead
+
+Admins can upload a full-page letterhead in **Settings → Branding** (or during setup) as PNG, JPG or PDF. Without one, documents use the built-in layout described above.
+
+- **Upload:** `lib/pdf/letterhead-file.ts` turns the file into one A4 JPEG in the browser, using the first page of a PDF (`pdfjs-dist`). The server only ever receives and checks that image, stored as the `letterhead` kind in `CompanyAsset`. A file that isn't A4-shaped is fitted without stretching, with white space around it.
+- **Margins:** `CompanySettings.letterheadTopMm` and `letterheadBottomMm` keep the letterhead's header and footer clear on every page.
+- **Layout:** the logo, company name and From block are hidden because the letterhead shows them. Bill To moves beside the title. The company's GSTIN, when set, stays under the dates, because tax documents must show it. Bank details, signature and the thank-you line are unchanged.
+- **Long documents:** a document too long for one page continues on a new page with the letterhead on it, breaking between table rows and between the bottom blocks, in the preview, print and Download PDF alike.
+- **Screen:** a fixed 210 mm sheet, with the image as a background repeating every 297 mm. Narrow windows scroll it sideways. `components/documents/document-page-breaks.tsx` measures the blocks in the browser and moves any block that would cross a page's bottom margin to the top of the next page, using screen-only gaps (`data-page-gap`). `pausePreviewPageBreaks()` in `lib/pdf/exporter.ts` removes them during a PDF capture.
+- **Print:** `@page` margin is 0, a `position: fixed` image repeats on each page, and the head and foot of `.letterhead-sheet` repeat as blank space. Fixed elements repeating is browser behaviour; check print in Safari, which has been less reliable than Chrome, Edge and Firefox.
+- **Download PDF:** `exportWithLetterhead()` in `lib/pdf/exporter.ts` captures `[data-pdf-content]` with a transparent background and draws one slice of it over the letterhead on each page. The file doesn't depend on the window's width.
 
 ## Branding
 

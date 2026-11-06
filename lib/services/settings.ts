@@ -33,6 +33,8 @@ const DEFAULT_SETTINGS: CompanySettings = {
   defaultDueDays: 15,
   brandColor: null,
   setupCompletedAt: null,
+  letterheadTopMm: 45,
+  letterheadBottomMm: 25,
   updatedAt: new Date(),
 };
 

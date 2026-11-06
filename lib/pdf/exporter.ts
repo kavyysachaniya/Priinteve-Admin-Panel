@@ -76,11 +76,98 @@ function computeBreakpoints(safeCutsMm: number[], imgHeightMm: number, pageHeigh
   return breakpoints;
 }
 
+/** One page's worth of the captured image, as a PNG. Its background stays as captured. */
+function slicePng(img: HTMLImageElement, startMm: number, sliceMm: number, pxPerMm: number): string {
+  const slice = document.createElement("canvas");
+  slice.width = img.width;
+  slice.height = Math.max(1, Math.round(sliceMm * pxPerMm));
+  slice.getContext("2d")?.drawImage(img, 0, -Math.round(startMm * pxPerMm));
+  return slice.toDataURL("image/png");
+}
+
+/**
+ * The preview's page-break gaps (document-page-breaks.tsx) are for the screen only. This removes
+ * them during a capture, and returns a function that puts them back.
+ */
+function pausePreviewPageBreaks(element: HTMLElement): () => void {
+  const minHeight = element.style.minHeight;
+  element.setAttribute("data-exporting", "");
+  element.style.minHeight = "";
+  return () => {
+    element.removeAttribute("data-exporting");
+    element.style.minHeight = minHeight;
+  };
+}
+
+/**
+ * A document on an uploaded letterhead: each page is the letterhead with one slice of the content
+ * on top, between the margins. The content is captured with a transparent background to show it.
+ */
+async function exportWithLetterhead(content: HTMLElement, letterheadUrl: string, topMm: number, bottomMm: number, fileName: string): Promise<void> {
+  const contentUnits = measureContentUnits(content);
+
+  const background = await fetch(letterheadUrl);
+  if (!background.ok) throw new Error("Couldn't load the letterhead");
+  const backgroundBlob = await background.blob();
+  const backgroundData = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(backgroundBlob);
+  });
+
+  let dataUrl: string;
+  try {
+    dataUrl = await toPng(content, { pixelRatio: 2.5, cacheBust: false, style: { margin: "0" } });
+  } catch (primaryErr) {
+    console.warn("Primary html-to-image rendering fallback triggered:", primaryErr);
+    const html2canvas = (await import("html2canvas")).default;
+    dataUrl = (await html2canvas(content, { scale: 2.5, useCORS: true, logging: false, backgroundColor: null })).toDataURL("image/png");
+  }
+
+  const img = new Image();
+  img.src = dataUrl;
+  await new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = (err) => reject(err);
+  });
+
+  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+  const pxPerMm = img.width / 210;
+  const imgHeightMm = img.height / pxPerMm;
+  const safeCutsMm = contentUnits.map((u) => u.topFraction * imgHeightMm);
+  const breakpoints = computeBreakpoints(safeCutsMm, imgHeightMm, 297 - topMm - bottomMm);
+  const format = backgroundBlob.type === "image/png" ? "PNG" : "JPEG";
+
+  for (let i = 0; i < breakpoints.length - 1; i++) {
+    if (i > 0) pdf.addPage();
+    // The alias stores the letterhead once in the file, however many pages use it.
+    pdf.addImage(backgroundData, format, 0, 0, 210, 297, "letterhead", "FAST");
+
+    const sliceMm = breakpoints[i + 1] - breakpoints[i];
+    pdf.addImage(slicePng(img, breakpoints[i], sliceMm, pxPerMm), "PNG", 0, topMm, 210, sliceMm, undefined, "FAST");
+  }
+
+  pdf.save(fileName);
+}
+
 export async function exportElementToPdf(
   element: HTMLElement,
   fileName: string
 ): Promise<void> {
   const cleanFileName = fileName.endsWith(".pdf") ? fileName : `${fileName}.pdf`;
+
+  const letterhead = element.dataset.letterheadUrl;
+  const content = element.querySelector<HTMLElement>("[data-pdf-content]");
+  if (letterhead && content) {
+    const resume = pausePreviewPageBreaks(element);
+    try {
+      await exportWithLetterhead(content, letterhead, Number(element.dataset.letterheadTop), Number(element.dataset.letterheadBottom), cleanFileName);
+    } finally {
+      resume();
+    }
+    return;
+  }
 
   // Measure content block boundaries before capture so we know where it's safe to break pages.
   const contentUnits = measureContentUnits(element);

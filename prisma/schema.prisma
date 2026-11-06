@@ -1131,6 +1131,9 @@ model CompanySettings {
   brandColor       String?
   /// Set when an admin finishes the setup wizard.
   setupCompletedAt DateTime?
+  /// Space kept clear for an uploaded letterhead's header and footer, on every page.
+  letterheadTopMm    Int @default(45)
+  letterheadBottomMm Int @default(25)
   id               String    @id @default(cuid())
 
   name    String  @default("Your Company")

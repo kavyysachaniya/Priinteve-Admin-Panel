@@ -1,6 +1,11 @@
 import { z } from "zod";
 import type { CompanySettings } from "@prisma/client";
 
+export const letterheadMarginsSchema = z.object({
+  topMm: z.number().int(),
+  bottomMm: z.number().int(),
+});
+
 export const companySettingsFormSchema = z.object({
   name: z.string().trim().min(2, "Company name is required").max(150),
   tagline: z.string().trim().max(150).optional().or(z.literal("")),

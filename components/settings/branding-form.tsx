@@ -7,17 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormSection } from "@/components/shared/field";
 import { removeBrandAssetAction, setBrandColorAction, uploadBrandAssetAction } from "@/lib/actions/branding";
+import { LetterheadRow } from "@/components/settings/letterhead-form";
 import { BRAND_ASSET_KINDS, BRAND_ASSET_LABELS, BRAND_ASSET_MAX_BYTES, type BrandAssetKind } from "@/lib/branding";
 import type { BrandAssetUrls } from "@/lib/services/branding";
 
-const HINTS: Record<BrandAssetKind, string> = {
+const HINTS: Record<Exclude<BrandAssetKind, "letterhead">, string> = {
   logo: "Shown in the app, on the login page and on documents.",
   favicon: "Shown on the browser tab. A small square image works best.",
   signature: "Printed above your name on quotations, invoices and orders.",
   stamp: "Printed beside the signature. A transparent PNG works best.",
 };
 
-function AssetRow({ kind, url }: { kind: BrandAssetKind; url: string | null }) {
+function AssetRow({ kind, url }: { kind: Exclude<BrandAssetKind, "letterhead">; url: string | null }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -92,7 +93,17 @@ function AssetRow({ kind, url }: { kind: BrandAssetKind; url: string | null }) {
   );
 }
 
-export function BrandingForm({ assets, brandColor }: { assets: BrandAssetUrls; brandColor: string | null }) {
+export function BrandingForm({
+  assets,
+  brandColor,
+  letterheadTopMm,
+  letterheadBottomMm,
+}: {
+  assets: BrandAssetUrls;
+  brandColor: string | null;
+  letterheadTopMm: number;
+  letterheadBottomMm: number;
+}) {
   const router = useRouter();
   const [color, setColor] = useState(brandColor ?? "");
   const [pending, startTransition] = useTransition();
@@ -111,11 +122,12 @@ export function BrandingForm({ assets, brandColor }: { assets: BrandAssetUrls; b
   }
 
   return (
-    <FormSection title="Branding" description="Your name, logo and colour appear across the app, the login page, your clients' view and your documents. PNG or JPG, up to 2 MB.">
+    <FormSection title="Branding" description="Your name, logo and colour appear across the app, the login page, your clients' view and your documents. PNG or JPG, up to 2 MB, unless stated.">
       <div className="space-y-3 sm:col-span-2">
-        {BRAND_ASSET_KINDS.map((kind) => (
-          <AssetRow key={kind} kind={kind} url={assets[kind]} />
-        ))}
+        {BRAND_ASSET_KINDS.map((kind) =>
+          kind === "letterhead" ? null : <AssetRow key={kind} kind={kind} url={assets[kind]} />,
+        )}
+        <LetterheadRow url={assets.letterhead} topMm={letterheadTopMm} bottomMm={letterheadBottomMm} />
         <div className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
           <div className="min-w-40 flex-1">
             <p className="text-sm font-medium">Main colour</p>

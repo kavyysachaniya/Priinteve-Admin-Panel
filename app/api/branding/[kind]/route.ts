@@ -6,8 +6,8 @@ import { BRAND_ASSET_KINDS, PUBLIC_BRAND_ASSETS, type BrandAssetKind } from "@/l
 
 export const dynamic = "force-dynamic";
 
-// This path is public in proxy.ts because the login page needs the logo. Signature and stamp are
-// checked here: they can be copied onto forged documents, so only staff can fetch them.
+// This path is public in proxy.ts because the login page needs the logo. Signature, stamp and letterhead
+// are checked here: they can be copied onto forged documents, so only staff can fetch them.
 export async function GET(_request: Request, { params }: { params: Promise<{ kind: string }> }) {
   try {
     const { kind } = await params;

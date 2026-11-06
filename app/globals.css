@@ -295,9 +295,45 @@
   break-inside: avoid;
 }
 
+/* An uploaded letterhead (components/documents/document-preview.tsx). It's a true A4 sheet, so the
+   margins in mm line up with the image; narrow screens scroll it sideways rather than squeezing it. */
+.document-letterhead {
+  width: 210mm;
+  min-width: 210mm;
+  max-width: none;
+  /* Measured from the outer edge, so every repeat is exactly one page despite the 1px border. */
+  background-origin: border-box;
+  background-size: 210mm 297mm;
+  background-repeat: repeat-y;
+}
+.letterhead-print-image {
+  display: none;
+}
+.letterhead-sheet {
+  width: 100%;
+  border-collapse: collapse;
+}
+.letterhead-sheet > thead > tr > td,
+.letterhead-sheet > tfoot > tr > td,
+.letterhead-sheet > tbody > tr > td {
+  padding: 0;
+}
+.letterhead-sheet > tbody > tr {
+  page-break-inside: auto;
+  break-inside: auto;
+}
+
 @media screen {
   .document-page {
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+  /* Page breaks in the preview (components/documents/document-page-breaks.tsx). Screen only, and
+     switched off while the PDF exporter captures the document. */
+  .document-page:not([data-exporting]) [data-page-gap]:not(tr) {
+    margin-top: var(--page-gap) !important;
+  }
+  .document-page:not([data-exporting]) tr[data-page-gap] > td {
+    padding-top: var(--page-gap) !important;
   }
 }
 
@@ -321,5 +357,24 @@
     min-height: 267mm;
     box-shadow: none;
     margin: 0;
+  }
+  /* A fixed element repeats on every printed page, which is what puts the letterhead on each one. */
+  .document-letterhead {
+    width: 210mm;
+    min-height: 0 !important;
+    background: none !important;
+  }
+  .letterhead-print-image {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    height: 297mm;
+    z-index: 0;
+  }
+  .letterhead-sheet {
+    position: relative;
+    z-index: 1;
   }
 }

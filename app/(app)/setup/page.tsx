@@ -43,7 +43,7 @@ export default async function SetupPage() {
         companyDefaults={companySettingsToFormValues(company)}
         brandingStep={
           <div className="space-y-6">
-            <BrandingForm assets={assets} brandColor={company.brandColor} />
+            <BrandingForm assets={assets} brandColor={company.brandColor} letterheadTopMm={company.letterheadTopMm} letterheadBottomMm={company.letterheadBottomMm} />
             <div>
               <p className="mb-2 text-sm font-medium">Letterhead preview</p>
               <div className="overflow-x-auto">

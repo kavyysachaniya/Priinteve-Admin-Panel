@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
 import { friendlyError, type FormActionResult } from "@/lib/actions/utils";
-import { completeCompanySetup, removeBrandAsset, saveBrandAsset, setBrandColor } from "@/lib/services/branding";
+import { completeCompanySetup, removeBrandAsset, saveBrandAsset, setBrandColor, setLetterheadMargins } from "@/lib/services/branding";
+import { letterheadMarginsSchema } from "@/lib/validations/settings";
 import { BRAND_ASSET_KINDS, normalizeBrandColor } from "@/lib/branding";
 
 const kindSchema = z.enum(BRAND_ASSET_KINDS);
@@ -46,6 +47,19 @@ export async function setBrandColorAction(color: string): Promise<FormActionResu
   if (color.trim() && !brandColor) return { success: false, message: "Enter a colour like #2563eb." };
   try {
     await setBrandColor(brandColor);
+    refreshApp();
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: friendlyError(err) };
+  }
+}
+
+export async function setLetterheadMarginsAction(input: unknown): Promise<FormActionResult> {
+  await requirePermission("settings:edit");
+  const parsed = letterheadMarginsSchema.safeParse(input);
+  if (!parsed.success) return { success: false, message: "Enter margins as whole numbers." };
+  try {
+    await setLetterheadMargins(parsed.data.topMm, parsed.data.bottomMm);
     refreshApp();
     return { success: true };
   } catch (err) {

@@ -1,6 +1,6 @@
 // Branding rules that need no database: what counts as an image, and colours staying readable.
 import assert from "node:assert";
-import { brandThemeCss, contrastRatio, normalizeBrandColor, readableBrandColors, sniffImageType, validateBrandAsset, BRAND_ASSET_MAX_BYTES } from "../lib/branding";
+import { brandThemeCss, contrastRatio, normalizeBrandColor, readableBrandColors, sniffImageType, validateBrandAsset, validateLetterheadMargins, BRAND_ASSET_MAX_BYTES } from "../lib/branding";
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
@@ -19,6 +19,12 @@ for (const [name, bytes] of Object.entries({
 }
 assert.strictEqual(validateBrandAsset(PNG), null);
 assert.notStrictEqual(validateBrandAsset(Buffer.concat([PNG, Buffer.alloc(BRAND_ASSET_MAX_BYTES)])), null, "oversized files are refused");
+
+assert.strictEqual(validateLetterheadMargins(45, 25), null);
+assert.strictEqual(validateLetterheadMargins(0, 0), null);
+for (const [top, bottom] of [[-1, 25], [45, 121], [1.5, 25], [120, 120], [NaN, 25]]) {
+  assert.notStrictEqual(validateLetterheadMargins(top, bottom), null, `${top}/${bottom} is refused`);
+}
 
 assert.strictEqual(normalizeBrandColor("#0D3B33"), "#0d3b33");
 assert.strictEqual(normalizeBrandColor(" #abcdef "), "#abcdef");

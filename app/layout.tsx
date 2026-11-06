@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               ) : (
                 <BrandingProvider branding={branding}>{children}</BrandingProvider>
               )}
-              <Toaster position="top-right" richColors closeButton />
+              <Toaster position="bottom-right" richColors closeButton />
             </TooltipProvider>
           </SessionProvider>
         </ThemeProvider>

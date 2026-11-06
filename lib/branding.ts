@@ -1,10 +1,10 @@
 // Branding rules with no database access, so client code can use them and they're tested offline
 // (scripts/test-branding.ts).
 
-export const BRAND_ASSET_KINDS = ["logo", "favicon", "signature", "stamp"] as const;
+export const BRAND_ASSET_KINDS = ["logo", "favicon", "signature", "stamp", "letterhead"] as const;
 export type BrandAssetKind = (typeof BRAND_ASSET_KINDS)[number];
 
-/** The login page needs these before anyone signs in. Signature and stamp need a staff session. */
+/** The login page needs these before anyone signs in. Signature, stamp and letterhead need a staff session. */
 export const PUBLIC_BRAND_ASSETS: readonly BrandAssetKind[] = ["logo", "favicon"];
 
 export const BRAND_ASSET_MAX_BYTES = 2 * 1024 * 1024;
@@ -14,7 +14,20 @@ export const BRAND_ASSET_LABELS: Record<BrandAssetKind, string> = {
   favicon: "Browser tab icon",
   signature: "Signature",
   stamp: "Stamp",
+  letterhead: "Letterhead",
 };
+
+/** A letterhead's clear space, in mm. What's left of the 297 mm page must still hold the document. */
+export const LETTERHEAD_MARGIN_MAX_MM = 120;
+export const LETTERHEAD_CONTENT_MIN_MM = 120;
+
+/** An error message for the user, or null if the margins are fine. */
+export function validateLetterheadMargins(topMm: number, bottomMm: number): string | null {
+  const inRange = (mm: number) => Number.isInteger(mm) && mm >= 0 && mm <= LETTERHEAD_MARGIN_MAX_MM;
+  if (!inRange(topMm) || !inRange(bottomMm)) return `Margins must be whole numbers from 0 to ${LETTERHEAD_MARGIN_MAX_MM} mm.`;
+  if (297 - topMm - bottomMm < LETTERHEAD_CONTENT_MIN_MM) return "These margins leave too little room for the document. Make them smaller.";
+  return null;
+}
 
 /** Reads the file's actual type from its first bytes. A file's name and stated type can't be trusted. */
 export function sniffImageType(bytes: Uint8Array): "image/png" | "image/jpeg" | null {
