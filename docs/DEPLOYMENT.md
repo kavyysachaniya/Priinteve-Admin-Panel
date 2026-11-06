@@ -88,3 +88,7 @@ If you enable previews, don't just copy the production `DATABASE_URL` into Previ
 ## Known dependency advisories
 
 `npm audit` reports `prisma`, `@prisma/config` and `deepmerge-ts` as high. The fix needs Prisma 7, a major upgrade, and the issue is in the build-time config loader, which only reads this repository's own config. Plan the upgrade separately, and re-check `npm audit` before each release. `package.json` overrides `nodemailer` for `next-auth`, which hasn't declared support for version 10 but only uses it for an email sign-in provider this app doesn't have.
+
+## Prisma client on Vercel
+
+`npm run build` runs `prisma generate` first. npm can skip Prisma's install scripts, and Vercel restores a build cache, so without this a build can compile against an out-of-date client and fail on fields that are in the schema. It doesn't change the database: schema changes still need `npm run db:push`, or the build command in [COMPANIES.md](./COMPANIES.md).
