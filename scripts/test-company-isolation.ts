@@ -9,7 +9,7 @@ import { unscopedPrisma } from "../lib/prisma-unscoped";
 import { clearCompanyCache, runWithCompany } from "../lib/company-context";
 import { hashPassword } from "../lib/auth/password";
 import { issueDocumentNumber } from "../lib/services/numbering";
-import { isLoginBlocked, recordFailedLogin } from "../lib/services/login-attempts";
+import { isLoginBlocked, reserveLoginAttempt } from "../lib/services/login-attempts";
 import { getCompanySettings } from "../lib/services/settings";
 
 if (process.env.ALLOW_TEST_WRITES !== "yes") {
@@ -130,7 +130,7 @@ async function run() {
     assert.strictEqual(settingsB.companyId, b.id, "a new company's settings are its own row");
 
     // --- Lockouts are per company ---
-    for (let i = 0; i < 5; i++) await asA(() => recordFailedLogin(email));
+    for (let i = 0; i < 5; i++) await asA(() => reserveLoginAttempt(email));
     assert.strictEqual(await asA(() => isLoginBlocked(email)), true, "five failures lock the email");
     assert.strictEqual(await asB(() => isLoginBlocked(email)), false, "a lockout doesn't reach another company");
     await asA(() => prisma.loginAttempt.deleteMany());

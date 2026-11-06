@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "@/lib/validations/password";
 import { isValidCompanySlug } from "@/lib/company-host";
 
 export const companyFormSchema = z.object({
@@ -29,7 +30,7 @@ export function slugFromName(name: string) {
 export const accountPasswordSchema = z
   .object({
     token: z.string().trim().min(20).max(200),
-    password: z.string().min(8, "Password must be at least 8 characters").max(100, "Password is too long"),
+    password: passwordSchema,
     confirmPassword: z.string().min(1, "Please confirm the password"),
   })
   .refine((d) => d.password === d.confirmPassword, { message: "Passwords do not match", path: ["confirmPassword"] });

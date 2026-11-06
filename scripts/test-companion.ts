@@ -96,13 +96,13 @@ async function main() {
 
   // 5. Crypto -----------------------------------------------------------------
   const secret = "1//refresh-token-example";
-  const enc = encryptSecret(secret);
-  assert(enc !== secret && enc.startsWith("v1."), "encrypted format");
-  assert(decryptSecret(enc) === secret, "round trip");
+  const enc = encryptSecret(secret, "test");
+  assert(enc !== secret && enc.startsWith("v2."), "encrypted format");
+  assert(decryptSecret(enc, "test") === secret, "round trip");
   const tampered = enc.slice(0, -2) + (enc.endsWith("A") ? "BB" : "AA");
   let rejected = false;
   try {
-    decryptSecret(tampered);
+    decryptSecret(tampered, "test");
   } catch {
     rejected = true;
   }

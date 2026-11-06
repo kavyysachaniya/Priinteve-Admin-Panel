@@ -2,9 +2,11 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { getDummyPasswordHash, verifyPassword } from "@/lib/auth/password";
-import { isClientAccessBlocked, passwordChangedSince } from "@/lib/auth/client-access";
+import { isClientAccessBlocked, lastKnownAccessExpired, passwordChangedSince, sessionExpired } from "@/lib/auth/client-access";
+import { rateLimit } from "@/lib/rate-limit";
+import { passwordFitsBcrypt } from "@/lib/validations/password";
 import { CompanyUnavailableError, currentCompany } from "@/lib/company-context";
-import { clearFailedLogin, isLoginBlocked, recordFailedLogin } from "@/lib/services/login-attempts";
+import { clearFailedLogin, reserveLoginAttempt } from "@/lib/services/login-attempts";
 import type { UserRole } from "@prisma/client";
 
 const USER_RECHECK_INTERVAL_MS = 60_000;
@@ -19,16 +21,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) return null;
 
         const email = String(credentials.email).toLowerCase().trim();
         if (email.length > 254 || !email.includes("@")) return null;
         const password = String(credentials.password);
 
+        // Slows password spraying across many emails. Per server instance.
+        const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+        if (!rateLimit(`login:${ip}`, 100, 15 * 60 * 1000)) return null;
+
         try {
           const company = await currentCompany();
-          if (await isLoginBlocked(email)) return null;
 
           const user = await prisma.user.findFirst({
             where: { email },
@@ -38,15 +43,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Every path does one real compare, so timing doesn't reveal which accounts exist or are active.
           if (!user || !user.passwordHash) {
             await verifyPassword(password, await getDummyPasswordHash());
-            await recordFailedLogin(email);
+            return null;
+          }
+
+          // A locked account or an impossible password does the same work, so neither shows in the timing.
+          if (!(await reserveLoginAttempt(email)) || !passwordFitsBcrypt(password)) {
+            await verifyPassword(password, await getDummyPasswordHash());
             return null;
           }
 
           const valid = await verifyPassword(password, user.passwordHash);
-          if (!valid || user.status !== "ACTIVE" || isClientAccessBlocked(user)) {
-            await recordFailedLogin(email);
-            return null;
-          }
+          if (!valid || user.status !== "ACTIVE" || isClientAccessBlocked(user)) return null;
 
           await clearFailedLogin(email);
 
@@ -73,7 +80,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: 12 * 60 * 60 },
   callbacks: {
     async jwt({ token, user, trigger }) {
       if (user) {
@@ -82,13 +89,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.customerId = user.customerId;
         token.company = user.company;
         token.passwordChangedAt = user.passwordChangedAt ?? null;
+        token.signedInAt = Date.now();
         token.checkedAt = Date.now();
         return token;
       }
 
       // The JWT otherwise carries whatever role/status the user had at sign-in. Re-read them
       // periodically so deactivation or a role change takes effect without waiting for re-login.
-      if (!token.id) return null;
+      if (!token.id || sessionExpired(token.signedInAt)) return null;
       // useSession().update() (e.g. after the user changes their name) forces an immediate re-read.
       if (trigger === "update") token.checkedAt = 0;
       if (Date.now() - (token.checkedAt ?? 0) < USER_RECHECK_INTERVAL_MS) return token;
@@ -105,7 +113,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.customerId = current.customerId;
         token.checkedAt = Date.now();
       } catch {
-        // A transient DB failure shouldn't sign everyone out; keep the last known values.
+        // A brief database failure shouldn't sign everyone out, so keep the last known values for a while.
+        if (lastKnownAccessExpired(token.checkedAt)) return null;
       }
       return token;
     },

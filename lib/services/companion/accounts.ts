@@ -51,9 +51,11 @@ export async function deleteGmailAccount(userId: string, id: string) {
   });
 }
 
+export const gmailSecretContext = (userId: string, email: string) => `gmail:${userId}:${email}`;
+
 /** Called by the Google OAuth callback. Reconnecting the same address replaces its token. */
 export async function saveGmailConnection(userId: string, input: { email: string; label: string; refreshToken: string }) {
-  const encRefreshToken = encryptSecret(input.refreshToken);
+  const encRefreshToken = encryptSecret(input.refreshToken, gmailSecretContext(userId, input.email));
   const account = await prisma.companionGmailAccount.upsert({
     where: { userId_email: { userId, email: input.email } },
     create: { userId, email: input.email, label: input.label, encRefreshToken },

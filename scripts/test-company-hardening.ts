@@ -8,7 +8,6 @@ import { companyUrl } from "../lib/company-host";
 import { passwordChangedSince } from "../lib/auth/client-access";
 import { isAccountTokenUsable, sendInviteEmail, setPasswordWithToken } from "../lib/services/account-tokens";
 import { companyAppUrl } from "../lib/services/companion/settings";
-import { recordFailedLogin } from "../lib/services/login-attempts";
 import { activateUser, deactivateUser, updateUser } from "../lib/services/users";
 import { rateLimit } from "../lib/rate-limit";
 import { existsSync, readFileSync, rmSync } from "node:fs";
@@ -84,10 +83,21 @@ async function run() {
 
     // --- Anonymous sign-in attempts can't fill the database ---
     const unknown = `nobody-${ts}@example.com`;
-    await recordFailedLogin(unknown);
+    const failSignIn = async (email: string) => {
+      const csrf = await fetch(`${BASE}/api/auth/csrf`);
+      const cookie = csrf.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+      const { csrfToken } = (await csrf.json()) as { csrfToken: string };
+      await fetch(`${BASE}/api/auth/callback/credentials`, {
+        method: "POST",
+        redirect: "manual",
+        headers: { "content-type": "application/x-www-form-urlencoded", cookie },
+        body: new URLSearchParams({ csrfToken, email, password: "Definitely-wrong-1", json: "true" }),
+      });
+    };
+    await failSignIn(unknown);
     assert.strictEqual(await prisma.loginAttempt.count({ where: { email: unknown } }), 0, "unknown emails leave no row");
     const realEmail = `hardening-changed-${ts}@example.com`; // Changed earlier in this test.
-    await recordFailedLogin(realEmail);
+    await failSignIn(realEmail);
     assert.strictEqual(await prisma.loginAttempt.count({ where: { email: realEmail } }), 1, "real accounts are counted");
 
     // --- Rate limit ---

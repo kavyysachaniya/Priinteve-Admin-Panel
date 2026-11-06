@@ -1,5 +1,7 @@
 "use server";
 
+import { rateLimit } from "@/lib/rate-limit";
+import { isCurrentPassword } from "@/lib/services/account";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requirePermission } from "@/lib/auth/session";
@@ -58,13 +60,20 @@ export async function updateCompanionTeamPolicyAction(values: CompanionTeamPolic
 }
 
 /** Returns the new device token once, in `message`. It can't be shown again. */
-export async function createCompanionDeviceAction(values: { name: string }): Promise<FormActionResult> {
+export async function createCompanionDeviceAction(values: { name: string; password: string }): Promise<FormActionResult> {
   const user = await requirePermission("companion:use");
   const parsed = companionDeviceNameSchema.safeParse(values);
   if (!parsed.success) {
     return { success: false, message: "Please fix the highlighted fields.", fieldErrors: flattenZodError(parsed.error) };
   }
+  // Asking for the password means a borrowed session alone can't create a lasting token.
+  if (!rateLimit(`pair:${user.id}`, 5, 15 * 60 * 1000)) {
+    return { success: false, message: "Too many attempts. Please try again in 15 minutes." };
+  }
   try {
+    if (!(await isCurrentPassword(user.id, parsed.data.password))) {
+      return { success: false, message: "That password isn't correct." };
+    }
     const { id, token } = await createDevice(user.id, parsed.data.name);
     revalidatePath("/companion");
     return { success: true, id, message: token };

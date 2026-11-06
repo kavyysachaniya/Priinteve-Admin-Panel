@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { revokeAllDevices } from "@/lib/services/companion/devices";
 import { logActivity } from "@/lib/services/activity";
 
 // A user's own account. Every function takes the signed-in user's id from the session,
@@ -24,6 +25,12 @@ export async function updateOwnName(userId: string, name: string) {
   return user.name;
 }
 
+/** For confirming someone's identity before a sensitive action. */
+export async function isCurrentPassword(userId: string, password: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+  return Boolean(user?.passwordHash && (await verifyPassword(password, user.passwordHash)));
+}
+
 /** Verifies the current password, then stores the new one. Throws user-readable errors. */
 export async function changeOwnPassword(userId: string, currentPassword: string, newPassword: string) {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true, name: true } });
@@ -33,6 +40,7 @@ export async function changeOwnPassword(userId: string, currentPassword: string,
     throw new Error("Your current password is incorrect.");
   }
   await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(newPassword), passwordChangedAt: new Date() } });
+  await revokeAllDevices(userId);
   await logActivity({
     type: "account.password_changed",
     message: `${user.name} changed their password`,

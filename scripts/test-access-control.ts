@@ -2,6 +2,8 @@
 // database. Set ALLOW_TEST_WRITES=yes and CLI_COMPANY_SLUG=<slug>. Removes its data afterwards.
 import assert from "node:assert";
 import { prisma } from "../lib/prisma";
+import { unscopedPrisma } from "../lib/prisma-unscoped";
+import { clearCompanyCache, runWithCompany } from "../lib/company-context";
 import { hashPassword } from "../lib/auth/password";
 import { getCalendarItemsForRange, getPlannerDataForDate, createCalendarEvent, deleteCalendarEvent, updateCalendarEvent } from "../lib/services/calendar";
 import { getCustomerWithFinancials } from "../lib/services/customers";
@@ -167,14 +169,20 @@ async function run() {
     assert(!staff.some((u) => u.id === client.id), "no client logins");
 
     // --- Admin safety ---
-    const admins = await prisma.user.findMany({ where: { role: "ADMIN", status: "ACTIVE" }, select: { id: true } });
-    await prisma.user.updateMany({ where: { id: { in: admins.map((a) => a.id).filter((id) => id !== admin.id) } }, data: { status: "INACTIVE" } });
+    // In a throwaway company of its own, so a test that's interrupted can never lock out a real account.
+    const soloSlug = `acl-solo-${ts}`;
+    const solo = await unscopedPrisma.company.create({ data: { slug: soloSlug, name: `Solo ${ts}` } });
     try {
-      await assert.rejects(updateUser(admin.id, { role: "EMPLOYEE" }), /last/, "the last admin can't be demoted");
-      await assert.rejects(updateUser(admin.id, { status: "INACTIVE" }), /last/, "or deactivated by edit");
-      await assert.rejects(deactivateUser(admin.id), /last/, "or deactivated");
+      await runWithCompany(soloSlug, async () => {
+        const only = await prisma.user.create({ data: { name: "Only Admin", email: `only-${ts}@example.com`, role: "ADMIN", status: "ACTIVE" } });
+        await assert.rejects(updateUser(only.id, { role: "EMPLOYEE" }), /last/, "the last admin can't be demoted");
+        await assert.rejects(updateUser(only.id, { status: "INACTIVE" }), /last/, "or deactivated by edit");
+        await assert.rejects(deactivateUser(only.id), /last/, "or deactivated");
+      });
     } finally {
-      await prisma.user.updateMany({ where: { id: { in: admins.map((a) => a.id) } }, data: { status: "ACTIVE" } });
+      await unscopedPrisma.user.deleteMany({ where: { companyId: solo.id } });
+      await unscopedPrisma.company.delete({ where: { id: solo.id } });
+      clearCompanyCache();
     }
 
     // --- A moved client loses old notifications ---

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "@/lib/validations/password";
 
 export const userFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
@@ -6,12 +7,7 @@ export const userFormSchema = z.object({
   role: z.enum(["ADMIN", "EMPLOYEE", "CLIENT"]),
   status: z.enum(["ACTIVE", "INACTIVE"]),
   customerId: z.string().optional().or(z.literal("")).nullable(),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(100, "Password is too long")
-    .optional()
-    .or(z.literal("")),
+  password: passwordSchema.optional().or(z.literal("")),
 }).superRefine((data, ctx) => {
   if (data.role === "CLIENT" && !data.customerId) {
     ctx.addIssue({ code: "custom", path: ["customerId"], message: "Select the customer this client login belongs to." });
@@ -22,7 +18,7 @@ export type UserFormValues = z.infer<typeof userFormSchema>;
 
 export const changePasswordSchema = z
   .object({
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    password: passwordSchema,
     confirmPassword: z.string().min(1, "Please confirm the password"),
   })
   .refine((d) => d.password === d.confirmPassword, {

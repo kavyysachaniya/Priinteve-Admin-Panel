@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { decryptSecret } from "@/lib/crypto";
+import { gmailSecretContext } from "@/lib/services/companion/accounts";
 import { GoogleReconnectError, gmailGet, refreshGoogleAccessToken } from "@/lib/services/companion/google";
 import { IMPORTANT_THRESHOLD, scoreEmail, senderName, type EmailMeta } from "@/lib/services/companion/email-scoring";
 import { zonedDay } from "@/lib/services/companion/time";
@@ -93,7 +94,7 @@ type Account = {
 };
 
 async function scanAccount(account: Account, ctx: BriefingContext) {
-  const accessToken = await refreshGoogleAccessToken(decryptSecret(account.encRefreshToken));
+  const accessToken = await refreshGoogleAccessToken(decryptSecret(account.encRefreshToken, gmailSecretContext(ctx.user.id, account.email)));
 
   const inbox = await gmailGet<{ messagesUnread?: number }>(accessToken, "/labels/INBOX");
   const unread = inbox.messagesUnread ?? 0;

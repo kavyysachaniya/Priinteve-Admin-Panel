@@ -3,6 +3,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { companyUrl } from "@/lib/company-host";
 import { currentCompany } from "@/lib/company-context";
 import { prisma, TX_OPTIONS } from "@/lib/prisma";
+import { revokeAllDevices } from "@/lib/services/companion/devices";
 import { sendEmail } from "@/lib/services/email";
 import { getCompanySettings } from "@/lib/services/settings";
 import type { AccountTokenPurpose } from "@prisma/client";
@@ -79,7 +80,7 @@ export async function setPasswordWithToken(token: string, password: string): Pro
   });
   if (!row) return false;
   const passwordHash = await hashPassword(password);
-  return prisma.$transaction(async (tx) => {
+  const claimed = await prisma.$transaction(async (tx) => {
     // Claiming the link first means two requests at once can't both use it.
     const claimed = await tx.accountToken.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: new Date() } });
     if (claimed.count !== 1) return false;
@@ -88,4 +89,6 @@ export async function setPasswordWithToken(token: string, password: string): Pro
     await tx.loginAttempt.deleteMany({ where: { email: row.user.email } });
     return true;
   }, TX_OPTIONS);
+  if (claimed) await revokeAllDevices(row.userId);
+  return claimed;
 }

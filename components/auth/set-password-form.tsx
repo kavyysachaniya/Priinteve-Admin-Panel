@@ -42,7 +42,7 @@ export function SetPasswordForm({ token, title }: { token: string; title: string
       <h1 className="font-serif text-2xl leading-tight">{title}</h1>
       <div className="space-y-2">
         <Label htmlFor="password">New password</Label>
-        <Input id="password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Input id="password" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
       <div className="space-y-2">
         <Label htmlFor="confirmPassword">Confirm password</Label>

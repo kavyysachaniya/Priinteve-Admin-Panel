@@ -128,6 +128,7 @@ export type CompanionTeamPolicyValues = z.infer<typeof companionTeamPolicySchema
 
 export const companionDeviceNameSchema = z.object({
   name: z.string().trim().min(1, "Name this computer").max(60),
+  password: z.string().min(1, "Enter your password").max(200),
 });
 
 export const companionAccountLabelSchema = z.string().trim().min(1, "Enter a label").max(40);

@@ -31,12 +31,13 @@ export function CompanionDevices({ devices, appUrl }: { devices: DeviceView[]; a
   const router = useRouter();
   const [name, setName] = useState("");
   const [pending, setPending] = useState(false);
+  const [password, setPassword] = useState("");
   const [token, setToken] = useState<string | null>(null);
 
   async function createDevice(event: React.FormEvent) {
     event.preventDefault();
     setPending(true);
-    const result = await createCompanionDeviceAction({ name });
+    const result = await createCompanionDeviceAction({ name, password });
     setPending(false);
     if (!result.success || !result.message) {
       toast.error(result.success ? "Couldn't create the device." : result.message);
@@ -44,6 +45,7 @@ export function CompanionDevices({ devices, appUrl }: { devices: DeviceView[]; a
     }
     setToken(result.message);
     setName("");
+    setPassword("");
     router.refresh();
   }
 
@@ -97,7 +99,16 @@ export function CompanionDevices({ devices, appUrl }: { devices: DeviceView[]; a
           onChange={(e) => setName(e.target.value)}
           className="max-w-xs"
         />
-        <Button type="submit" disabled={pending || !name.trim()}>
+        <Input
+          aria-label="Your password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="Your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="max-w-xs"
+        />
+        <Button type="submit" disabled={pending || !name.trim() || !password}>
           {pending ? "Creating…" : "Create device token"}
         </Button>
       </form>

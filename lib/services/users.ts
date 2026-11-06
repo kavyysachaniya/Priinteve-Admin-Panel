@@ -1,3 +1,4 @@
+import { revokeAllDevices } from "@/lib/services/companion/devices";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth/password";
 import type { UserRole, UserStatus } from "@prisma/client";
@@ -114,6 +115,9 @@ export async function updateUser(id: string, input: UpdateUserInput) {
     data.passwordChangedAt = new Date();
   }
 
+  if (input.password || (input.status !== undefined && input.status !== "ACTIVE")) await revokeAllDevices(id);
+  if (input.status !== undefined && input.status !== "ACTIVE") await prisma.companionGmailAccount.deleteMany({ where: { userId: id } });
+
   // A link already sent may have gone to the wrong person, so these changes end it.
   if (input.email !== undefined || input.password || input.status !== undefined) await revokeAccountLinks(id);
 
@@ -130,6 +134,8 @@ export async function updateUser(id: string, input: UpdateUserInput) {
 export async function deactivateUser(id: string) {
   await assertKeepsAnAdmin(id);
   await revokeAccountLinks(id);
+  await revokeAllDevices(id);
+  await prisma.companionGmailAccount.deleteMany({ where: { userId: id } });
   return prisma.user.update({
     where: { id },
     data: { status: "INACTIVE" },

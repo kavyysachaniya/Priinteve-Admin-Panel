@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordSchema } from "@/lib/validations/password";
 
 // "My account": every signed-in user (admin, employee or client) can change their own
 // display name and password. Email and role are managed by admins on /users.
@@ -12,10 +13,7 @@ export type AccountNameValues = z.infer<typeof accountNameSchema>;
 export const accountPasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Enter your current password").max(200),
-    newPassword: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .max(100, "Password is too long"),
+    newPassword: passwordSchema,
     confirmPassword: z.string().min(1, "Please confirm the new password"),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {

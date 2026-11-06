@@ -254,7 +254,11 @@ Implemented in `lib/services/projects.ts`; details in [PROJECTS.md](./PROJECTS.m
 ## Other security notes
 
 - **Timing-safe login:** an unknown email still runs a bcrypt comparison against a dummy hash.
-- **Login lockout:** five failed attempts block an email within its company for 5 minutes (`lib/services/login-attempts.ts`). It's kept in the database, so it holds across instances. It's keyed by email, so someone can lock a real user out.
+- **Login lockout:** five attempts block an email within its company for 5 minutes (`lib/services/login-attempts.ts`). Attempts are counted before the password is checked, so parallel guesses can't race it, and it holds across instances. It's keyed by email, so someone can still lock a real user out. There's also a limit per address, per server instance.
+- **Sessions** end 12 hours after sign-in, however much they're used. During a database outage a session keeps its last-known role for at most 15 minutes.
+- **Passwords** need 12 or more characters and at most 72 bytes, because bcrypt ignores anything longer (`lib/validations/password.ts`).
+- **Desktop tokens** end when a password changes or an account is deactivated, and after 90 days unused. Pairing needs the user's password.
+- **Stored Gmail tokens** are removed on deactivation (not revoked at Google) and encrypted against their owner, with `COMPANION_ENCRYPTION_KEY_PREVIOUS` for rotating the key.
 - **Password changes end sessions:** a session from before the latest password change ends at its next 60-second re-check, including the session that made the change, which then signs in again.
 - **Invite and reset links** end when the account's email, password or status changes, and never work on an inactive account.
 - **Sessions belong to a company:** a token only works on the address of the company it signed in to ([COMPANIES.md](./COMPANIES.md)).

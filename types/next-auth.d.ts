@@ -31,6 +31,8 @@ declare module "next-auth/jwt" {
     customerId?: string | null;
     /** The company signed in to. A token only works on that company's address. */
     company?: string;
+    /** Epoch ms of sign-in. Sessions end 12 hours later. */
+    signedInAt?: number;
     /** Epoch ms of the password change this session started after. */
     passwordChangedAt?: number | null;
     /** Epoch ms when role/status were last re-read from the database. */

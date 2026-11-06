@@ -9,6 +9,8 @@ import { logActivity } from "@/lib/services/activity";
 
 const TOKEN_PREFIX = "pcd";
 const MAX_ACTIVE_DEVICES = 10;
+/** A token nobody has used for this long stops working. */
+const UNUSED_TOKEN_MAX_MS = 90 * 24 * 60 * 60 * 1000;
 const TOKEN_PATTERN = /^pcd_([a-z0-9]{10,40})_([A-Za-z0-9_-]{30,80})$/;
 const LAST_SEEN_THROTTLE_MS = 5 * 60 * 1000;
 
@@ -41,6 +43,11 @@ export async function createDevice(userId: string, name: string) {
   return { id: device.id, token };
 }
 
+/** Ends every desktop token. Called when a password changes or an account is deactivated. */
+export async function revokeAllDevices(userId: string) {
+  await prisma.companionDevice.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+}
+
 export async function revokeDevice(userId: string, deviceId: string) {
   const device = await prisma.companionDevice.findFirst({ where: { id: deviceId, userId } });
   if (!device) throw new Error("That device could not be found.");
@@ -57,7 +64,7 @@ export async function revokeDevice(userId: string, deviceId: string) {
 
 /**
  * Resolves a bearer token to its active device and user. Returns null for anything invalid:
- * malformed, unknown, revoked, inactive user, or a role without `companion:use`.
+ * malformed, unknown, revoked, unused for 90 days, inactive user, or a role without `companion:use`.
  */
 export async function authenticateDevice(authorization: string | null): Promise<SessionUser | null> {
   const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
@@ -71,6 +78,7 @@ export async function authenticateDevice(authorization: string | null): Promise<
   // Always run the comparison so timing doesn't reveal whether the device id exists.
   const valid = safeEqual(device?.tokenHash ?? "missing", hashToken(token));
   if (!device || !valid || device.revokedAt) return null;
+  if (Date.now() - (device.lastSeenAt ?? device.createdAt).getTime() > UNUSED_TOKEN_MAX_MS) return null;
   if (device.user.status !== "ACTIVE" || !roleHasPermission(device.user.role, "companion:use")) return null;
 
   if (!device.lastSeenAt || Date.now() - device.lastSeenAt.getTime() > LAST_SEEN_THROTTLE_MS) {
