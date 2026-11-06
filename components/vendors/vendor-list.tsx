@@ -22,7 +22,7 @@ export function VendorList({ vendors }: { vendors: VendorListItem[] }) {
   }
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -49,7 +49,7 @@ export function VendorList({ vendors }: { vendors: VendorListItem[] }) {
               <TableCell>
                 <VendorStatusBadge status={vendor.status} />
               </TableCell>
-              <TableCell className="text-right text-xs font-bold text-rose-600 dark:text-rose-400">
+              <TableCell className="text-right text-xs font-bold text-destructive">
                 {formatCurrency(vendor.totalExpensesPaise)}
               </TableCell>
               <TableCell>

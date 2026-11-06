@@ -19,12 +19,12 @@ export function StatCard({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-lg border bg-card p-4", className)}>
+    <div className={cn("rounded-xl border bg-card p-5", className)}>
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+        <p className="text-label text-muted-foreground">{label}</p>
         {Icon && <Icon className="size-4 text-muted-foreground" strokeWidth={1.75} />}
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight">{value}</p>
+      <p data-slot="money" className="mt-1.5 truncate font-serif text-[1.625rem] leading-tight tracking-[-0.01em] lining-nums tabular-nums" title={value}>{value}</p>
       {changeLabel && (
         <p
           className={cn(

@@ -57,9 +57,9 @@ export function CompanionDevices({ devices, appUrl }: { devices: DeviceView[]; a
   }
 
   return (
-    <div className="rounded-lg border bg-card p-5" id="devices">
+    <div className="rounded-xl border bg-card p-5" id="devices">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold">Your computers</h3>
+        <h3 className="text-section-title">Your computers</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Pair the desktop app: create a device here, then paste its token in the app (tray icon → Open settings) with the
           panel address <span className="font-mono">{appUrl}</span>.

@@ -29,7 +29,7 @@ export function NoteList({
 
   if (notes.length === 0) {
     return (
-      <div className="rounded-lg border bg-card p-8 text-center text-xs text-muted-foreground italic">
+      <div className="rounded-xl border bg-card p-8 text-center text-xs text-muted-foreground italic">
         No notes created yet.
       </div>
     );
@@ -51,7 +51,7 @@ export function NoteList({
         <Card
           key={note.id}
           className={`p-4 flex flex-col justify-between transition-all ${
-            note.pinned ? "border-amber-500/40 bg-amber-500/5 shadow-sm" : "bg-card"
+            note.pinned ? "border-warning/40 bg-warning/5 shadow-xs" : "bg-card"
           }`}
         >
           <div>
@@ -64,7 +64,7 @@ export function NoteList({
                 aria-label={note.pinned ? "Unpin note" : "Pin note"}
                 title={note.pinned ? "Unpin note" : "Pin note"}
                 className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                  note.pinned ? "text-amber-600 bg-amber-500/20" : "text-muted-foreground hover:text-foreground"
+                  note.pinned ? "text-warning bg-warning/20" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 <Pin className="size-4" />
@@ -103,8 +103,8 @@ export function NoteList({
                     return res;
                   }}
                   trigger={
-                    <Button variant="ghost" size="icon" className="size-8 text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/40" aria-label="Delete">
-                      <Trash2 className="size-4 text-red-600 dark:text-red-400" />
+                    <Button variant="ghost" size="icon" className="size-8 text-destructive hover:text-destructive hover:bg-destructive/10 " aria-label="Delete">
+                      <Trash2 className="size-4 text-destructive" />
                     </Button>
                   }
                 />

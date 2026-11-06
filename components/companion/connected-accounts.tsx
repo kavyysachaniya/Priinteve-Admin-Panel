@@ -60,9 +60,9 @@ function ConnectForm({ href, placeholder, buttonLabel, disabled }: { href: strin
 export function GmailAccounts({ accounts, configured }: { accounts: GmailAccountView[]; configured: boolean }) {
   const { pending, run } = useAccountUpdate();
   return (
-    <div className="rounded-lg border bg-card p-5" id="gmail">
+    <div className="rounded-xl border bg-card p-5" id="gmail">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold">Gmail accounts</h3>
+        <h3 className="text-section-title">Gmail accounts</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Read-only access: unread count, yesterday&apos;s important mail and the top emails to look at. Nothing is ever sent
           or changed. Mark an inbox <strong>private</strong> to report counts only.

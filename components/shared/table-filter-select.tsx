@@ -35,7 +35,7 @@ export function TableFilterSelect({
 
   return (
     <Select value={current} onValueChange={handleChange}>
-      <SelectTrigger className="h-9 w-[170px]">
+      <SelectTrigger className="w-[170px]">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

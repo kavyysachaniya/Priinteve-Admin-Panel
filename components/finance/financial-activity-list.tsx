@@ -24,7 +24,7 @@ export function FinancialActivityList({
   }
 
   return (
-    <div className="divide-y rounded-lg border bg-card text-xs">
+    <div className="divide-y rounded-xl border bg-card text-xs">
       {items.map((item) => {
         const isInflow = item.type === "inflow";
         return (
@@ -33,7 +33,7 @@ export function FinancialActivityList({
               <span
                 className={cn(
                   "p-1.5 rounded-full shrink-0",
-                  isInflow ? "bg-emerald-500/15 text-emerald-600" : "bg-rose-500/15 text-rose-600"
+                  isInflow ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
                 )}
               >
                 {isInflow ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
@@ -48,7 +48,7 @@ export function FinancialActivityList({
               </div>
             </div>
             <div className="text-right shrink-0">
-              <p className={cn("font-bold text-sm", isInflow ? "text-emerald-600" : "text-rose-600")}>
+              <p className={cn("font-bold text-sm", isInflow ? "text-success" : "text-destructive")}>
                 {isInflow ? "+" : "-"} {formatCurrency(item.amountPaise)}
               </p>
             </div>

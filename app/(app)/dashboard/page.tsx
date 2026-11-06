@@ -15,9 +15,18 @@ import {
   getDashboardPhase2Data,
 } from "@/lib/services/dashboard";
 import { formatCurrency } from "@/lib/money";
+import { TIMESHEET_TZ } from "@/lib/timesheet";
 
 export const metadata = { title: "Dashboard" };
 export const dynamic = "force-dynamic";
+
+/** Greeting and date in the business time zone, so a server elsewhere doesn't say "Good evening" at 9 am. */
+function greetingFor(now: Date) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TIMESHEET_TZ, hour: "numeric", hourCycle: "h23" }).format(now));
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const date = new Intl.DateTimeFormat("en-IN", { timeZone: TIMESHEET_TZ, weekday: "long", day: "numeric", month: "long" }).format(now);
+  return { greeting, date };
+}
 
 function changeLabel(pct: number | null, suffix = "from last month") {
   if (pct === null) return `New this month`;
@@ -50,79 +59,96 @@ export default async function DashboardPage() {
     redirect("/setup");
   }
 
-  const canUseDesktop = !!sessionUser && roleHasPermission(sessionUser.role, "companion:use");
+  if (!sessionUser) redirect("/login");
+
+  // Money and the company-wide activity log are for people who can open Finance.
+  const canSeeFinance = roleHasPermission(sessionUser.role, "finance:view");
+  const canSeeInvoices = roleHasPermission(sessionUser.role, "invoices:view");
+  const canUseDesktop = roleHasPermission(sessionUser.role, "companion:use");
   const [summary, series, activity, attention, transactions, phase2Data, installer] = await Promise.all([
-    getSummaryCards(),
-    getRevenueExpenseSeries("30d"),
-    getRecentActivity(8),
-    getNeedsAttention(),
-    getRecentTransactions(8),
-    getDashboardPhase2Data(),
+    canSeeFinance ? getSummaryCards() : null,
+    canSeeFinance ? getRevenueExpenseSeries("30d") : null,
+    canSeeFinance ? getRecentActivity(8) : null,
+    canSeeInvoices ? getNeedsAttention() : null,
+    canSeeFinance ? getRecentTransactions(8) : null,
+    getDashboardPhase2Data(sessionUser),
     canUseDesktop ? getInstallerInfo() : Promise.resolve(null),
   ]);
 
+  const today = greetingFor(new Date());
+
   return (
-    <div className="space-y-6">
-      <PageHeader title="Dashboard" description="Your business operations, finances, and daily priorities at a glance." />
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow={today.date}
+        title={`${today.greeting}, ${sessionUser.name?.split(" ")[0] || "there"}`}
+        description="Your follow-ups, money and work for today."
+      />
 
       {installer && <DesktopAppCard version={installer.version} sizeBytes={installer.size} />}
 
       {/* Financial Stat Cards */}
+      {summary && (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Total Revenue"
+          label="Revenue this month"
           value={formatCurrency(summary.revenuePaise)}
           changeLabel={changeLabel(summary.revenueChange.pct)}
           changeDirection={summary.revenueChange.direction}
           icon={IndianRupee}
         />
         <StatCard
-          label="Total Expenses"
+          label="Expenses this month"
           value={formatCurrency(summary.expensesPaise)}
           changeLabel={changeLabel(summary.expensesChange.pct)}
           changeDirection={summary.expensesChange.direction}
           icon={TrendingDown}
         />
         <StatCard
-          label="Net Profit"
+          label="Net profit"
           value={formatCurrency(summary.netProfitPaise)}
           changeLabel={changeLabel(summary.netProfitChange.pct)}
           changeDirection={summary.netProfitChange.direction}
           icon={TrendingUp}
         />
         <StatCard
-          label="Outstanding Payments"
+          label="Outstanding"
           value={formatCurrency(summary.outstandingPaise)}
           changeLabel="Across all unpaid invoices"
           changeDirection="neutral"
           icon={Wallet}
         />
       </div>
+      )}
 
-      {sessionUser && <WeeklyCompletedSection user={sessionUser} />}
+      <WeeklyCompletedSection user={sessionUser} />
 
       {/* Phase 2 Operational Highlights */}
       <OperationalWidgets {...phase2Data} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <RevenueChart initialData={series} />
-        </div>
-        <NeedsAttention {...attention} />
+        {series && (
+          <div className="lg:col-span-2">
+            <RevenueChart initialData={series} />
+          </div>
+        )}
+        {attention && <NeedsAttention {...attention} />}
       </div>
 
+      {transactions && activity && (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <h3 className="mb-3 text-sm font-semibold">Recent Activity & Transactions</h3>
+          <h3 className="mb-3 text-section-title">Recent transactions</h3>
           <RecentTransactions transactions={transactions} />
         </div>
         <div>
-          <h3 className="mb-3 text-sm font-semibold">System Activity Timeline</h3>
-          <div className="rounded-lg border bg-card p-5">
+          <h3 className="mb-3 text-section-title">Activity</h3>
+          <div className="rounded-xl border bg-card p-5">
             <ActivityTimeline items={activity} />
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

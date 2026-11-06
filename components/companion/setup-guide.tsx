@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 type StepState = "done" | "todo" | "blocked";
 
 function StateIcon({ state }: { state: StepState }) {
-  if (state === "done") return <CheckCircle2 className="size-5 shrink-0 text-green-600 dark:text-green-400" aria-label="Done" />;
-  if (state === "blocked") return <CircleAlert className="size-5 shrink-0 text-amber-600 dark:text-amber-400" aria-label="Waiting on an admin" />;
+  if (state === "done") return <CheckCircle2 className="size-5 shrink-0 text-success" aria-label="Done" />;
+  if (state === "blocked") return <CircleAlert className="size-5 shrink-0 text-warning" aria-label="Waiting on an admin" />;
   return <Circle className="size-5 shrink-0 text-muted-foreground" aria-label="To do" />;
 }
 
@@ -83,7 +83,7 @@ export function SetupGuide(props: SetupGuideProps) {
   const firstOpen = teamSteps.findIndex((s) => s !== "done");
 
   return (
-    <section className="rounded-lg border bg-card p-5" aria-labelledby="setup-guide-title">
+    <section className="rounded-xl border bg-card p-5" aria-labelledby="setup-guide-title">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 id="setup-guide-title" className="text-sm font-semibold">
@@ -185,10 +185,10 @@ export function SetupGuide(props: SetupGuideProps) {
         <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
           <li>The briefing appears about 6 seconds after you sign in to Windows, once a day.</li>
           <li>
-            Marks: <strong className="text-green-600 dark:text-green-400">✓</strong> healthy,{" "}
-            <strong className="text-amber-600 dark:text-amber-400">!</strong> needs a look,{" "}
-            <strong className="text-red-600 dark:text-red-400">✕</strong> down or broken,{" "}
-            <strong className="text-blue-600 dark:text-blue-400">○</strong> to do. Click any item to open it.
+            Marks: <strong className="text-success">✓</strong> healthy,{" "}
+            <strong className="text-warning">!</strong> needs a look,{" "}
+            <strong className="text-destructive">✕</strong> down or broken,{" "}
+            <strong className="text-chart-2">○</strong> to do. Click any item to open it.
           </li>
           <li>
             <strong>Got it</strong> closes it, <strong>Remind me in 30 min</strong> brings it back later, and ⟳ fetches fresh

@@ -39,8 +39,8 @@ export default async function JournalDetailPage(props: { params: Promise<{ id: s
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Info Card */}
-        <div className="md:col-span-1 rounded-lg border bg-card p-5 space-y-4 text-xs">
-          <h3 className="text-sm font-semibold border-b pb-2">Entry Information</h3>
+        <div className="md:col-span-1 rounded-xl border bg-card p-5 space-y-4 text-xs">
+          <h3 className="text-section-title border-b pb-2">Entry Information</h3>
           <div className="space-y-2">
             <div>
               <span className="text-muted-foreground block">Journal Number</span>
@@ -64,10 +64,10 @@ export default async function JournalDetailPage(props: { params: Promise<{ id: s
               <span className="text-muted-foreground block">Status</span>
               <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-semibold text-[10px] mt-0.5 ${
                 entry.status === "POSTED"
-                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20"
+                  ? "bg-success/10 text-success ring-1 ring-inset ring-success/20"
                   : entry.status === "DRAFT"
-                  ? "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20"
-                  : "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20"
+                  ? "bg-warning/10 text-warning ring-1 ring-inset ring-warning/20"
+                  : "bg-destructive/10 text-destructive ring-1 ring-inset ring-destructive/20"
               }`}>
                 {entry.status}
               </span>
@@ -79,7 +79,7 @@ export default async function JournalDetailPage(props: { params: Promise<{ id: s
 
             {/* Reversal References */}
             {entry.reversalFor && (
-              <div className="rounded p-2.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 text-amber-800 dark:text-amber-400">
+              <div className="rounded p-2.5 bg-warning/10 border border-warning/30 text-warning">
                 <span className="block font-bold">This is a Reversal Entry</span>
                 Reverses original journal{" "}
                 <Link href={`/accounting/journal/${entry.reversalFor.id}`} className="underline font-semibold font-mono">
@@ -88,7 +88,7 @@ export default async function JournalDetailPage(props: { params: Promise<{ id: s
               </div>
             )}
             {entry.reversedBy && (
-              <div className="rounded p-2.5 bg-red-50 dark:bg-red-950/20 border border-red-200 text-red-800 dark:text-red-400">
+              <div className="rounded p-2.5 bg-destructive/10 border border-destructive/30 text-destructive">
                 <span className="block font-bold">This Entry was Reversed</span>
                 Corrected in journal{" "}
                 <Link href={`/accounting/journal/${entry.reversedBy.id}`} className="underline font-semibold font-mono">
@@ -100,9 +100,9 @@ export default async function JournalDetailPage(props: { params: Promise<{ id: s
         </div>
 
         {/* Lines Card */}
-        <div className="md:col-span-2 rounded-lg border bg-card p-5 space-y-4">
+        <div className="md:col-span-2 rounded-xl border bg-card p-5 space-y-4">
           <div className="border-b pb-2 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Journal Lines</h3>
+            <h3 className="text-section-title">Journal Lines</h3>
             <span className="text-xs text-muted-foreground font-mono">
               Total: {formatCurrency(entry.totalDebit)}
             </span>

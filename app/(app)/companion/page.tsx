@@ -86,7 +86,7 @@ export default async function CompanionPage({ searchParams }: PageProps<"/compan
           role="status"
           className={
             noticeInfo.tone === "ok"
-              ? "rounded-md border border-green-600/30 bg-green-600/10 px-4 py-3 text-sm text-green-700 dark:text-green-400"
+              ? "rounded-md border border-success/30 bg-success/10 px-4 py-3 text-sm text-success"
               : "rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           }
         >

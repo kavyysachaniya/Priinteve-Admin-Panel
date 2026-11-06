@@ -42,18 +42,18 @@ export default async function ReceivablesPage() {
           </p>
           <p className="text-lg font-bold text-foreground">{formatCurrency(totalReceivables)}</p>
         </Card>
-        <Card className="p-4 space-y-1 border-amber-255/20 bg-amber-500/5">
-          <p className="text-xs text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
+        <Card className="p-4 space-y-1 border-warning/20 bg-warning/5">
+          <p className="text-xs text-warning flex items-center gap-1.5">
             <AlertTriangle className="size-3.5" />
             Overdue Balance
           </p>
-          <p className="text-lg font-bold text-amber-600 dark:text-amber-400">
+          <p className="text-lg font-bold text-warning">
             {formatCurrency(totalOverdue)}
           </p>
         </Card>
         <Card className="p-4 space-y-1">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <CheckCircle2 className="size-3.5 text-emerald-500" />
+            <CheckCircle2 className="size-3.5 text-success" />
             Active Customer Accounts
           </p>
           <p className="text-lg font-bold text-foreground">{receivables.length}</p>
@@ -63,16 +63,16 @@ export default async function ReceivablesPage() {
       {/* Customer Summaries */}
       <div className="space-y-6">
         {receivables.length === 0 ? (
-          <div className="rounded-lg border bg-card p-6 text-center text-xs text-muted-foreground italic">
+          <div className="rounded-xl border bg-card p-6 text-center text-xs text-muted-foreground italic">
             No outstanding customer accounts receivable.
           </div>
         ) : (
           receivables.map((customer) => (
-            <div key={customer.customerId} className="rounded-lg border bg-card overflow-hidden">
+            <div key={customer.customerId} className="rounded-xl border bg-card overflow-hidden">
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b px-5 py-3.5 bg-muted/20 gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">
+                  <h3 className="text-section-title text-foreground">
                     <Link href={`/customers/${customer.customerId}`} className="hover:underline text-primary">
                       {customer.customerName}
                     </Link>
@@ -86,7 +86,7 @@ export default async function ReceivablesPage() {
                   </div>
                   <div className="text-right">
                     <span className="text-muted-foreground block text-[10px] font-sans">Total Paid</span>
-                    <span className="font-semibold text-emerald-600">{formatCurrency(customer.paidPaise)}</span>
+                    <span className="font-semibold text-success">{formatCurrency(customer.paidPaise)}</span>
                   </div>
                   <div className="text-right">
                     <span className="text-muted-foreground block text-[10px] font-sans">Outstanding</span>
@@ -118,11 +118,11 @@ export default async function ReceivablesPage() {
                       <TableCell className="text-xs">{formatDate(item.invoiceDate)}</TableCell>
                       <TableCell className="text-xs">{formatDate(item.dueDate)}</TableCell>
                       <TableCell className="text-right text-xs font-medium">{formatCurrency(item.totalPaise)}</TableCell>
-                      <TableCell className="text-right text-xs text-emerald-600 font-medium">{formatCurrency(item.paidPaise)}</TableCell>
+                      <TableCell className="text-right text-xs text-success font-medium">{formatCurrency(item.paidPaise)}</TableCell>
                       <TableCell className="text-right text-xs font-bold text-foreground">{formatCurrency(item.outstandingPaise)}</TableCell>
                       <TableCell className="text-center text-xs font-mono">
                         {item.daysOverdue > 0 ? (
-                          <span className="text-red-500 font-bold">{item.daysOverdue} days</span>
+                          <span className="text-destructive font-bold">{item.daysOverdue} days</span>
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
@@ -130,8 +130,8 @@ export default async function ReceivablesPage() {
                       <TableCell className="text-center">
                         <span className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                           item.status === "OVERDUE"
-                            ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-                            : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
+                            ? "bg-destructive/10 text-destructive "
+                            : "bg-success/10 text-success "
                         }`}>
                           {item.status}
                         </span>

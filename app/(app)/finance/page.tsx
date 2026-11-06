@@ -109,7 +109,7 @@ export default async function FinancePage() {
           </div>
           <p className="text-lg font-bold text-foreground">{formatCurrency(totalReceivables)}</p>
           {overdueInvoicesCount > 0 && (
-            <p className="flex items-center gap-1 text-[10px] text-red-500 font-semibold">
+            <p className="flex items-center gap-1 text-[10px] text-destructive font-semibold">
               <AlertTriangle className="size-3" />
               {formatCurrency(overdueAmount)} is overdue across {overdueInvoicesCount} invoices
             </p>
@@ -142,7 +142,7 @@ export default async function FinancePage() {
               Tax Summary
             </Link>
           </div>
-          <p className={`text-lg font-bold ${gstReport.netGstPayablePaise >= 0 ? "text-red-500" : "text-emerald-600 dark:text-emerald-400"}`}>
+          <p className={`text-lg font-bold ${gstReport.netGstPayablePaise >= 0 ? "text-destructive" : "text-success"}`}>
             {formatCurrency(Math.abs(gstReport.netGstPayablePaise))}
           </p>
           <p className="text-[10px] text-muted-foreground">
@@ -154,9 +154,9 @@ export default async function FinancePage() {
       {/* Cash & Bank balances list and quick ledger references */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Cash & Bank Balances */}
-        <div className="rounded-lg border bg-card p-5 space-y-4 lg:col-span-2">
+        <div className="rounded-xl border bg-card p-5 space-y-4 lg:col-span-2">
           <div className="flex justify-between items-center border-b pb-2">
-            <h3 className="text-sm font-semibold text-foreground">Cash & Bank Accounts</h3>
+            <h3 className="text-section-title text-foreground">Cash & Bank Accounts</h3>
             <Link href="/accounts/cash-bank" className="text-xs text-primary hover:underline font-semibold">
               Manage Accounts
             </Link>
@@ -166,8 +166,8 @@ export default async function FinancePage() {
               <TableRow>
                 <TableHead>Account</TableHead>
                 <TableHead className="text-right">Opening Balance</TableHead>
-                <TableHead className="text-right text-emerald-600">Inflows</TableHead>
-                <TableHead className="text-right text-red-500">Outflows</TableHead>
+                <TableHead className="text-right text-success">Inflows</TableHead>
+                <TableHead className="text-right text-destructive">Outflows</TableHead>
                 <TableHead className="text-right font-bold">Current Balance</TableHead>
               </TableRow>
             </TableHeader>
@@ -178,10 +178,10 @@ export default async function FinancePage() {
                   <TableCell className="text-right text-xs text-muted-foreground">
                     {formatCurrency(acc.openingBalancePaise)}
                   </TableCell>
-                  <TableCell className="text-right text-xs text-emerald-600">
+                  <TableCell className="text-right text-xs text-success">
                     {acc.totalInflowPaise > 0 ? `+${formatCurrency(acc.totalInflowPaise)}` : "—"}
                   </TableCell>
-                  <TableCell className="text-right text-xs text-red-500">
+                  <TableCell className="text-right text-xs text-destructive">
                     {acc.totalOutflowPaise > 0 ? `-${formatCurrency(acc.totalOutflowPaise)}` : "—"}
                   </TableCell>
                   <TableCell className="text-right text-xs font-bold text-foreground">
@@ -194,9 +194,9 @@ export default async function FinancePage() {
         </div>
 
         {/* Quick Insights & Shortcuts */}
-        <div className="rounded-lg border bg-card p-5 space-y-4">
+        <div className="rounded-xl border bg-card p-5 space-y-4">
           <div className="border-b pb-2">
-            <h3 className="text-sm font-semibold text-foreground">Accounting Adjustments</h3>
+            <h3 className="text-section-title text-foreground">Accounting Adjustments</h3>
           </div>
           <div className="flex flex-col gap-2">
             <Button asChild variant="outline" size="sm" className="w-full justify-start text-xs">

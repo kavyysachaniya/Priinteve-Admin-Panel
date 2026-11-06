@@ -45,11 +45,11 @@ export function SidebarNav({
     .filter((section) => section.items.length > 0);
 
   return (
-    <nav className="flex flex-1 flex-col gap-3.5 overflow-y-auto no-scrollbar px-3 py-3">
+    <nav className="flex flex-1 flex-col gap-4 overflow-y-auto no-scrollbar px-3 py-2">
       {filteredSections.map((section, i) => (
         <div key={section.label ?? `section-${i}`} className="flex flex-col gap-0.5">
           {section.label && !collapsed ? (
-            <p className="px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/60 select-none">
+            <p className="px-2.5 pb-1.5 text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase select-none">
               {section.label}
             </p>
           ) : null}
@@ -63,19 +63,19 @@ export function SidebarNav({
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-150 ease-in-out",
+                  "group relative flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[0.84rem] transition-colors duration-150",
                   collapsed && "justify-center px-0 py-2",
                   active
-                    ? "bg-sidebar-primary/12 text-sidebar-primary dark:bg-white/10 dark:text-white font-semibold shadow-xs"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                    ? "bg-background font-medium text-foreground shadow-xs ring-1 ring-sidebar-border dark:bg-sidebar-accent"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 )}
               >
                 <Icon
                   className={cn(
                     "size-[18px] shrink-0 transition-colors",
                     active
-                      ? "text-sidebar-primary dark:text-white"
-                      : "text-sidebar-foreground/70 group-hover:text-sidebar-accent-foreground"
+                      ? "text-sidebar-primary"
+                      : "text-muted-foreground group-hover:text-sidebar-accent-foreground"
                   )}
                   strokeWidth={1.75}
                   aria-hidden="true"

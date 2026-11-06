@@ -10,7 +10,7 @@ export default function Loading() {
         </div>
         <Skeleton className="h-9 w-32" />
       </div>
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card">
         <div className="border-b p-4">
           <Skeleton className="h-9 w-64" />
         </div>

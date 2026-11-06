@@ -44,7 +44,7 @@ export default async function ProductsPage(props: {
         }
       />
 
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <TableToolbar placeholder="Search by name, SKU, description…">
             <TableFilterSelect

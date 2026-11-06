@@ -21,8 +21,8 @@ export function NeedsAttention({
   ].filter((g) => g.items.length > 0);
 
   return (
-    <div className="rounded-lg border bg-card p-5">
-      <h3 className="mb-4 text-sm font-semibold">Needs Attention</h3>
+    <div className="rounded-xl border bg-card p-5">
+      <h3 className="mb-4 text-section-title">Needs Attention</h3>
       {groups.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <CheckCircle2 className="mb-2 size-6 text-success" strokeWidth={1.5} />

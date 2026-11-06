@@ -105,8 +105,8 @@ export function QuotationActions({
           </Button>
           <ConfirmDialog
             trigger={
-              <Button variant="outline" className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-900/50 dark:hover:bg-red-950/30" disabled={pending}>
-                <XCircle className="size-4 text-red-600 dark:text-red-400 mr-1.5" /> Mark as Rejected
+              <Button variant="outline" className="text-destructive border-destructive/30 hover:bg-destructive/10 " disabled={pending}>
+                <XCircle className="size-4 text-destructive mr-1.5" /> Mark as Rejected
               </Button>
             }
             title="Mark as Rejected?"
@@ -137,10 +137,10 @@ export function QuotationActions({
           trigger={
             <Button
               variant="ghost"
-              className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/40"
+              className="text-destructive hover:text-destructive hover:bg-destructive/10 "
               disabled={pending}
             >
-              <Trash2 className="size-4 text-red-600 dark:text-red-400 mr-1.5" /> Delete
+              <Trash2 className="size-4 text-destructive mr-1.5" /> Delete
             </Button>
           }
           title="Delete this quotation?"

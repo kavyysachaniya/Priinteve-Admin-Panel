@@ -22,7 +22,7 @@ export function MonthlyRevenueChart({ data }: { data: { label: string; revenuePa
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               return (
-                <div className="rounded-md border bg-popover px-3 py-2 text-xs shadow-md">
+                <div className="rounded-md border bg-popover px-3 py-2 text-xs shadow-popover">
                   <p className="mb-1 font-medium text-popover-foreground">{label}</p>
                   <p className="text-popover-foreground/80">{formatCurrency(Number(payload[0].value))}</p>
                 </div>

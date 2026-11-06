@@ -4,7 +4,7 @@ A Windows tray app with two jobs:
 - **Time tracker.** Start, pause, resume and stop task timers that live on the panel's server. It keeps working offline and survives restarts and crashes. While a timer is open it **won't let Windows shut down or restart** until the timer is stopped.
 - **Daily briefing.** Website health, Slack errors, Gmail across several accounts, and the day's tasks.
 
-Each person configures it on the panel's **Planner → Companion** page. The panel runs every check and stores every timestamp on the server; the app journals actions, sends them, and shows the result.
+Each person configures it on the panel's **Admin → Desktop app** page (`/companion`). The panel runs every check and stores every timestamp on the server; the app journals actions, sends them, and shows the result.
 
 > [!TIP]
 > **The Companion page has a short setup guide for team members** (install, pair, personalise, connect Gmail) with live ticks. The one-time server setup (Slack, Google, S3, environment variables) is in this document, under [Setup for the admin](#setup-for-the-admin).

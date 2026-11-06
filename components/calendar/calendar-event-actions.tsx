@@ -52,7 +52,7 @@ export function CalendarEventActions({
           <Button
             variant="ghost"
             size="sm"
-            className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:text-rose-300 dark:hover:bg-rose-950/40"
+            className="text-destructive hover:text-destructive hover:bg-destructive/10 "
           >
             <Trash2 className="size-3.5" /> Delete
           </Button>

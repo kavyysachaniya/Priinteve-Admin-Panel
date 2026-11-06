@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
+import { requireAuth } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
 import { Pencil, FileText, ReceiptText, Mail, Phone, MapPin, Building2, ShoppingBag, CheckSquare, StickyNote, UserCheck } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
@@ -26,7 +27,7 @@ export const metadata = { title: "Customer Details" };
 
 export default async function CustomerDetailPage({ params }: PageProps<"/customers/[id]">) {
   const { id } = await params;
-  const data = await getCustomerWithFinancials(id);
+  const data = await getCustomerWithFinancials(id, await requireAuth());
   if (!data) notFound();
 
   const { customer, financials, activity } = data;
@@ -109,8 +110,8 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
         </TabsList>
 
         <TabsContent value="overview" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border bg-card p-5">
-            <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
+          <div className="rounded-xl border bg-card p-5">
+            <h3 className="mb-3 flex items-center gap-1.5 text-section-title">
               <Building2 className="size-4" /> Business Details
             </h3>
             <dl className="space-y-2.5 text-sm">
@@ -121,8 +122,8 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
               <Row label="Tags" value={customer.tags ?? "—"} />
             </dl>
           </div>
-          <div className="rounded-lg border bg-card p-5">
-            <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
+          <div className="rounded-xl border bg-card p-5">
+            <h3 className="mb-3 flex items-center gap-1.5 text-section-title">
               <MapPin className="size-4" /> Address
             </h3>
             <dl className="space-y-2.5 text-sm">
@@ -133,8 +134,8 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
             </dl>
           </div>
           {customer.notes && (
-            <div className="rounded-lg border bg-card p-5 lg:col-span-2">
-              <h3 className="mb-2 text-sm font-semibold">Notes</h3>
+            <div className="rounded-xl border bg-card p-5 lg:col-span-2">
+              <h3 className="mb-2 text-section-title">Notes</h3>
               <p className="whitespace-pre-wrap text-sm text-muted-foreground">{customer.notes}</p>
             </div>
           )}
@@ -144,7 +145,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.orders.length === 0 ? (
             <EmptyState title="No orders yet" description="Create the first order for this customer." />
           ) : (
-            <div className="rounded-lg border bg-card">
+            <div className="rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -179,7 +180,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.quotations.length === 0 ? (
             <EmptyState title="No quotations yet" description="Create the first quotation for this customer." />
           ) : (
-            <div className="rounded-lg border bg-card">
+            <div className="rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -214,7 +215,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.invoices.length === 0 ? (
             <EmptyState title="No invoices yet" description="Create the first invoice for this customer." />
           ) : (
-            <div className="rounded-lg border bg-card">
+            <div className="rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -253,7 +254,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.payments.length === 0 ? (
             <EmptyState title="No payments yet" description="Payments recorded against this customer's invoices will appear here." />
           ) : (
-            <div className="rounded-lg border bg-card">
+            <div className="rounded-xl border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -288,7 +289,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
           {customer.tasks.length === 0 ? (
             <EmptyState title="No tasks yet" description="Create a task related to this customer." />
           ) : (
-            <div className="rounded-lg border bg-card p-4 space-y-2 text-xs">
+            <div className="rounded-xl border bg-card p-4 space-y-2 text-xs">
               {customer.tasks.map((task) => (
                 <div key={task.id} className="flex items-center justify-between p-2 rounded border">
                   <Link href={`/tasks/${task.id}`} className="font-semibold hover:underline">
@@ -319,7 +320,7 @@ export default async function CustomerDetailPage({ params }: PageProps<"/custome
         </TabsContent>
 
         <TabsContent value="activity">
-          <div className="max-w-xl rounded-lg border bg-card p-5">
+          <div className="max-w-xl rounded-xl border bg-card p-5">
             <ActivityTimeline items={activity} />
           </div>
         </TabsContent>

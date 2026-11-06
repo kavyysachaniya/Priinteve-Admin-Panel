@@ -45,7 +45,7 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
       </div>
 
       {/* Date Filters Form */}
-      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card print:hidden">
+      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card print:hidden">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">Range Preset</label>
           <select
@@ -94,10 +94,10 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
       </form>
 
       {/* Report Document */}
-      <div id="report-container" className="rounded-lg border bg-card p-8 space-y-6 bg-white dark:bg-zinc-950 font-sans">
+      <div id="report-container" className="rounded-xl border bg-card p-8 space-y-6 bg-white font-sans">
         {/* Header */}
         <div className="text-center border-b pb-6 space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground"><CompanyName /></h2>
+          <h2 className="font-serif text-[1.75rem] leading-tight text-foreground"><CompanyName /></h2>
           <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground">
             Cash Flow Statement
           </h3>
@@ -115,16 +115,16 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
             </span>
             <span className="text-base font-bold text-foreground">{formatCurrency(report.openingCashPaise)}</span>
           </div>
-          <div className="border rounded p-4 text-emerald-600 dark:text-emerald-400">
+          <div className="border rounded p-4 text-success">
             <span className="text-[10px] font-sans text-muted-foreground block uppercase flex items-center justify-center gap-1">
-              <ArrowUpRight className="size-3 text-emerald-500" />
+              <ArrowUpRight className="size-3 text-success" />
               Total Inflows
             </span>
             <span className="text-base font-bold">{formatCurrency(report.operatingInflowPaise)}</span>
           </div>
-          <div className="border rounded p-4 text-red-500">
+          <div className="border rounded p-4 text-destructive">
             <span className="text-[10px] font-sans text-muted-foreground block uppercase flex items-center justify-center gap-1">
-              <ArrowDownRight className="size-3 text-red-500" />
+              <ArrowDownRight className="size-3 text-destructive" />
               Total Outflows
             </span>
             <span className="text-base font-bold">{formatCurrency(report.operatingOutflowPaise)}</span>
@@ -142,7 +142,7 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs font-sans">
           {/* INFLOWS */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-emerald-700 uppercase border-b pb-1">CASH INFLOWS</h4>
+            <h4 className="text-xs font-bold text-success uppercase border-b pb-1">CASH INFLOWS</h4>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -163,15 +163,15 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
                     <TableRow key={idx}>
                       <TableCell className="text-xs">{formatDate(inf.date)}</TableCell>
                       <TableCell className="text-xs font-medium text-foreground">{inf.description}</TableCell>
-                      <TableCell className="text-right text-xs font-mono font-medium text-emerald-600">
+                      <TableCell className="text-right text-xs font-mono font-medium text-success">
                         {formatCurrency(inf.amountPaise)}
                       </TableCell>
                     </TableRow>
                   ))
                 )}
-                <TableRow className="bg-emerald-50/50 dark:bg-emerald-950/10 font-bold border-t">
+                <TableRow className="bg-success/50 font-bold border-t">
                   <TableCell colSpan={2} className="text-xs uppercase">Total Cash Receipts</TableCell>
-                  <TableCell className="text-right text-xs font-mono text-emerald-600">{formatCurrency(report.operatingInflowPaise)}</TableCell>
+                  <TableCell className="text-right text-xs font-mono text-success">{formatCurrency(report.operatingInflowPaise)}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -179,7 +179,7 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
 
           {/* OUTFLOWS */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-red-700 uppercase border-b pb-1">CASH OUTFLOWS</h4>
+            <h4 className="text-xs font-bold text-destructive uppercase border-b pb-1">CASH OUTFLOWS</h4>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -200,15 +200,15 @@ export default async function CashFlowPage(props: { searchParams: Promise<Search
                     <TableRow key={idx}>
                       <TableCell className="text-xs">{formatDate(out.date)}</TableCell>
                       <TableCell className="text-xs font-medium text-foreground">{out.description}</TableCell>
-                      <TableCell className="text-right text-xs font-mono font-medium text-red-500">
+                      <TableCell className="text-right text-xs font-mono font-medium text-destructive">
                         {formatCurrency(out.amountPaise)}
                       </TableCell>
                     </TableRow>
                   ))
                 )}
-                <TableRow className="bg-red-50/50 dark:bg-red-950/10 font-bold border-t">
+                <TableRow className="bg-destructive/50 font-bold border-t">
                   <TableCell colSpan={2} className="text-xs uppercase">Total Cash Payments</TableCell>
-                  <TableCell className="text-right text-xs font-mono text-red-500">{formatCurrency(report.operatingOutflowPaise)}</TableCell>
+                  <TableCell className="text-right text-xs font-mono text-destructive">{formatCurrency(report.operatingOutflowPaise)}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>

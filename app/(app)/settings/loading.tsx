@@ -7,7 +7,7 @@ export default function Loading() {
         <Skeleton className="h-7 w-32" />
         <Skeleton className="mt-2 h-4 w-72" />
       </div>
-      <div className="rounded-lg border bg-card p-5 space-y-4">
+      <div className="rounded-xl border bg-card p-5 space-y-4">
         {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton key={i} className="h-9 w-full" />
         ))}

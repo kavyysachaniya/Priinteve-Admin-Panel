@@ -34,7 +34,7 @@ export default async function PayablesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="p-4 space-y-1">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <ArrowDownRight className="size-3.5 text-red-500" />
+            <ArrowDownRight className="size-3.5 text-destructive" />
             Total Outstanding Payables
           </p>
           <p className="text-lg font-bold text-foreground">{formatCurrency(totalPayables)}</p>
@@ -51,16 +51,16 @@ export default async function PayablesPage() {
       {/* Vendor Summaries */}
       <div className="space-y-6">
         {payables.length === 0 ? (
-          <div className="rounded-lg border bg-card p-6 text-center text-xs text-muted-foreground italic">
+          <div className="rounded-xl border bg-card p-6 text-center text-xs text-muted-foreground italic">
             No outstanding vendor payables.
           </div>
         ) : (
           payables.map((vendor) => (
-            <div key={vendor.vendorId} className="rounded-lg border bg-card overflow-hidden">
+            <div key={vendor.vendorId} className="rounded-xl border bg-card overflow-hidden">
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b px-5 py-3.5 bg-muted/20 gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">
+                  <h3 className="text-section-title text-foreground">
                     <Link href={`/vendors/${vendor.vendorId}`} className="hover:underline text-primary">
                       {vendor.vendorName}
                     </Link>
@@ -96,7 +96,7 @@ export default async function PayablesPage() {
                       <TableCell className="text-xs max-w-sm truncate">{item.description}</TableCell>
                       <TableCell className="text-right text-xs font-bold text-foreground">{formatCurrency(item.outstandingPaise)}</TableCell>
                       <TableCell className="text-center">
-                        <span className="inline-flex items-center justify-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                        <span className="inline-flex items-center justify-center rounded-full bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning ">
                           {item.status}
                         </span>
                       </TableCell>

@@ -124,7 +124,7 @@ export function TaskWorkspace({
             )}
             {state === "saved" && (
               <>
-                <CheckCircle2 className="size-3.5 text-green-600" /> Saved
+                <CheckCircle2 className="size-3.5 text-success" /> Saved
               </>
             )}
             {state === "error" && <span className="text-destructive">Not saved</span>}

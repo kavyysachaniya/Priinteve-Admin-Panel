@@ -32,9 +32,9 @@ export function TeamPolicyForm({ defaultValues }: { defaultValues: CompanionTeam
   }
 
   return (
-    <div className="rounded-lg border bg-card p-5">
+    <div className="rounded-xl border bg-card p-5">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold">Team access</h3>
+        <h3 className="text-section-title">Team access</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Choose which sections employees can use in their own companion. Admins always have every section; tasks and the
           checklist are always on.

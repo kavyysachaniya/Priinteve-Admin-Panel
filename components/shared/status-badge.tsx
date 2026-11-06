@@ -19,11 +19,11 @@ import type {
 
 const toneClasses = {
   neutral: "bg-muted text-muted-foreground border-transparent",
-  info: "bg-primary/10 text-primary border-transparent",
+  info: "bg-chart-2/15 text-chart-2 border-transparent",
   success: "bg-success/15 text-success border-transparent",
   warning: "bg-warning/15 text-warning border-transparent",
   destructive: "bg-destructive/15 text-destructive border-transparent",
-  purple: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-transparent",
+  purple: "bg-chart-5/15 text-chart-5 border-transparent",
 } as const;
 
 type Tone = keyof typeof toneClasses;
@@ -32,7 +32,7 @@ function Badge({ tone, label }: { tone: Tone; label: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         toneClasses[tone]
       )}
     >
@@ -245,18 +245,18 @@ export function TimerStatusBadge({ status }: { status: "IDLE" | "RUNNING" | "PAU
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         toneClasses[cfg.tone]
       )}
     >
       {status === "RUNNING" && (
         <span className="relative flex h-2 w-2 mr-1.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
         </span>
       )}
       {status === "PAUSED" && (
-        <span className="inline-block size-2 rounded-full bg-amber-500 mr-1.5" />
+        <span className="inline-block size-2 rounded-full bg-warning mr-1.5" />
       )}
       {cfg.label}
     </span>

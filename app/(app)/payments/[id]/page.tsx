@@ -26,8 +26,8 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-lg border bg-card p-5">
-          <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="mb-3 flex items-center gap-1.5 text-section-title">
             <UserRound className="size-4" /> Customer
           </h3>
           <Link href={`/customers/${payment.customer.id}`} className="font-medium text-primary hover:underline">
@@ -36,8 +36,8 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
           <p className="mt-1 text-sm text-muted-foreground">{payment.customer.phone}</p>
         </div>
 
-        <div className="rounded-lg border bg-card p-5">
-          <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="mb-3 flex items-center gap-1.5 text-section-title">
             <ReceiptText className="size-4" /> Invoice
           </h3>
           <Link href={`/invoices/${payment.invoice.id}`} className="font-medium text-primary hover:underline">
@@ -46,8 +46,8 @@ export default async function PaymentDetailPage({ params }: PageProps<"/payments
           <p className="mt-1 text-sm text-muted-foreground">Total {formatCurrency(payment.invoice.totalPaise)}</p>
         </div>
 
-        <div className="rounded-lg border bg-card p-5 sm:col-span-2">
-          <h3 className="mb-3 text-sm font-semibold">Payment Details</h3>
+        <div className="rounded-xl border bg-card p-5 sm:col-span-2">
+          <h3 className="mb-3 text-section-title">Payment Details</h3>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <Row label="Payment Date" value={formatDate(payment.paymentDate)} />
             <Row label="Amount" value={formatCurrency(payment.amountPaise)} />

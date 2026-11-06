@@ -37,7 +37,7 @@ export function TaskList({ tasks }: { tasks: TaskListItem[] }) {
   };
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

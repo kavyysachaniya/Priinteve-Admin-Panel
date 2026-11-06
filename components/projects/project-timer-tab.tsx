@@ -390,10 +390,10 @@ export function ProjectTimerTab({
 
             <Card>
               <CardContent className="p-4 flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <div className="p-2.5 rounded-lg bg-success/10 text-success">
                   <span className="relative flex size-3">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex size-3 rounded-full bg-emerald-500" />
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+                    <span className="relative inline-flex size-3 rounded-full bg-success" />
                   </span>
                 </div>
                 <div>
@@ -416,7 +416,7 @@ export function ProjectTimerTab({
 
             <Card className="sm:col-span-2 lg:col-span-1">
               <CardContent className="p-4 flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <div className="p-2.5 rounded-lg bg-chart-2/10 text-chart-2">
                   <CheckCircle2 className="size-5" />
                 </div>
                 <div>
@@ -496,7 +496,7 @@ export function ProjectTimerTab({
                         </TableCell>
                         <TableCell className="text-right font-mono font-semibold tabular-nums text-foreground whitespace-nowrap">
                           {entry.status === "RUNNING" ? (
-                            <span className="text-emerald-600 dark:text-emerald-400">Live</span>
+                            <span className="text-success">Live</span>
                           ) : (
                             formatDuration(entry.durationSeconds)
                           )}
@@ -513,20 +513,20 @@ export function ProjectTimerTab({
         /* Employee / Admin Mode (Spec 4.4) */
         <div className="space-y-6">
           {/* Active Timer Card / Start Control */}
-          <Card className={serverActiveTimers.length > 0 ? "border-emerald-500/40 bg-emerald-500/5" : ""}>
+          <Card className={serverActiveTimers.length > 0 ? "border-success/40 bg-success/5" : ""}>
             <CardContent className="p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     {serverActiveTimers.length > 0 ? (
                       <span className="relative flex size-2.5">
-                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+                        <span className="relative inline-flex size-2.5 rounded-full bg-success" />
                       </span>
                     ) : (
                       <Clock className="size-4 text-muted-foreground" />
                     )}
-                    <h3 className="text-sm font-semibold tracking-tight">
+                    <h3 className="text-section-title tracking-tight">
                       {serverActiveTimers.length > 1
                         ? `Active Work Sessions (${serverActiveTimers.length})`
                         : serverActiveTimers.length === 1
@@ -544,7 +544,7 @@ export function ProjectTimerTab({
                 {!myActiveTimer && (
                   <Button
                     size="sm"
-                    className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="gap-1.5 bg-success hover:bg-success/90 text-success-foreground"
                     onClick={() => setStartModalOpen(true)}
                   >
                     <Play className="size-3.5 fill-current" />
@@ -568,7 +568,7 @@ export function ProjectTimerTab({
                           </p>
                         </div>
                         <div className="flex items-center gap-4">
-                          <span className="font-mono text-xl font-bold tracking-tight text-emerald-700 dark:text-emerald-400">
+                          <span className="font-mono text-xl font-bold tracking-tight text-success">
                             {formatTimerClock(elapsedOf(timer))}
                           </span>
                           {(isMine || isAdmin) && (
@@ -597,7 +597,7 @@ export function ProjectTimerTab({
           {/* Time Entries Table */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold flex items-center gap-2">
+              <h3 className="text-section-title flex items-center gap-2">
                 <Clock className="size-4 text-primary" />
                 Recorded Sessions ({entries.length})
               </h3>
@@ -665,7 +665,7 @@ export function ProjectTimerTab({
 
                             <TableCell className="text-muted-foreground whitespace-nowrap">
                               {isRunning ? (
-                                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                <span className="text-success font-semibold">
                                   Running…
                                 </span>
                               ) : entry.endedAt ? (
@@ -677,13 +677,13 @@ export function ProjectTimerTab({
 
                             <TableCell className="font-mono font-semibold tabular-nums whitespace-nowrap">
                               {isRunning ? (
-                                <span className="text-emerald-600 dark:text-emerald-400">Live</span>
+                                <span className="text-success">Live</span>
                               ) : (
                                 <div className="flex items-center gap-1.5">
                                   <span>{formatDuration(entry.durationSeconds)}</span>
                                   {entry.flaggedForReview && (
                                     <span
-                                      className="inline-flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400"
+                                      className="inline-flex items-center gap-1 rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning"
                                       title="Session exceeded 12 hours - flagged for review"
                                     >
                                       <AlertTriangle className="size-3" /> Flagged
@@ -711,11 +711,11 @@ export function ProjectTimerTab({
                               {isRunning ? (
                                 <span className="text-muted-foreground">—</span>
                               ) : entry.approvedAt ? (
-                                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                                <span className="inline-flex items-center gap-1 rounded bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success">
                                   <CheckCircle2 className="size-3" /> Shared with client
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
+                                <span className="inline-flex items-center rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
                                   Not shared
                                 </span>
                               )}
@@ -832,7 +832,7 @@ export function ProjectTimerTab({
               <Button
                 type="submit"
                 disabled={isSubmitting || startTaskDescription.trim().length < 3}
-                className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="gap-1.5 bg-success hover:bg-success/90 text-success-foreground"
               >
                 {isSubmitting ? (
                   <Loader2 className="size-4 animate-spin" />

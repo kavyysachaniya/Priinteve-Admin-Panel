@@ -77,7 +77,7 @@ export default async function WeeklyTaskHistoryPage({ searchParams }: { searchPa
       />
 
       {report.total === 0 ? (
-        <p className="rounded-lg border bg-card p-8 text-center text-sm text-muted-foreground">No tasks were completed this week.</p>
+        <p className="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">No tasks were completed this week.</p>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <GroupCard title="By project" groups={report.byProject} />

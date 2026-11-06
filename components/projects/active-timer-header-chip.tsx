@@ -30,7 +30,8 @@ interface ActiveTimerData {
   clockOffsetMs: number;
 }
 
-export function ActiveTimerHeaderChip() {
+/** The signed-in user's running timer: a chip, or the persistent bar at the bottom of the app shell. */
+export function ActiveTimerHeaderChip({ layout = "chip" }: { layout?: "chip" | "bar" }) {
   const router = useRouter();
   const [timer, setTimer] = useState<ActiveTimerData | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -120,13 +121,41 @@ export function ActiveTimerHeaderChip() {
 
   if (!timer) return null;
 
+  const pulse = (
+    <span className="relative flex size-2 shrink-0">
+      <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+      <span className="relative inline-flex size-2 rounded-full bg-success" />
+    </span>
+  );
+
   return (
     <>
-      <div className="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-        <span className="relative flex size-2">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-        </span>
+      {layout === "bar" ? (
+        <div className="flex h-14 shrink-0 items-center gap-4 border-t bg-sidebar px-4 sm:px-6 lg:px-8">
+          {pulse}
+          <div className="min-w-0 flex-1">
+            <Link
+              href={`/projects/${timer.projectId}`}
+              className="block truncate text-sm font-bold hover:underline"
+              title={timer.projectName}
+            >
+              {timer.projectName}
+            </Link>
+            <p className="truncate text-xs text-muted-foreground">
+              {timer.taskDescription || "Timer running"}
+            </p>
+          </div>
+          <span className="font-mono text-base font-medium tabular-nums">
+            {formatTimerClock(elapsedSeconds)}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => setStopModalOpen(true)}>
+            <Square className="fill-current" />
+            Stop
+          </Button>
+        </div>
+      ) : (
+      <div className="flex items-center gap-2 rounded-full bg-success/15 px-3 py-1 text-xs font-medium text-success">
+        {pulse}
 
         <Link
           href={`/projects/${timer.projectId}`}
@@ -143,7 +172,7 @@ export function ActiveTimerHeaderChip() {
         <Button
           variant="ghost"
           size="icon"
-          className="size-5 rounded-full p-0 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-900 dark:text-emerald-300 dark:hover:text-emerald-100"
+          className="size-5 rounded-full p-0 text-success hover:bg-success/20 hover:text-foreground"
           onClick={() => setStopModalOpen(true)}
           title="Stop Timer"
         >
@@ -151,6 +180,7 @@ export function ActiveTimerHeaderChip() {
           <span className="sr-only">Stop Timer</span>
         </Button>
       </div>
+      )}
 
       <Dialog open={stopModalOpen} onOpenChange={setStopModalOpen}>
         <DialogContent className="sm:max-w-md">

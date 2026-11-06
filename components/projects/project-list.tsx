@@ -124,7 +124,7 @@ function ProjectTimerControls({
         <Button
           size="sm"
           variant="outline"
-          className="h-7 px-2 text-xs border-amber-500/30 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20"
+          className="h-7 px-2 text-xs border-warning/30 text-warning hover:bg-warning/10"
           onClick={handlePause}
           disabled={loading}
           title="Pause Timer"
@@ -151,7 +151,7 @@ function ProjectTimerControls({
         <Button
           size="sm"
           variant="outline"
-          className="h-7 px-2 text-xs border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20"
+          className="h-7 px-2 text-xs border-success/30 text-success hover:bg-success/10"
           onClick={handleResume}
           disabled={loading}
           title="Resume Timer"
@@ -247,7 +247,7 @@ export function ProjectList({ projects }: { projects: ProjectListItem[] }) {
   }
 
   return (
-    <div className="rounded-lg border bg-card overflow-hidden">
+    <div className="rounded-xl border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
@@ -341,7 +341,7 @@ export function ProjectList({ projects }: { projects: ProjectListItem[] }) {
                 <div className="flex items-center gap-1.5">
                   <TimerStatusBadge status={project.timerStatus} />
                   {project.activeTimers.length > 1 && (
-                    <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[11px] font-medium text-success">
                       ×{project.activeTimers.length}
                     </span>
                   )}

@@ -34,11 +34,11 @@ export function PeriodToggle({ id, isOpen }: { id: string; isOpen: boolean }) {
     >
       {isOpen ? (
         <>
-          <Lock className="size-3.5 text-red-500" /> Close Period
+          <Lock className="size-3.5 text-destructive" /> Close Period
         </>
       ) : (
         <>
-          <Unlock className="size-3.5 text-emerald-500" /> Open Period
+          <Unlock className="size-3.5 text-success" /> Open Period
         </>
       )}
     </Button>

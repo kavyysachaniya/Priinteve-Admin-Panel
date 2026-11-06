@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, Suspense } from "react";
+import { useState, useSyncExternalStore, useTransition, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { BrandLogo } from "@/components/shared/brand-logo";
 import { useBranding } from "@/components/layout/branding-provider";
 import { safeCallbackUrl } from "@/lib/auth/safe-redirect";
 
@@ -22,12 +21,15 @@ const loginSchema = z.object({
 });
 type LoginValues = z.infer<typeof loginSchema>;
 
+const subscribeToNothing = () => () => {};
+
 function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [authError, setAuthError] = useState<string | null>(null);
+  const hydrated = useSyncExternalStore(subscribeToNothing, () => true, () => false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -56,7 +58,9 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+    // method="post": if this is submitted before the page's script loads, the browser must never
+    // put the password in the address, where history and server logs would keep it.
+    <form method="post" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
       {/* Email */}
       <div className="space-y-2">
         <Label htmlFor="email">Email address</Label>
@@ -110,7 +114,7 @@ function LoginForm() {
       )}
 
       {/* Submit */}
-      <Button type="submit" className="w-full" disabled={isPending}>
+      <Button type="submit" size="lg" className="w-full" disabled={isPending || !hydrated}>
         {isPending ? (
           <>
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -125,33 +129,29 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
-  const { name, logoUrl } = useBranding();
+  const { name } = useBranding();
   return (
-    <div className="w-full max-w-md">
-      {/* Logo / Brand */}
-      <div className="text-center mb-8">
-        <BrandLogo src={logoUrl} alt={name} className="mx-auto mb-4 size-14 rounded-2xl text-xl" />
-        <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
-        <p className="text-muted-foreground text-sm mt-1">Sign in to your account</p>
+    <div className="flex flex-col gap-8">
+      <div>
+        <p className="text-sm font-medium text-primary">Welcome back to {name}</p>
+        <h1 className="mt-1 text-page-title">Sign in</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Use the email your administrator invited.</p>
       </div>
 
-      {/* Card */}
-      <div className="border rounded-xl bg-card p-8 shadow-sm">
-        <Suspense fallback={
-          <div className="space-y-4">
-            <div className="h-10 bg-muted animate-pulse rounded-md" />
-            <div className="h-10 bg-muted animate-pulse rounded-md" />
-            <div className="h-10 bg-primary/20 animate-pulse rounded-md" />
-          </div>
-        }>
-          <LoginForm />
-        </Suspense>
-      </div>
+      <Suspense fallback={
+        <div className="space-y-4">
+          <div className="h-9 bg-muted animate-pulse rounded-lg" />
+          <div className="h-9 bg-muted animate-pulse rounded-lg" />
+          <div className="h-10 bg-primary/20 animate-pulse rounded-lg" />
+        </div>
+      }>
+        <LoginForm />
+      </Suspense>
 
-      <p className="text-center text-xs text-muted-foreground mt-6">
-        <Link href="/forgot-password" className="text-primary hover:underline">Forgot your password?</Link>
-        <span className="block mt-1">Contact your administrator if you need access.</span>
-      </p>
+      <div className="flex flex-col gap-1 border-t pt-6 text-sm text-muted-foreground">
+        <Link href="/forgot-password" className="w-fit font-medium text-primary hover:underline">Forgot your password?</Link>
+        <span>No account? Ask your administrator for an invite.</span>
+      </div>
     </div>
   );
 }

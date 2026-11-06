@@ -28,7 +28,7 @@ export default async function AccountingPeriodsPage() {
           description="Maintain separate financial years and control transaction boundary posting rules."
         />
 
-        <div className="rounded-lg border bg-card">
+        <div className="rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -55,8 +55,8 @@ export default async function AccountingPeriodsPage() {
                     <TableCell className="text-center">
                       <span className={`inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                         period.status === "OPEN"
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
-                          : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                          ? "bg-success/10 text-success "
+                          : "bg-destructive/10 text-destructive "
                       }`}>
                         {period.status}
                       </span>
@@ -74,8 +74,8 @@ export default async function AccountingPeriodsPage() {
 
       {/* Create Period */}
       <div className="space-y-4 pt-10">
-        <div className="rounded-lg border bg-card p-5 space-y-4">
-          <h3 className="text-sm font-semibold">New Accounting Period</h3>
+        <div className="rounded-xl border bg-card p-5 space-y-4">
+          <h3 className="text-section-title">New Accounting Period</h3>
           <PeriodForm />
         </div>
       </div>

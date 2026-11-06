@@ -88,7 +88,7 @@ function Comment({ comment, viewerId, isAdmin, canManageSharing }: { comment: Co
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 text-xs">
           <span className="font-semibold">{comment.authorName}</span>
-          {comment.authorRole === "CLIENT" && <span className="rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-700 dark:text-amber-400">Client</span>}
+          {comment.authorRole === "CLIENT" && <span className="rounded bg-warning/15 px-1 text-[10px] font-medium text-warning">Client</span>}
           <span className="text-muted-foreground">
             {relativeTime(comment.createdAt)}
             {comment.editedAt ? " · edited" : ""}

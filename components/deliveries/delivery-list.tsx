@@ -20,7 +20,7 @@ export function DeliveryList({ deliveries }: { deliveries: any[] }) {
   }
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

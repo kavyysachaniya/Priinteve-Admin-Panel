@@ -42,14 +42,14 @@ export default async function CashBankPage() {
         </Card>
         <Card className="p-4 space-y-1">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <ArrowUpRight className="size-3.5 text-emerald-500" />
+            <ArrowUpRight className="size-3.5 text-success" />
             Total Inflows
           </p>
           <p className="text-lg font-bold text-foreground">{formatCurrency(totalInflow)}</p>
         </Card>
         <Card className="p-4 space-y-1">
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <ArrowDownRight className="size-3.5 text-red-500" />
+            <ArrowDownRight className="size-3.5 text-destructive" />
             Total Outflows
           </p>
           <p className="text-lg font-bold text-foreground">{formatCurrency(totalOutflow)}</p>
@@ -63,9 +63,9 @@ export default async function CashBankPage() {
         </Card>
       </div>
 
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card">
         <div className="border-b px-5 py-4 bg-muted/20">
-          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+          <h3 className="text-section-title text-foreground flex items-center gap-2">
             <Landmark className="size-4 text-muted-foreground" />
             Financial Accounts
           </h3>
@@ -76,8 +76,8 @@ export default async function CashBankPage() {
               <TableHead className="w-[100px]">Code</TableHead>
               <TableHead>Account Name</TableHead>
               <TableHead className="text-right">Opening Balance</TableHead>
-              <TableHead className="text-right text-emerald-600">Total Inflows</TableHead>
-              <TableHead className="text-right text-red-600">Total Outflows</TableHead>
+              <TableHead className="text-right text-success">Total Inflows</TableHead>
+              <TableHead className="text-right text-destructive">Total Outflows</TableHead>
               <TableHead className="text-right font-bold text-foreground">Current Balance</TableHead>
             </TableRow>
           </TableHeader>
@@ -93,10 +93,10 @@ export default async function CashBankPage() {
                 <TableCell className="text-right text-xs text-muted-foreground">
                   {formatCurrency(acc.openingBalancePaise)}
                 </TableCell>
-                <TableCell className="text-right text-xs text-emerald-600 font-medium">
+                <TableCell className="text-right text-xs text-success font-medium">
                   {acc.totalInflowPaise > 0 ? `+${formatCurrency(acc.totalInflowPaise)}` : "—"}
                 </TableCell>
-                <TableCell className="text-right text-xs text-red-600 font-medium">
+                <TableCell className="text-right text-xs text-destructive font-medium">
                   {acc.totalOutflowPaise > 0 ? `-${formatCurrency(acc.totalOutflowPaise)}` : "—"}
                 </TableCell>
                 <TableCell className="text-right text-xs font-bold text-foreground">

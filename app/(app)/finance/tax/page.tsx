@@ -137,7 +137,7 @@ export default async function TaxPage(props: { searchParams: Promise<SearchParam
       </div>
 
       {/* Date Filters Form */}
-      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card print:hidden">
+      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card print:hidden">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">Range Preset</label>
           <select
@@ -194,10 +194,10 @@ export default async function TaxPage(props: { searchParams: Promise<SearchParam
       </div>
 
       {/* Report Document */}
-      <div id="report-container" className="rounded-lg border bg-card p-8 space-y-8 bg-white dark:bg-zinc-950 font-sans">
+      <div id="report-container" className="rounded-xl border bg-card p-8 space-y-8 bg-white font-sans">
         {/* Header */}
         <div className="text-center border-b pb-6 space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground"><CompanyName /></h2>
+          <h2 className="font-serif text-[1.75rem] leading-tight text-foreground"><CompanyName /></h2>
           <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground">
             GST & Tax Summary
           </h3>

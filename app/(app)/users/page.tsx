@@ -37,7 +37,7 @@ async function UserList() {
   }
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -91,7 +91,7 @@ async function UserList() {
 
 function UserListSkeleton() {
   return (
-    <div className="rounded-lg border bg-card p-4 space-y-3">
+    <div className="rounded-xl border bg-card p-4 space-y-3">
       {Array.from({ length: 5 }).map((_, i) => (
         <Skeleton key={i} className="h-10 w-full" />
       ))}
@@ -110,7 +110,7 @@ export default async function UsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Users</h1>
+          <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] sm:text-page-title">Users</h1>
           <p className="text-muted-foreground text-sm mt-1">Manage team members and their access levels.</p>
         </div>
         <Button asChild>

@@ -28,7 +28,7 @@ export function ProjectTimeEntriesTable({
 }) {
   if (entries.length === 0) {
     return (
-      <div className="rounded-lg border bg-card p-8 text-center text-xs text-muted-foreground">
+      <div className="rounded-xl border bg-card p-8 text-center text-xs text-muted-foreground">
         <Clock className="size-8 mx-auto mb-2 text-muted-foreground/60" />
         <p className="font-semibold text-foreground text-sm mb-1">No Time Entries Recorded</p>
         <p>Start the project timer to begin tracking work sessions.</p>
@@ -37,7 +37,7 @@ export function ProjectTimeEntriesTable({
   }
 
   return (
-    <div className="rounded-lg border bg-card overflow-hidden">
+    <div className="rounded-xl border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
@@ -67,10 +67,10 @@ export function ProjectTimeEntriesTable({
                 {/* Ended */}
                 <TableCell className="whitespace-nowrap">
                   {isRunning ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-success font-semibold">
                       <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
                       </span>
                       Running…
                     </span>
@@ -84,7 +84,7 @@ export function ProjectTimeEntriesTable({
                 {/* Duration */}
                 <TableCell className="font-mono font-semibold tabular-nums text-foreground whitespace-nowrap">
                   {isRunning ? (
-                    <span className="text-emerald-600 dark:text-emerald-400">Live</span>
+                    <span className="text-success">Live</span>
                   ) : (
                     formatDuration(entry.durationSeconds)
                   )}

@@ -20,7 +20,7 @@ export function ExpenseDetail({ expense }: { expense: any }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Expense {expense.number}</h1>
+            <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] text-foreground sm:text-page-title">Expense {expense.number}</h1>
             <ExpenseStatusBadge status={expense.status} />
           </div>
           <p className="text-xs text-muted-foreground mt-1">
@@ -102,7 +102,7 @@ export function ExpenseDetail({ expense }: { expense: any }) {
             </div>
             <div className="flex justify-between border-t pt-2 text-sm font-bold">
               <span>Total Amount:</span>
-              <span className="text-rose-600 dark:text-rose-400">{formatCurrency(expense.totalAmountPaise)}</span>
+              <span className="text-destructive">{formatCurrency(expense.totalAmountPaise)}</span>
             </div>
           </CardContent>
         </Card>

@@ -173,7 +173,7 @@ export function ExpenseForm({
 
         <div className="sm:col-span-2 p-3 rounded-lg border bg-muted/30 text-xs flex justify-between items-center font-medium">
           <span>Calculated GST: <strong>{formatCurrency(gstPaise)}</strong></span>
-          <span className="text-sm font-bold text-rose-600 dark:text-rose-400">
+          <span className="text-sm font-bold text-destructive">
             Total Expense: {formatCurrency(totalPaise)}
           </span>
         </div>

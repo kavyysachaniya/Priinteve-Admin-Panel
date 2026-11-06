@@ -70,7 +70,7 @@ const textOn = (hex: string) => (contrastRatio(hex, "#ffffff") >= contrastRatio(
 /** Any colour a company picks stays usable: buttons, links and sidebar stay readable in both themes. */
 export function readableBrandColors(brandColor: string) {
   const light = visibleOn(brandColor, "#ffffff", 0);
-  const dark = visibleOn(brandColor, "#171717", 255);
+  const dark = visibleOn(brandColor, "#1c1b19", 255);
   return {
     light: { color: light, foreground: textOn(light) },
     dark: { color: dark, foreground: textOn(dark) },

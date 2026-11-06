@@ -50,7 +50,7 @@ export function PeriodForm() {
           placeholder="e.g. FY 2026-27"
           className="w-full text-xs px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary bg-transparent"
         />
-        {errors.name && <p className="text-red-500 text-[10px] mt-1">{errors.name.message}</p>}
+        {errors.name && <p className="text-destructive text-[10px] mt-1">{errors.name.message}</p>}
       </div>
 
       <div>
@@ -62,7 +62,7 @@ export function PeriodForm() {
           type="date"
           className="w-full text-xs px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary bg-transparent"
         />
-        {errors.startDate && <p className="text-red-500 text-[10px] mt-1">{errors.startDate.message}</p>}
+        {errors.startDate && <p className="text-destructive text-[10px] mt-1">{errors.startDate.message}</p>}
       </div>
 
       <div>
@@ -74,7 +74,7 @@ export function PeriodForm() {
           type="date"
           className="w-full text-xs px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary bg-transparent"
         />
-        {errors.endDate && <p className="text-red-500 text-[10px] mt-1">{errors.endDate.message}</p>}
+        {errors.endDate && <p className="text-destructive text-[10px] mt-1">{errors.endDate.message}</p>}
       </div>
 
       <Button type="submit" disabled={loading} size="sm" className="w-full">

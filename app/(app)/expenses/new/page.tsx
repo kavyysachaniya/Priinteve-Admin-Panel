@@ -20,7 +20,7 @@ export default async function NewExpensePage(props: {
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader title="Record Expense" backHref="/expenses" />
-      <div className="rounded-lg border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border bg-card p-6 shadow-xs">
         <ExpenseForm
           categories={categories}
           vendors={vendors}

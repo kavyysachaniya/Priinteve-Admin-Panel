@@ -44,7 +44,7 @@ export default async function EditUserPage({ params }: Props) {
         </Button>
       </div>
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Edit User</h1>
+        <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] sm:text-page-title">Edit User</h1>
         <p className="text-muted-foreground text-sm mt-1">Update {user.name}&apos;s account details.</p>
       </div>
       <div className="rounded-xl border bg-card p-6">

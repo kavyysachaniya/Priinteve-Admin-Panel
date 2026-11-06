@@ -39,12 +39,12 @@ export default async function UserDetailPage({ params }: Props) {
 
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{user.name}</h1>
+          <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] sm:text-page-title">{user.name}</h1>
           <p className="text-muted-foreground">{user.email}</p>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>{user.role}</Badge>
-          <Badge variant={user.status === "ACTIVE" ? "outline" : "destructive"} className={user.status === "ACTIVE" ? "text-green-600 border-green-300" : ""}>
+          <Badge variant={user.status === "ACTIVE" ? "outline" : "destructive"} className={user.status === "ACTIVE" ? "text-success border-success/30" : ""}>
             {user.status}
           </Badge>
         </div>

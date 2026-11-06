@@ -28,10 +28,10 @@ export function NoteDetail({ note }: { note: any }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{note.title}</h1>
+            <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] text-foreground sm:text-page-title">{note.title}</h1>
             {note.pinned && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded">
-                <Pin className="size-3 fill-amber-600" /> Pinned
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded">
+                <Pin className="size-3 fill-warning" /> Pinned
               </span>
             )}
           </div>

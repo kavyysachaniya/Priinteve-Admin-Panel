@@ -57,7 +57,7 @@ export default async function JournalListPage(props: { searchParams: Promise<Sea
       />
 
       {/* Filter and Search Bar */}
-      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card">
+      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">Search</label>
           <input
@@ -114,7 +114,7 @@ export default async function JournalListPage(props: { searchParams: Promise<Sea
       </form>
 
       {/* Journal Table */}
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -154,10 +154,10 @@ export default async function JournalListPage(props: { searchParams: Promise<Sea
                   <TableCell className="text-center">
                     <span className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       entry.status === "POSTED"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
+                        ? "bg-success/10 text-success "
                         : entry.status === "DRAFT"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
-                        : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                        ? "bg-warning/10 text-warning "
+                        : "bg-destructive/10 text-destructive "
                     }`}>
                       {entry.status}
                     </span>

@@ -111,8 +111,8 @@ export function InvoiceForm({
         </Field>
       </FormSection>
 
-      <div className="rounded-lg border bg-card p-5">
-        <h3 className="mb-4 text-sm font-semibold">Items</h3>
+      <div className="rounded-xl border bg-card p-5">
+        <h3 className="mb-4 text-section-title">Items</h3>
         <DocumentItemsEditor
           control={control}
           register={register}

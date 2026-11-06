@@ -22,7 +22,7 @@ export function ExpenseList({ expenses }: { expenses: any[] }) {
   }
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
@@ -59,7 +59,7 @@ export function ExpenseList({ expenses }: { expenses: any[] }) {
               <TableCell>
                 <ExpenseStatusBadge status={exp.status} />
               </TableCell>
-              <TableCell className="text-right text-sm font-bold text-rose-600 dark:text-rose-400">
+              <TableCell className="text-right text-sm font-bold text-destructive">
                 {formatCurrency(exp.totalAmountPaise)}
               </TableCell>
               <TableCell>

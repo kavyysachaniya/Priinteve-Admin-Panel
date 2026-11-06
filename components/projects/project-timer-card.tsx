@@ -148,7 +148,7 @@ export function ProjectTimerCard({ project }: { project: ProjectDetail }) {
   };
 
   return (
-    <Card className="border-border bg-gradient-to-b from-card via-card to-muted/20 shadow-sm overflow-hidden">
+    <Card className="border-border bg-gradient-to-b from-card via-card to-muted/20 shadow-xs overflow-hidden">
       <CardContent className="p-6 md:p-8">
         <div className="flex flex-col items-center text-center space-y-6">
           {/* Header Row: Label & Status Badge */}
@@ -196,7 +196,7 @@ export function ProjectTimerCard({ project }: { project: ProjectDetail }) {
             {!isRunning && !isPaused && !isCompleted && (
               <Button
                 size="lg"
-                className="h-11 px-6 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-all active:scale-95"
+                className="h-11 px-6 font-semibold bg-success hover:bg-success/90 text-success-foreground shadow-xs transition-all active:scale-95"
                 onClick={handleStart}
                 disabled={isProcessing}
               >
@@ -211,7 +211,7 @@ export function ProjectTimerCard({ project }: { project: ProjectDetail }) {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="h-11 px-6 font-semibold border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/20 active:scale-95"
+                  className="h-11 px-6 font-semibold border-warning/40 text-warning hover:bg-warning/10 active:scale-95"
                   onClick={handlePause}
                   disabled={isProcessing}
                 >
@@ -236,7 +236,7 @@ export function ProjectTimerCard({ project }: { project: ProjectDetail }) {
               <>
                 <Button
                   size="lg"
-                  className="h-11 px-6 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs active:scale-95"
+                  className="h-11 px-6 font-semibold bg-success hover:bg-success/90 text-success-foreground shadow-xs active:scale-95"
                   onClick={handleResume}
                   disabled={isProcessing}
                 >
@@ -259,7 +259,7 @@ export function ProjectTimerCard({ project }: { project: ProjectDetail }) {
             {/* COMPLETED state */}
             {isCompleted && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground p-3 rounded-lg bg-muted/40 border">
-                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="size-4 text-success shrink-0" />
                 <span>This project is completed. Reopen or edit project status to record additional time.</span>
               </div>
             )}

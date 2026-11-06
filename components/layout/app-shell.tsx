@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
+import { ActiveTimerHeaderChip } from "@/components/projects/active-timer-header-chip";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const STORAGE_KEY = "sidebar.collapsed";
@@ -67,19 +68,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <TooltipProvider delayDuration={200}>
       {/* print: variants release the viewport-locked, scrolling shell so printed documents
           aren't clipped to one screen and don't include app chrome. Screen layout is unchanged. */}
-      <div className="flex h-screen h-dvh min-h-0 w-full overflow-hidden bg-muted/30 print:block print:h-auto print:overflow-visible print:bg-white">
+      <div className="flex h-screen h-dvh min-h-0 w-full overflow-hidden bg-sidebar print:block print:h-auto print:overflow-visible print:bg-white">
         <div className="contents print-hide">
           <Sidebar collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background print:block print:overflow-visible">
           <div className="contents print-hide">
             <Topbar />
           </div>
           <main className="flex-1 overflow-y-auto overflow-x-hidden print:overflow-visible">
-            <div className={`mx-auto w-full ${fullWidth ? "max-w-none" : "max-w-[1400px]"} px-4 py-6 sm:px-6 lg:px-8 overflow-x-hidden print:max-w-none print:overflow-visible print:p-0`}>
+            <div className={`mx-auto w-full ${fullWidth ? "max-w-none" : "max-w-[1280px]"} px-4 py-6 sm:px-6 lg:px-8 lg:py-8 overflow-x-hidden print:max-w-none print:overflow-visible print:p-0`}>
               {children}
             </div>
           </main>
+          <div className="contents print-hide">
+            <ActiveTimerHeaderChip layout="bar" />
+          </div>
         </div>
       </div>
     </TooltipProvider>

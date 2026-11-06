@@ -43,10 +43,10 @@ export function RevenueChart({ initialData }: { initialData: SeriesPoint[] }) {
   }, [range]);
 
   return (
-    <div className="rounded-lg border bg-card p-5">
+    <div className="rounded-xl border bg-card p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">Revenue vs Expenses</h3>
+          <h3 className="text-section-title">Revenue vs Expenses</h3>
           <div className="mt-1.5 flex items-center gap-4 text-xs">
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <span className="inline-block size-2 rounded-full" style={{ background: "var(--chart-revenue)" }} />
@@ -105,7 +105,7 @@ export function RevenueChart({ initialData }: { initialData: SeriesPoint[] }) {
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
                 return (
-                  <div className="rounded-md border bg-popover px-3 py-2 text-xs shadow-md">
+                  <div className="rounded-md border bg-popover px-3 py-2 text-xs shadow-popover">
                     <p className="mb-1 font-medium text-popover-foreground">{label}</p>
                     {payload.map((entry) => (
                       <div key={entry.dataKey as string} className="flex items-center gap-1.5 text-popover-foreground/80">

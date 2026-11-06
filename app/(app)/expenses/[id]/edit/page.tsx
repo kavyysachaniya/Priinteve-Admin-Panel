@@ -22,7 +22,7 @@ export default async function EditExpensePage(props: { params: Promise<{ id: str
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader title={`Edit Expense — ${expense.number}`} backHref={`/expenses/${expense.id}`} />
-      <div className="rounded-lg border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border bg-card p-6 shadow-xs">
         <ExpenseForm
           expenseId={expense.id}
           defaultValues={expenseToFormValues(expense)}

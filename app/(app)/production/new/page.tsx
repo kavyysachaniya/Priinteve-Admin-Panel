@@ -47,7 +47,7 @@ export default async function NewProductionJobPage({
             }
           />
         ) : (
-          <form method="GET" className="max-w-lg space-y-4 rounded-lg border bg-card p-5">
+          <form method="GET" className="max-w-lg space-y-4 rounded-xl border bg-card p-5">
             <div className="space-y-1.5">
               <label htmlFor="orderId" className="text-sm font-medium">
                 Order

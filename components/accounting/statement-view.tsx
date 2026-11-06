@@ -98,7 +98,7 @@ export function StatementView({
   return (
     <div className="space-y-6">
       {/* Filters Bar */}
-      <div className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card no-print">
+      <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card no-print">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">From</label>
           <input
@@ -138,7 +138,7 @@ export function StatementView({
       </div>
 
       {/* Printable Area */}
-      <div ref={printRef} className="rounded-lg border bg-card p-8 space-y-6 bg-white dark:bg-zinc-950">
+      <div ref={printRef} className="rounded-xl border bg-card p-8 space-y-6 bg-white">
         {/* Document Header */}
         <div className="flex justify-between items-start border-b pb-6">
           <div className="space-y-1.5">

@@ -12,12 +12,12 @@ Staff sign in with an email and password. Admins can do everything; Employees ha
 
 | Area | Modules |
 |---|---|
-| Overview | Dashboard, Projects (with live per-user time tracking) |
-| Sales | Customers, Products & Services, Quotations, Orders, Invoices, Payments |
-| Operations | Production, Deliveries |
-| Planner | Planner, Calendar (with iCal feed), Tasks, Notes |
-| Finance & Accounts | Finance overview, Receivables, Payables, Tax (GST), Chart of accounts, Journal & ledger, Accounting periods, Reports (P&L, balance sheet, cash flow), Expenses, Vendors |
-| Admin | Users, Settings (company details, bank details, document defaults, numbering) |
+| Home | Dashboard |
+| Clients | Customers |
+| Work | Projects (with live per-user time tracking), Tasks, Planner, Calendar (with iCal feed), Timesheet, Notes, Production, Deliveries |
+| Sales | Products & Services, Quotations, Orders, Invoices, Payments |
+| Money | Finance overview, Receivables, Payables, Tax (GST), Chart of accounts, Journal & ledger, Accounting periods, Reports (P&L, balance sheet, cash flow), Expenses, Vendors |
+| Admin | Users, Settings (company details, bank details, document defaults, numbering), Desktop app |
 
 Details for each module: [docs/MODULES.md](./docs/MODULES.md).
 
@@ -110,6 +110,7 @@ Production runs on Vercel (project `priinteve-admin-panel`), which deploys every
 |---|---|
 | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | Layers, request flow, conventions, design decisions |
 | [docs/MODULES.md](./docs/MODULES.md) | Every module's routes, components, services and models |
+| [docs/DESIGN.md](./docs/DESIGN.md) | Design system: tokens, type, components, page layouts |
 | [docs/BUSINESS-LOGIC.md](./docs/BUSINESS-LOGIC.md) | Money, statuses, conversions, payments, GST, accounting rules, known gaps |
 | [docs/DATABASE.md](./docs/DATABASE.md) | Prisma schema, relationships, constraints, transactions |
 | [docs/AUTHORIZATION.md](./docs/AUTHORIZATION.md) | Login, sessions, roles, permission matrix, route and action protection |

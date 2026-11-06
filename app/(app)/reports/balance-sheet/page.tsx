@@ -42,7 +42,7 @@ export default async function BalanceSheetPage(props: { searchParams: Promise<Se
       </div>
 
       {/* Date Filter Form */}
-      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card print:hidden">
+      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card print:hidden">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">As Of Date</label>
           <input
@@ -65,8 +65,8 @@ export default async function BalanceSheetPage(props: { searchParams: Promise<Se
 
       {/* Imbalance Warning Indicator */}
       {!report.isBalanced && (
-        <div className="flex items-start gap-3 p-4 rounded-lg border border-red-200 bg-red-50 text-red-800 dark:bg-red-950/20 dark:text-red-400 no-print">
-          <AlertCircle className="size-5 shrink-0 text-red-600 dark:text-red-400" />
+        <div className="flex items-start gap-3 p-4 rounded-lg border border-destructive/30 bg-destructive/10 text-destructive no-print">
+          <AlertCircle className="size-5 shrink-0 text-destructive" />
           <div className="space-y-1 text-xs">
             <h4 className="font-bold">Accounting Discrepancy Alert: Balance Sheet Unbalanced!</h4>
             <p>
@@ -83,10 +83,10 @@ export default async function BalanceSheetPage(props: { searchParams: Promise<Se
       )}
 
       {/* Report Document */}
-      <div id="report-container" className="rounded-lg border bg-card p-8 space-y-6 bg-white dark:bg-zinc-950 font-sans">
+      <div id="report-container" className="rounded-xl border bg-card p-8 space-y-6 bg-white font-sans">
         {/* Header */}
         <div className="text-center border-b pb-6 space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground"><CompanyName /></h2>
+          <h2 className="font-serif text-[1.75rem] leading-tight text-foreground"><CompanyName /></h2>
           <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground">
             Balance Sheet
           </h3>
@@ -204,7 +204,7 @@ export default async function BalanceSheetPage(props: { searchParams: Promise<Se
                     <TableCell className="font-medium text-foreground">
                       Retained Earnings / Current Period Net Earnings
                     </TableCell>
-                    <TableCell className="text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                    <TableCell className="text-right font-mono font-medium text-success">
                       {formatCurrency(report.retainedEarnings)}
                     </TableCell>
                   </TableRow>
@@ -232,13 +232,13 @@ export default async function BalanceSheetPage(props: { searchParams: Promise<Se
           </div>
           <div className="mt-2 md:mt-0">
             {report.isBalanced ? (
-              <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 font-semibold px-3 py-1 border rounded border-emerald-300">
-                <Scale className="size-4 text-emerald-600" />
+              <div className="inline-flex items-center gap-1 bg-success/10 text-success font-semibold px-3 py-1 border rounded border-success/30">
+                <Scale className="size-4 text-success" />
                 Ledger Balanced: A = L + E
               </div>
             ) : (
-              <div className="inline-flex items-center gap-1 bg-red-50 text-red-700 font-semibold px-3 py-1 border rounded border-red-300">
-                <ShieldAlert className="size-4 text-red-600" />
+              <div className="inline-flex items-center gap-1 bg-destructive/10 text-destructive font-semibold px-3 py-1 border rounded border-destructive/30">
+                <ShieldAlert className="size-4 text-destructive" />
                 Ledger Out of Balance
               </div>
             )}

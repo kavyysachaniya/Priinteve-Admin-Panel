@@ -32,7 +32,7 @@ export default async function NewUserPage({
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Add User</h1>
+        <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] sm:text-page-title">Add User</h1>
         <p className="text-muted-foreground text-sm mt-1">Create a new team member or client account.</p>
       </div>
       <div className="rounded-xl border bg-card p-6">

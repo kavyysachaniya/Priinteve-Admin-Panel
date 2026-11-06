@@ -14,8 +14,8 @@ export function InvoiceSummaryBreakdown({
   const total = Object.values(summary).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="rounded-lg border bg-card p-5">
-      <h3 className="mb-4 text-sm font-semibold">Invoice Summary</h3>
+    <div className="rounded-xl border bg-card p-5">
+      <h3 className="mb-4 text-section-title">Invoice Summary</h3>
       {total === 0 ? (
         <p className="text-sm text-muted-foreground">No invoices yet.</p>
       ) : (

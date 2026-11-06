@@ -112,8 +112,8 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
       </div>
 
       {overview.running.length > 0 && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/5 px-4 py-3 text-sm">
-          <span className="font-medium text-emerald-700 dark:text-emerald-400">Running now: </span>
+        <div className="rounded-lg border border-success/40 bg-success/5 px-4 py-3 text-sm">
+          <span className="font-medium text-success">Running now: </span>
           {overview.running
             .map(
               (r) =>
@@ -124,9 +124,9 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
       )}
 
       {attention.length > 0 && (
-        <div className="rounded-lg border border-amber-500/40 bg-card">
+        <div className="rounded-lg border border-warning/40 bg-card">
           <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3 text-sm font-semibold">
-            <AlertTriangle className="size-4 text-amber-600" /> Needs attention
+            <AlertTriangle className="size-4 text-warning" /> Needs attention
             <span className="text-xs font-normal text-muted-foreground">
               Interrupted, very long, corrected or unconfirmed sessions from the last 60 days
             </span>
@@ -141,7 +141,7 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
                 </Link>
                 {a.taskTitle && <span className="text-muted-foreground">{a.taskTitle}</span>}
                 <span className="font-mono text-xs tabular-nums">{formatHoursMinutes(a.seconds)} h</span>
-                <span className="text-xs text-amber-700 dark:text-amber-400">{a.reasons.join(" · ")}</span>
+                <span className="text-xs text-warning">{a.reasons.join(" · ")}</span>
                 <EntryHistoryButton entryId={a.id} />
               </li>
             ))}
@@ -149,7 +149,7 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
         </div>
       )}
 
-      <form method="get" action="/api/timesheet/export" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
+      <form method="get" action="/api/timesheet/export" className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
         <label className="space-y-1 text-xs font-medium">
           Monthly export
           <input type="month" name="month" defaultValue={query.month ?? thisMonth} className={selectClass} required />
@@ -185,7 +185,7 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
         ))}
       </div>
 
-      <form method="get" className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-4 sm:grid-cols-3 lg:grid-cols-6">
+      <form method="get" className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3 lg:grid-cols-6">
         <input type="hidden" name="preset" value="custom" />
         <input type="hidden" name="group" value={query.group} />
         <label className="space-y-1 text-xs font-medium">
@@ -263,7 +263,7 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
         <EmptyState icon={Clock} title="No time tracked" description="Nothing was tracked in this period with these filters." />
       ) : (
         <>
-          <div className="rounded-lg border bg-card">
+          <div className="rounded-xl border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -290,7 +290,7 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
             </Table>
           </div>
 
-          <div className="rounded-lg border bg-card">
+          <div className="rounded-xl border bg-card">
             <div className="border-b px-4 py-3 text-sm font-semibold">Entries</div>
             <Table>
               <TableHeader>
@@ -329,8 +329,8 @@ export default async function TimesheetPage({ searchParams }: PageProps<"/timesh
                           of {formatHoursMinutes(e.recordedSeconds)}
                         </span>
                       )}
-                      {e.running && <span className="ml-1 text-[10px] text-emerald-600">running</span>}
-                      {e.status === "PAUSED" && <span className="ml-1 text-[10px] text-amber-600">paused</span>}
+                      {e.running && <span className="ml-1 text-[10px] text-success">running</span>}
+                      {e.status === "PAUSED" && <span className="ml-1 text-[10px] text-warning">paused</span>}
                       <div className="mt-0.5 flex justify-end gap-1">
                         {e.interrupted && <Badge variant="outline" className="h-4 px-1 text-[10px]">interrupted</Badge>}
                         {e.corrected && <Badge variant="outline" className="h-4 px-1 text-[10px]">corrected</Badge>}

@@ -8,7 +8,7 @@ export default async function NewVendorPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader title="Add Supplier / Vendor" backHref="/vendors" />
-      <div className="rounded-lg border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border bg-card p-6 shadow-xs">
         <VendorForm />
       </div>
     </div>

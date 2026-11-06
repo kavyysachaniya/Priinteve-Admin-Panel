@@ -68,7 +68,7 @@ export function GoogleCalendarSyncDialog() {
                 className="w-full rounded-md border bg-muted px-3 py-1.5 text-xs font-mono select-all text-foreground"
               />
               <Button size="sm" variant="secondary" onClick={handleCopy} className="shrink-0 gap-1">
-                {copied ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+                {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>

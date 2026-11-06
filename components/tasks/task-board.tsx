@@ -27,10 +27,10 @@ import type { BoardTask } from "@/lib/services/tasks";
 import type { TaskStatus } from "@prisma/client";
 
 const COLUMNS: Array<{ status: TaskStatus; label: string; accent: string }> = [
-  { status: "TODO", label: "To Do", accent: "bg-slate-500" },
-  { status: "IN_PROGRESS", label: "In Progress", accent: "bg-blue-500" },
-  { status: "COMPLETED", label: "Completed", accent: "bg-emerald-500" },
-  { status: "CANCELLED", label: "Cancelled", accent: "bg-rose-400" },
+  { status: "TODO", label: "To Do", accent: "bg-muted-foreground" },
+  { status: "IN_PROGRESS", label: "In Progress", accent: "bg-chart-2" },
+  { status: "COMPLETED", label: "Completed", accent: "bg-success" },
+  { status: "CANCELLED", label: "Cancelled", accent: "bg-destructive" },
 ];
 
 type Columns = Record<TaskStatus, BoardTask[]>;

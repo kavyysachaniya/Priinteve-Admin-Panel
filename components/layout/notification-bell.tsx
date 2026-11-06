@@ -99,18 +99,18 @@ export function NotificationBell() {
       case "PROJECT_ASSIGNED":
         return <FolderKanban className="size-4 text-primary shrink-0" />;
       case "TASK_ASSIGNED":
-        return <CheckSquare className="size-4 text-emerald-500 shrink-0" />;
+        return <CheckSquare className="size-4 text-success shrink-0" />;
       case "TASK_MENTIONED":
-        return <AtSign className="size-4 text-amber-500 shrink-0" />;
+        return <AtSign className="size-4 text-warning shrink-0" />;
       case "TASK_DUE_SOON":
       case "TASK_DUE_TODAY":
-        return <Clock className="size-4 text-amber-500 shrink-0" />;
+        return <Clock className="size-4 text-warning shrink-0" />;
       case "TASK_OVERDUE":
         return <Clock className="size-4 text-destructive shrink-0" />;
       case "TASK_COMMENT":
-        return <AtSign className="size-4 text-sky-500 shrink-0" />;
+        return <AtSign className="size-4 text-chart-2 shrink-0" />;
       case "CLIENT_TASK_CREATED":
-        return <Clock className="size-4 text-sky-500 shrink-0" />;
+        return <Clock className="size-4 text-chart-2 shrink-0" />;
       default:
         return <Bell className="size-4 text-muted-foreground shrink-0" />;
     }

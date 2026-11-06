@@ -30,7 +30,7 @@ export function QuickAction({
       aria-label={label}
       className={cn(
         "size-7 text-muted-foreground hover:text-foreground transition-colors",
-        destructive && "text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/40"
+        destructive && "text-destructive hover:text-destructive hover:bg-destructive/10 "
       )}
       asChild={!!href}
       onClick={(e) => {
@@ -68,13 +68,13 @@ export function DeleteRowButton({
       title={label}
       aria-label={label}
       disabled={disabled}
-      className="size-7 text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/40 transition-colors"
+      className="size-7 text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors"
       onClick={(e) => {
         e.stopPropagation();
         onClick?.();
       }}
     >
-      <Trash2 className="size-3.5 text-red-600 dark:text-red-400" />
+      <Trash2 className="size-3.5 text-destructive" />
     </Button>
   );
 }

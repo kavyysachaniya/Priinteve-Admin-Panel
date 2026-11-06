@@ -68,7 +68,7 @@ export default async function LedgerPage(props: { searchParams: Promise<SearchPa
       />
 
       {/* Filter Bar */}
-      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card">
+      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">Account</label>
           <select
@@ -116,10 +116,10 @@ export default async function LedgerPage(props: { searchParams: Promise<SearchPa
 
       {/* Ledger Table */}
       {selectedAccount ? (
-        <div className="rounded-lg border bg-card">
+        <div className="rounded-xl border bg-card">
           <div className="flex items-center justify-between border-b px-5 py-4 bg-muted/20">
             <div>
-              <h3 className="text-sm font-semibold text-foreground">
+              <h3 className="text-section-title text-foreground">
                 Account Ledger: {selectedAccount.code} — {selectedAccount.name}
               </h3>
               <p className="text-xs text-muted-foreground">
@@ -233,7 +233,7 @@ export default async function LedgerPage(props: { searchParams: Promise<SearchPa
           )}
         </div>
       ) : (
-        <div className="rounded-lg border bg-card p-6 text-center text-xs text-muted-foreground italic">
+        <div className="rounded-xl border bg-card p-6 text-center text-xs text-muted-foreground italic">
           Please select or configure accounts.
         </div>
       )}

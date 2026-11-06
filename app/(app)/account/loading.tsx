@@ -8,7 +8,7 @@ export default function Loading() {
         <Skeleton className="mt-2 h-4 w-72" />
       </div>
       {Array.from({ length: 2 }).map((_, i) => (
-        <div key={i} className="rounded-lg border bg-card p-5">
+        <div key={i} className="rounded-xl border bg-card p-5">
           <Skeleton className="h-4 w-32" />
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Skeleton className="h-9 w-full" />

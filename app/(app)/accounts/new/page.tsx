@@ -16,7 +16,7 @@ export default async function NewAccountPage() {
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <PageHeader title="Create Account" description="Add a new custom account to the Chart of Accounts." backHref="/accounts" />
-      <div className="rounded-lg border bg-card p-6">
+      <div className="rounded-xl border bg-card p-6">
         <AccountForm />
       </div>
     </div>

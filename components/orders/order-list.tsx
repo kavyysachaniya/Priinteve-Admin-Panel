@@ -22,7 +22,7 @@ export function OrderList({ orders }: { orders: any[] }) {
   }
 
   return (
-    <div className="rounded-lg border bg-card">
+    <div className="rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

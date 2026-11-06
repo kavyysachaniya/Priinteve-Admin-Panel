@@ -23,7 +23,7 @@ export default async function NewJournalPage() {
         description="Create a manual balanced double-entry accounting adjustment."
         backHref="/accounting/journal"
       />
-      <div className="rounded-lg border bg-card p-6">
+      <div className="rounded-xl border bg-card p-6">
         <JournalForm accounts={accounts} />
       </div>
     </div>

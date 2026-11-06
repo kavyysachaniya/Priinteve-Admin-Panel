@@ -22,7 +22,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6">
-      <h1 className="text-xl font-semibold">Reset your password</h1>
+      <h1 className="font-serif text-2xl leading-tight">Reset your password</h1>
       <div className="space-y-2">
         <Label htmlFor="email">Email address</Label>
         <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

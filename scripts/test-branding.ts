@@ -29,7 +29,7 @@ for (const bad of ["", "red", "#12", "#gggggg", "#123456;}body{display:none}", "
 for (const color of ["#ffffff", "#ffff00", "#f5f5f5", "#000000", "#0a0a0a", "#0d3b33", "#2563eb", "#ff0000", "#808080"]) {
   const { light, dark } = readableBrandColors(color);
   assert(contrastRatio(light.color, "#ffffff") >= 3, `${color} is visible on the light theme, got ${light.color}`);
-  assert(contrastRatio(dark.color, "#171717") >= 3, `${color} is visible on the dark theme, got ${dark.color}`);
+  assert(contrastRatio(dark.color, "#1c1b19") >= 3, `${color} is visible on the dark theme, got ${dark.color}`);
   assert(contrastRatio(light.color, light.foreground) >= 4.5, `text on ${color} is readable (light)`);
   assert(contrastRatio(dark.color, dark.foreground) >= 4.5, `text on ${color} is readable (dark)`);
 }

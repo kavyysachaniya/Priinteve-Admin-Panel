@@ -1,15 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { toast } from "sonner";
 import { useSession, signOut } from "next-auth/react";
 import { Menu, Search, Plus, Settings, LogOut, ChevronDown, UserRound } from "lucide-react";
 import { NAV_SECTIONS, QUICK_ACTIONS } from "@/lib/nav-config";
 import { ROLE_PERMISSIONS } from "@/lib/auth/permissions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -23,8 +21,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { LogoMark } from "@/components/layout/logo-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { ActiveTimerHeaderChip } from "@/components/projects/active-timer-header-chip";
 import { NotificationBell } from "@/components/layout/notification-bell";
+import { CommandBar } from "@/components/layout/command-bar";
 
 function currentSectionLabel(pathname: string): string {
   if (pathname.startsWith("/account")) return "My account";
@@ -56,6 +54,19 @@ export function Topbar() {
 
   const user = session?.user;
   const role = user?.role;
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (!role || role === "CLIENT") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setSearchOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [role]);
 
   // Filter quick actions based on permissions
   const filteredQuickActions = QUICK_ACTIONS.filter((action) => {
@@ -65,7 +76,7 @@ export function Topbar() {
   });
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-15 shrink-0 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:px-6 lg:px-8">
       <Button
         variant="ghost"
         size="icon"
@@ -77,8 +88,8 @@ export function Topbar() {
       </Button>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-[260px] bg-sidebar p-0 text-sidebar-foreground border-r border-sidebar-border [&_svg]:shrink-0">
-          <SheetHeader className="h-14 flex-row items-center border-b border-sidebar-border px-4">
+        <SheetContent side="left" className="w-[260px] border-0 bg-sidebar p-0 text-sidebar-foreground [&_svg]:shrink-0">
+          <SheetHeader className="h-16 flex-row items-center px-5">
             <SheetTitle asChild>
               <LogoMark />
             </SheetTitle>
@@ -87,28 +98,31 @@ export function Topbar() {
         </SheetContent>
       </Sheet>
 
-      <h1 className="text-[15px] font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-sm font-medium">{title}</h1>
 
-      <div className="ml-2 hidden max-w-sm flex-1 md:block">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={user?.role === "CLIENT" ? "Search…" : "Search customers, quotations, invoices…"}
-            className="h-9 bg-muted/50 pl-8 text-sm"
-            onFocus={(e) => e.currentTarget.blur()}
-            readOnly
-            onClick={() => toast.info("Global search is coming soon")}
-          />
-        </div>
-      </div>
+      {role && role !== "CLIENT" && (
+        <>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            className="ml-2 hidden h-10 max-w-sm flex-1 items-center gap-3 rounded-lg border bg-muted px-3 text-left text-sm text-muted-foreground transition-colors duration-150 outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring/25 md:flex"
+          >
+            <Search className="size-4 shrink-0" />
+            <span className="flex-1 truncate">Search customers, invoices, projects…</span>
+            <kbd className="rounded border bg-background px-1.5 py-0.5 font-mono text-[10px]">Ctrl K</kbd>
+          </button>
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSearchOpen(true)} aria-label="Search">
+            <Search className="size-5" />
+          </Button>
+          <CommandBar open={searchOpen} onOpenChange={setSearchOpen} />
+        </>
+      )}
 
       <div className="ml-auto flex items-center gap-2">
-        <ActiveTimerHeaderChip />
-
         {filteredQuickActions.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" className="gap-1.5 font-medium shadow-xs">
+              <Button size="sm" className="gap-1.5">
                 <Plus className="size-4" />
                 <span className="hidden sm:inline">New</span>
                 <ChevronDown className="size-3.5 opacity-70" />
@@ -131,8 +145,8 @@ export function Topbar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="ml-1 flex items-center gap-2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Avatar className="size-8 ring-1 ring-border">
-                <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+              <Avatar className="size-8">
+                <AvatarFallback className="bg-secondary text-xs font-semibold text-foreground">
                   {getInitials(user?.name)}
                 </AvatarFallback>
               </Avatar>

@@ -73,9 +73,9 @@ export function InstallerUpload({ current, storageConfigured }: { current: Insta
   }
 
   return (
-    <div className="rounded-lg border bg-card p-5">
+    <div className="rounded-xl border bg-card p-5">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold">Desktop app installer</h3>
+        <h3 className="text-section-title">Desktop app installer</h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Upload the Windows installer (<span className="font-mono">Priinteve-Companion-Setup-x.y.z.exe</span>; keep this name, since it carries the version. Built with{" "}
           <span className="font-mono">npm run dist</span> in <span className="font-mono">companion/</span>). Everyone with

@@ -47,7 +47,7 @@ export function OperationalWidgets({
         <div>
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>Pending Production</span>
-            <Factory className="size-4 text-purple-600" />
+            <Factory className="size-4 text-chart-5" />
           </div>
           <p className="text-xl font-bold text-foreground">{pendingProductionCount} Active Jobs</p>
           <p className="text-xs text-muted-foreground mt-1">Jobs currently in manufacturing</p>
@@ -64,7 +64,7 @@ export function OperationalWidgets({
         <div>
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>Deliveries Today</span>
-            <Truck className="size-4 text-emerald-600" />
+            <Truck className="size-4 text-success" />
           </div>
           <p className="text-xl font-bold text-foreground">{deliveriesTodayCount} Scheduled</p>
           <p className="text-xs text-muted-foreground mt-1">Orders out for dispatch</p>
@@ -81,11 +81,11 @@ export function OperationalWidgets({
         <div>
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
             <span>Recent Expense</span>
-            <Receipt className="size-4 text-rose-600" />
+            <Receipt className="size-4 text-destructive" />
           </div>
           {recentExpenses.length > 0 ? (
             <div>
-              <p className="text-xl font-bold text-rose-600 dark:text-rose-400">
+              <p className="text-xl font-bold text-destructive">
                 {formatCurrency(recentExpenses[0].totalAmountPaise)}
               </p>
               <p className="text-xs text-muted-foreground mt-1 line-clamp-1">

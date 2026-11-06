@@ -11,7 +11,7 @@ export default function Loading() {
         <Skeleton className="h-9 w-32" />
       </div>
       <Skeleton className="h-9 w-40" />
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card">
         <div className="divide-y">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="flex items-center gap-4 p-4">

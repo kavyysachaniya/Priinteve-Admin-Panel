@@ -79,12 +79,12 @@ export default async function InvoiceDetailPage({ params }: PageProps<"/invoices
       <DocumentPreview doc={doc} />
 
       <div className="print-hide mx-auto mt-6 w-full max-w-[210mm] space-y-6">
-        <div className="rounded-lg border bg-card p-5">
-          <h3 className="mb-3 text-sm font-semibold">Payment History</h3>
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="mb-3 text-section-title">Payment History</h3>
           <PaymentHistory payments={invoice.payments} />
         </div>
-        <div className="rounded-lg border bg-card p-5">
-          <h3 className="mb-3 text-sm font-semibold">Activity</h3>
+        <div className="rounded-xl border bg-card p-5">
+          <h3 className="mb-3 text-section-title">Activity</h3>
           <ActivityTimeline items={invoice.activityLogs} />
         </div>
       </div>

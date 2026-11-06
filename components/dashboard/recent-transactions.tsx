@@ -14,7 +14,7 @@ export function RecentTransactions({ transactions }: { transactions: RecentTrans
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>

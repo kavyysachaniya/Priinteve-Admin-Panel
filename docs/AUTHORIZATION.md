@@ -206,6 +206,7 @@ The check runs before the action's `try` block, so a denied action **throws** (t
 | `/api/time-entries/[id]/approve` | POST / DELETE | `projects:approve_time` | Approve / unapprove one entry; a running entry can't be approved |
 | `/api/projects/[id]/time-entries/approve` | POST | `projects:approve_time` | Approves all completed, unapproved entries of the project |
 | `/api/projects/[id]/assignable-users` | GET | `tasks:view` | Admins, assigned employees and the project's client users (id, name, role); 404 if the project isn't visible |
+| `/api/search` | GET | Signed in, not a Client; each result group needs that module's `:view` permission, and projects follow `getVisibleProjectsQuery` | **403** for clients; empty result for a query under 2 characters |
 | `/api/calendar/feed` | GET | **none in the handler** — only the `proxy.ts` session check | 500 on error |
 | `/api/companion/briefing` | GET | **Bearer device token** (no session). Excluded from the `proxy.ts` session check by exact path; `authenticateDevice()` rejects unknown, revoked, inactive-user or no-`companion:use` tokens | **401** JSON on a bad token |
 | `/api/companion/google/connect`, `.../callback` | GET | `companion:use`, plus the team policy for Gmail; OAuth `state` checked against an httpOnly cookie | Redirect back to `/companion?notice=<code>` |
@@ -258,6 +259,9 @@ Implemented in `lib/services/projects.ts`; details in [PROJECTS.md](./PROJECTS.m
 - **Invite and reset links** end when the account's email, password or status changes, and never work on an inactive account.
 - **Sessions belong to a company:** a token only works on the address of the company it signed in to ([COMPANIES.md](./COMPANIES.md)).
 - **`callbackUrl` is validated.** `safeCallbackUrl()` (`lib/auth/safe-redirect.ts`) allows same-site relative paths only and otherwise uses `/dashboard`.
+- **Task visibility has one rule:** `visibleTasksWhere` and `employeeCanSeeTask` in `lib/auth/task-sharing.ts`, used by task lists, planner, calendar, feed, customer page, dashboard and task page. Employees see tasks on their projects, or ones they created, are assigned to or are tagged on.
+- **Employee limits:** no financials or company activity log on the dashboard. Only admins change a project's customer or team, or a customer's status. Only the creator or an admin deletes a task. Only the author or an admin changes a note or calendar event. Converting a quotation to an invoice also needs `invoices:create`.
+- **Admin safety:** the last active admin can't be demoted or deactivated, and role, status and password changes are logged.
 - **Client data is whitelisted.** `lib/auth/client-redaction.ts` builds what `CLIENT` users receive from project and task services, the task page and `GET /api/tasks/[id]`. `getTaskDetail` itself stays unredacted because services use it for access checks, so a new display caller must redact it.
 - **Project form pages:** `/projects/new` needs `projects:create`. `/projects/[id]/edit` needs `projects:edit` and the normal project scope, so employees get a 404 on projects they aren't assigned to.
 - **Revenue chart:** `getRevenueSeriesAction` refuses `CLIENT` users.

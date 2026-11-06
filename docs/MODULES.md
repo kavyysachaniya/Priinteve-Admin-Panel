@@ -48,7 +48,7 @@ Services live in `lib/services/`, actions in `lib/actions/`, and module componen
 - **Data:** payments, expenses, invoices, quotations, tasks, production jobs, deliveries, activity log.
 - **Rules:**
   - KPI cards (revenue, expenses, net profit) are current calendar month on a cash basis, compared with last month.
-  - "Outstanding Payments" covers all non-cancelled invoices, including drafts.
+  - "Outstanding" covers all non-cancelled invoices, including drafts.
   - "Needs attention" lists overdue and unpaid invoices, quotations awaiting a reply (`SENT`) and recent invoices.
   - Operational widgets show today's open tasks, active production jobs and today's scheduled deliveries.
   - There's no permission gate: every signed-in user, including Employees, sees these figures.

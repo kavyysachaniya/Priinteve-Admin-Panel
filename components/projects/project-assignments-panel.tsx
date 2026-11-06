@@ -192,7 +192,7 @@ export function ProjectAssignmentsPanel({
             {assignments.map((assignment) => (
               <div
                 key={assignment.id}
-                className="flex items-center justify-between p-2.5 rounded-lg border bg-card hover:bg-muted/30 transition group"
+                className="flex items-center justify-between p-2.5 rounded-xl border bg-card hover:bg-muted/30 transition group"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar className="size-8">

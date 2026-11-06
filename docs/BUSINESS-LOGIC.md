@@ -153,7 +153,7 @@ Source: `lib/services/payments.ts`.
 | Where | Definition | Source |
 |---|---|---|
 | Invoice page | `total − amountPaid` | `app/(app)/invoices/[id]/page.tsx` |
-| Dashboard "Outstanding Payments" card | Sum over all non-cancelled invoices, **including drafts** | `getSummaryCards()` in `dashboard.ts` |
+| Dashboard "Outstanding" card | Sum over all non-cancelled invoices, **including drafts** | `getSummaryCards()` in `dashboard.ts` |
 | Customer list and detail | Sum over the customer's non-cancelled invoices | `customers.ts` |
 | Receivables report, Finance overview | Invoices that are not `DRAFT` or `CANCELLED`, grouped by customer, with days overdue | `getReceivables()` in `accounting/reports.ts` |
 

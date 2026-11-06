@@ -224,9 +224,9 @@ export function JournalForm({ accounts }: { accounts: AccountOption[] }) {
                     <button
                       type="button"
                       onClick={() => removeLine(idx)}
-                      className="text-red-500 hover:text-red-700 transition-colors"
+                      className="text-destructive hover:text-destructive transition-colors"
                     >
-                      <Trash2 className="size-4 text-red-600 dark:text-red-400" />
+                      <Trash2 className="size-4 text-destructive" />
                     </button>
                   </td>
                 </tr>
@@ -258,17 +258,17 @@ export function JournalForm({ accounts }: { accounts: AccountOption[] }) {
           </div>
           <div>
             <span className="text-muted-foreground block text-[10px] uppercase font-sans">Difference</span>
-            <span className={`font-bold ${diff > 0.005 ? "text-red-500" : "text-emerald-500"}`}>
+            <span className={`font-bold ${diff > 0.005 ? "text-destructive" : "text-success"}`}>
               ₹{diff.toFixed(2)}
             </span>
           </div>
           <div className="flex items-end h-full">
             {isBalanced ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+              <span className="inline-flex items-center rounded-full bg-success/10 px-2 py-1 text-xs font-medium text-success ring-1 ring-inset ring-success/20">
                 Balanced
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive ring-1 ring-inset ring-destructive/20">
                 <AlertCircle className="size-3" /> Unbalanced
               </span>
             )}

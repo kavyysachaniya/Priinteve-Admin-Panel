@@ -41,7 +41,7 @@ export default async function CustomersPage(props: {
     <div>
       <PageHeader
         title="Customers"
-        description="Everyone you do business with — individuals and companies."
+        description={`${total} ${total === 1 ? "customer" : "customers"}. Everyone you do business with.`}
         actions={
           <Button asChild>
             <Link href="/customers/new">
@@ -51,7 +51,7 @@ export default async function CustomersPage(props: {
         }
       />
 
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
           <TableToolbar placeholder="Search by name, phone, email, GSTIN…">
             <TableFilterSelect
@@ -102,8 +102,8 @@ export default async function CustomersPage(props: {
                 <TableRow key={customer.id}>
                   <TableCell className="max-w-[220px]">
                     <Link href={`/customers/${customer.id}`} className="flex items-center gap-2.5 py-1">
-                      <Avatar className="size-8 shrink-0">
-                        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                      <Avatar className="size-8 shrink-0 rounded-lg after:rounded-lg">
+                        <AvatarFallback className="rounded-lg bg-secondary text-xs font-semibold text-foreground">
                           {initials(customer.name)}
                         </AvatarFallback>
                       </Avatar>

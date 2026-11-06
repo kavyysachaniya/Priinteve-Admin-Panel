@@ -58,12 +58,12 @@ export function TableToolbar({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       <div className="relative w-full max-w-xs">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={value}
           onChange={handleChange}
           placeholder={placeholder}
-          className="h-9 pl-8"
+          className="pl-9"
         />
       </div>
       {children}

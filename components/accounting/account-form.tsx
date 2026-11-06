@@ -50,7 +50,7 @@ export function AccountForm() {
           placeholder="e.g. 1040"
           className="w-full text-xs px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
         />
-        {errors.code && <p className="text-red-500 text-xs mt-1">{errors.code.message}</p>}
+        {errors.code && <p className="text-destructive text-xs mt-1">{errors.code.message}</p>}
       </div>
 
       <div>
@@ -63,7 +63,7 @@ export function AccountForm() {
           placeholder="e.g. UPI Razorpay"
           className="w-full text-xs px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
         />
-        {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
+        {errors.name && <p className="text-destructive text-xs mt-1">{errors.name.message}</p>}
       </div>
 
       <div>

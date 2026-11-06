@@ -46,7 +46,7 @@ export default async function ProfitAndLossPage(props: { searchParams: Promise<S
       </div>
 
       {/* Date Filters Form */}
-      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-lg border bg-card print:hidden">
+      <form method="get" className="flex flex-wrap items-center gap-3 p-4 rounded-xl border bg-card print:hidden">
         <div className="flex flex-col gap-1">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase">Range Preset</label>
           <select
@@ -95,10 +95,10 @@ export default async function ProfitAndLossPage(props: { searchParams: Promise<S
       </form>
 
       {/* Report Document */}
-      <div id="report-container" className="rounded-lg border bg-card p-8 space-y-6 bg-white dark:bg-zinc-950 font-sans">
+      <div id="report-container" className="rounded-xl border bg-card p-8 space-y-6 bg-white font-sans">
         {/* Header */}
         <div className="text-center border-b pb-6 space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground"><CompanyName /></h2>
+          <h2 className="font-serif text-[1.75rem] leading-tight text-foreground"><CompanyName /></h2>
           <h3 className="text-lg font-semibold uppercase tracking-wider text-muted-foreground">
             Profit & Loss Statement
           </h3>
@@ -119,7 +119,7 @@ export default async function ProfitAndLossPage(props: { searchParams: Promise<S
           </div>
           <div className="border rounded p-4 bg-primary/5 border-primary/20">
             <span className="text-[10px] font-sans text-primary/80 block uppercase">Net Profit / Loss</span>
-            <span className={`text-lg font-bold ${report.netProfitPaise >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500"}`}>
+            <span className={`text-lg font-bold ${report.netProfitPaise >= 0 ? "text-success" : "text-destructive"}`}>
               {formatCurrency(report.netProfitPaise)}
             </span>
           </div>
@@ -208,7 +208,7 @@ export default async function ProfitAndLossPage(props: { searchParams: Promise<S
           {/* NET SUMMARY */}
           <div className="flex justify-between items-center bg-muted/20 border rounded-lg p-5">
             <span className="text-sm font-bold text-foreground uppercase">Net Earnings (Profit / Loss)</span>
-            <span className={`text-lg font-mono font-bold ${report.netProfitPaise >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-500"}`}>
+            <span className={`text-lg font-mono font-bold ${report.netProfitPaise >= 0 ? "text-success" : "text-destructive"}`}>
               {formatCurrency(report.netProfitPaise)}
             </span>
           </div>

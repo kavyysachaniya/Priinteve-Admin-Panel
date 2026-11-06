@@ -39,7 +39,7 @@ export function ClientProjectDashboard({
         <div className="rounded-full bg-primary/10 p-4 mb-4 text-primary">
           <FolderKanban className="size-10" />
         </div>
-        <h2 className="text-xl font-bold tracking-tight text-foreground">
+        <h2 className="font-serif text-2xl leading-tight text-foreground">
           Welcome to Your Project Portal
         </h2>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
@@ -67,7 +67,7 @@ export function ClientProjectDashboard({
       {/* Top Header & Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h1 className="flex items-center gap-2 font-serif text-[1.75rem] leading-tight tracking-[-0.015em] text-foreground sm:text-page-title">
             <span>Project Dashboard</span>
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -101,11 +101,11 @@ export function ClientProjectDashboard({
       </div>
 
       {/* Main Project Overview Card */}
-      <Card className="overflow-hidden border shadow-sm">
-        <div className="bg-muted/30 border-b px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <Card className="overflow-hidden py-0">
+        <div className="bg-muted border-b px-6 py-5 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-lg font-bold text-foreground">{project.name}</h2>
+              <h2 className="font-serif text-2xl leading-tight text-foreground">{project.name}</h2>
               <ProjectStatusBadge status={project.status} />
               <ProjectPriorityBadge priority={project.priority} />
             </div>
@@ -133,7 +133,7 @@ export function ClientProjectDashboard({
                 <span className="text-xs font-medium">Total Time Logged</span>
                 <Clock className="size-4 text-primary" />
               </div>
-              <p className="text-2xl font-bold font-mono tracking-tight text-foreground">
+              <p className="text-figure text-foreground">
                 {formatDuration(project.totalDurationSeconds)}
               </p>
               <p className="text-[11px] text-muted-foreground">
@@ -143,14 +143,14 @@ export function ClientProjectDashboard({
 
             {/* Live Work Indicator */}
             <div className={`p-4 rounded-xl border space-y-1 transition ${
-              project.activeTimer ? "bg-emerald-500/5 border-emerald-500/30" : "bg-card/60"
+              project.activeTimer ? "bg-success/5 border-success/30" : "bg-card/60"
             }`}>
               <div className="flex items-center justify-between text-muted-foreground">
                 <span className="text-xs font-medium">Current Status</span>
                 {project.activeTimer ? (
                   <span className="relative flex size-2.5">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-75" />
+                    <span className="relative inline-flex size-2.5 rounded-full bg-success" />
                   </span>
                 ) : (
                   <CheckCircle2 className="size-4 text-muted-foreground/60" />
@@ -158,7 +158,7 @@ export function ClientProjectDashboard({
               </div>
               {project.activeTimer ? (
                 <div>
-                  <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                  <p className="text-sm font-semibold text-success">
                     Live Session Active
                   </p>
                   <p className="text-xs text-muted-foreground truncate max-w-[180px]">
@@ -184,7 +184,7 @@ export function ClientProjectDashboard({
                 <ListTodo className="size-4 text-primary" />
               </div>
               <div className="flex items-baseline justify-between">
-                <span className="text-2xl font-bold text-foreground tracking-tight">
+                <span className="text-figure text-foreground">
                   {progressPercentage}%
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -239,13 +239,13 @@ export function ClientProjectDashboard({
                 </div>
                 <div className="flex items-center justify-between py-1 border-b">
                   <span className="text-muted-foreground">In Progress</span>
-                  <span className="font-semibold text-amber-600 dark:text-amber-400">
+                  <span className="font-semibold text-warning">
                     {inProgressTasks}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1">
                   <span className="text-muted-foreground">Completed</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-semibold text-success">
                     {completedTasks}
                   </span>
                 </div>

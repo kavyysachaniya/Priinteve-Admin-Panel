@@ -24,7 +24,7 @@ export function VendorDetail({ vendor }: { vendor: VendorDetailType }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{vendor.businessName}</h1>
+            <h1 className="font-serif text-[1.75rem] leading-tight tracking-[-0.015em] text-foreground sm:text-page-title">{vendor.businessName}</h1>
             <VendorStatusBadge status={vendor.status} />
           </div>
           {vendor.contactPerson && (

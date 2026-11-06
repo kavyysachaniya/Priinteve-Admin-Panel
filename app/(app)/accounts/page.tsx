@@ -59,9 +59,9 @@ export default async function ChartOfAccountsPage() {
           const totalBalance = group.items.reduce((sum, item) => sum + item.balancePaise, 0);
 
           return (
-            <div key={group.title} className="rounded-lg border bg-card">
+            <div key={group.title} className="rounded-xl border bg-card">
               <div className="flex items-center justify-between border-b px-5 py-4 bg-muted/20">
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <h3 className="text-section-title text-foreground flex items-center gap-2">
                   <Calculator className="size-4 text-muted-foreground" />
                   {group.title} ({group.items.length} accounts)
                 </h3>
@@ -90,7 +90,7 @@ export default async function ChartOfAccountsPage() {
                           {acc.name}
                         </Link>
                         {acc.isSystem && (
-                          <span className="ml-2 inline-flex items-center rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 ring-1 ring-inset ring-blue-750/10 dark:bg-blue-400/10 dark:text-blue-400">
+                          <span className="ml-2 inline-flex items-center rounded-md bg-chart-2/10 px-1.5 py-0.5 text-[10px] font-medium text-chart-2 ring-1 ring-inset ring-chart-2/10 ">
                             System
                           </span>
                         )}
@@ -107,7 +107,7 @@ export default async function ChartOfAccountsPage() {
                       </TableCell>
                       <TableCell className="text-center">
                         <span className={`inline-flex items-center justify-center rounded-full px-2 py-1 text-xs font-semibold leading-none ${
-                          acc.isActive ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400" : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                          acc.isActive ? "bg-success/10 text-success " : "bg-destructive/10 text-destructive "
                         }`}>
                           {acc.isActive ? "Active" : "Inactive"}
                         </span>

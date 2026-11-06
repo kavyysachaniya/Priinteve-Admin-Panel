@@ -163,9 +163,9 @@ export function TaskCardView({
 
   return (
     <div
-      className={`rounded-lg border bg-card p-3 text-xs shadow-sm transition ${
-        dragging ? "rotate-1 shadow-lg ring-2 ring-primary/40" : "hover:border-primary/40"
-      } ${running ? "border-emerald-500/50" : ""}`}
+      className={`rounded-xl border bg-card p-3 text-xs shadow-xs transition ${
+        dragging ? "rotate-1 shadow-popover ring-2 ring-primary/40" : "hover:border-primary/40"
+      } ${running ? "border-success/50" : ""}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2">
@@ -228,12 +228,12 @@ export function TaskCardView({
       )}
 
       {viewer.role !== "CLIENT" && task.clientVisible && (
-        <span className="mr-1 mt-1.5 inline-block rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+        <span className="mr-1 mt-1.5 inline-block rounded bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success">
           Shared
         </span>
       )}
       {task.createdByRole === "CLIENT" && (
-        <span className="mt-1.5 inline-block rounded bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-600 dark:text-sky-400">
+        <span className="mt-1.5 inline-block rounded bg-chart-2/10 px-1.5 py-0.5 text-[10px] font-medium text-chart-2">
           Client request
         </span>
       )}
@@ -241,7 +241,7 @@ export function TaskCardView({
       <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground">
         {deadline && (
           <span
-            className={`flex items-center gap-1 ${deadline.overdue ? "font-semibold text-rose-600 dark:text-rose-400" : ""}`}
+            className={`flex items-center gap-1 ${deadline.overdue ? "font-semibold text-destructive" : ""}`}
           >
             <CalendarClock className="size-3" />
             {deadline.label}
@@ -281,8 +281,8 @@ export function TaskCardView({
               <ElapsedTime startedAt={running.startedAt} />
             </Button>
           ) : (
-            <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
-              <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
+            <span className="flex items-center gap-1 text-[11px] text-success">
+              <span className="size-1.5 animate-pulse rounded-full bg-success" />
               {running.user?.name ?? "A team member"}
               {viewer.role === "CLIENT" ? " is working" : <> · <ElapsedTime startedAt={running.startedAt} /></>}
             </span>

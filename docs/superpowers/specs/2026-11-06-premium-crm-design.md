@@ -8,7 +8,7 @@ The app works, but it looks like a generic admin template: a 28-link sidebar, st
 
 | Topic | Decision |
 |---|---|
-| Visual style | Refined light: warm off-white surfaces, deep ink text, generous spacing, one confident accent, precise tables. Matching dark mode |
+| Visual style | **Warm & refined**: warm paper surfaces, ink text, one deep-green accent, hairline borders, serif page titles. Light by default with a matching dark mode. Chosen from a clickable mockup after a dark "Green Deck" trial was rejected. Details: `docs/DESIGN.md` |
 | Scope | Every page redesigned, navigation regrouped, plus real CRM features: leads and sales pipeline, follow-ups, contact history |
 | Branding | Each company's logo and main colour still apply on top |
 | Commits | No co-author line |

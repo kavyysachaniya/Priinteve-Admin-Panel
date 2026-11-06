@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export function DesktopAppCard({ version, sizeBytes }: { version: string | null; sizeBytes: number | null }) {
   const size = sizeBytes ? `${(sizeBytes / (1024 * 1024)).toFixed(0)} MB` : null;
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center">
       <div className="flex items-start gap-3 sm:flex-1">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
           <MonitorDown className="size-5" />

@@ -49,15 +49,28 @@ export interface NavSection {
 export const NAV_SECTIONS: NavSection[] = [
   {
     label: null,
+    items: [{ label: "Home", href: "/dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Clients",
+    items: [{ label: "Customers", href: "/customers", icon: Users, requiredPermission: "customers:view" }],
+  },
+  {
+    label: "Work",
     items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
       { label: "Projects", href: "/projects", icon: FolderKanban, requiredPermission: "projects:view" },
+      { label: "Tasks", href: "/tasks", icon: CheckSquare, requiredPermission: "tasks:view" },
+      { label: "Planner", href: "/planner", icon: LayoutList, requiredPermission: "tasks:view" },
+      { label: "Calendar", href: "/calendar", icon: Calendar, requiredPermission: "calendar:view" },
+      { label: "Timesheet", href: "/timesheet", icon: Hourglass, requiredPermission: "timesheet:view" },
+      { label: "Notes", href: "/notes", icon: StickyNote, requiredPermission: "notes:view" },
+      { label: "Production", href: "/production", icon: Factory, requiredPermission: "production:view" },
+      { label: "Deliveries", href: "/deliveries", icon: Truck, requiredPermission: "deliveries:view" },
     ],
   },
   {
-    label: "SALES",
+    label: "Sales",
     items: [
-      { label: "Customers", href: "/customers", icon: Users, requiredPermission: "customers:view" },
       { label: "Products & Services", href: "/products", icon: Package, requiredPermission: "products:view" },
       { label: "Quotations", href: "/quotations", icon: FileText, requiredPermission: "quotations:view" },
       { label: "Orders", href: "/orders", icon: ShoppingBag, requiredPermission: "orders:view" },
@@ -66,25 +79,7 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: "OPERATIONS",
-    items: [
-      { label: "Production", href: "/production", icon: Factory, requiredPermission: "production:view" },
-      { label: "Deliveries", href: "/deliveries", icon: Truck, requiredPermission: "deliveries:view" },
-    ],
-  },
-  {
-    label: "PLANNER",
-    items: [
-      { label: "Planner", href: "/planner", icon: LayoutList, requiredPermission: "tasks:view" },
-      { label: "Companion", href: "/companion", icon: Bot, requiredPermission: "companion:use" },
-      { label: "Calendar", href: "/calendar", icon: Calendar, requiredPermission: "calendar:view" },
-      { label: "Tasks", href: "/tasks", icon: CheckSquare, requiredPermission: "tasks:view" },
-      { label: "Timesheet", href: "/timesheet", icon: Hourglass, requiredPermission: "timesheet:view" },
-      { label: "Notes", href: "/notes", icon: StickyNote, requiredPermission: "notes:view" },
-    ],
-  },
-  {
-    label: "FINANCE & ACCOUNTS",
+    label: "Money",
     items: [
       { label: "Overview", href: "/finance", icon: PieChart, requiredPermission: "finance:view" },
       { label: "Accounts", href: "/accounts", icon: BookOpen, requiredPermission: "accounting:view" },
@@ -96,11 +91,12 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: "OTHER",
+    label: "Admin",
     items: [
-      { label: "Companies", href: "/companies", icon: Building2, platformOwnerOnly: true },
       { label: "Users", href: "/users", icon: UserCheck, requiredPermission: "users:manage" },
       { label: "Settings", href: "/settings", icon: Settings, requiredPermission: "settings:view" },
+      { label: "Desktop app", href: "/companion", icon: Bot, requiredPermission: "companion:use" },
+      { label: "Companies", href: "/companies", icon: Building2, platformOwnerOnly: true },
     ],
   },
 ];

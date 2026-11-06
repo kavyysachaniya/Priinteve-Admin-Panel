@@ -15,7 +15,7 @@ export function PlannerWorkspace({ initialDate, data }: { initialDate: string; d
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between p-4 rounded-lg border bg-card">
+      <div className="flex items-center justify-between p-4 rounded-xl border bg-card">
         <div className="flex items-center gap-3">
           <Calendar className="size-5 text-primary" />
           <h2 className="text-lg font-bold text-foreground">{format(selectedDate, "EEEE, d MMMM yyyy")}</h2>
@@ -37,7 +37,7 @@ export function PlannerWorkspace({ initialDate, data }: { initialDate: string; d
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <CheckSquare className="size-4 text-blue-500" /> Operational Tasks ({data.tasks.length})
+              <CheckSquare className="size-4 text-chart-2" /> Operational Tasks ({data.tasks.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
@@ -59,7 +59,7 @@ export function PlannerWorkspace({ initialDate, data }: { initialDate: string; d
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Factory className="size-4 text-amber-500" /> Print Orders Due ({data.orders.length})
+              <Factory className="size-4 text-warning" /> Print Orders Due ({data.orders.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
@@ -84,7 +84,7 @@ export function PlannerWorkspace({ initialDate, data }: { initialDate: string; d
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Truck className="size-4 text-purple-500" /> Deliveries Scheduled ({data.deliveries.length})
+              <Truck className="size-4 text-chart-5" /> Deliveries Scheduled ({data.deliveries.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
@@ -109,7 +109,7 @@ export function PlannerWorkspace({ initialDate, data }: { initialDate: string; d
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <StickyNote className="size-4 text-emerald-500" /> Pinned Operational Notes
+              <StickyNote className="size-4 text-success" /> Pinned Operational Notes
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">

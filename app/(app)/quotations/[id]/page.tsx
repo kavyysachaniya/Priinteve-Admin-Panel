@@ -64,8 +64,8 @@ export default async function QuotationDetailPage({ params }: PageProps<"/quotat
 
       <DocumentPreview doc={doc} />
 
-      <div className="print-hide mx-auto mt-6 w-full max-w-[210mm] rounded-lg border bg-card p-5">
-        <h3 className="mb-3 text-sm font-semibold">Activity</h3>
+      <div className="print-hide mx-auto mt-6 w-full max-w-[210mm] rounded-xl border bg-card p-5">
+        <h3 className="mb-3 text-section-title">Activity</h3>
         <ActivityTimeline items={quotation.activityLogs} />
       </div>
     </div>

@@ -29,7 +29,7 @@ export function SetPasswordForm({ token, title }: { token: string; title: string
   if (done) {
     return (
       <div className="w-full max-w-md rounded-xl border bg-card p-6 text-center">
-        <h1 className="text-xl font-semibold">Your password is set</h1>
+        <h1 className="font-serif text-2xl leading-tight">Your password is set</h1>
         <Button asChild className="mt-4">
           <Link href="/login">Sign in</Link>
         </Button>
@@ -39,7 +39,7 @@ export function SetPasswordForm({ token, title }: { token: string; title: string
 
   return (
     <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6">
-      <h1 className="text-xl font-semibold">{title}</h1>
+      <h1 className="font-serif text-2xl leading-tight">{title}</h1>
       <div className="space-y-2">
         <Label htmlFor="password">New password</Label>
         <Input id="password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -58,7 +58,7 @@ export function SetPasswordForm({ token, title }: { token: string; title: string
 export function LinkExpiredNotice() {
   return (
     <div className="w-full max-w-md rounded-xl border bg-card p-6 text-center">
-      <h1 className="text-xl font-semibold">This link has expired</h1>
+      <h1 className="font-serif text-2xl leading-tight">This link has expired</h1>
       <p className="mt-2 text-sm text-muted-foreground">It may have been used already. You can ask for a new one.</p>
       <Button asChild variant="outline" className="mt-4">
         <Link href="/forgot-password">Reset password</Link>

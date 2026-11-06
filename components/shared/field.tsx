@@ -44,9 +44,9 @@ export function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border bg-card p-5">
+    <div className="rounded-xl border bg-card p-6">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <h3 className="text-card-title">{title}</h3>
         {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</div>
