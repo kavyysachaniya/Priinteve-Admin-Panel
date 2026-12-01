@@ -20,6 +20,7 @@ enum UserRole {
   ADMIN
   EMPLOYEE
   CLIENT
+  ACCOUNTANT
 }
 
 enum UserStatus {
@@ -1134,6 +1135,9 @@ model CompanySettings {
   /// Space kept clear for an uploaded letterhead's header and footer, on every page.
   letterheadTopMm    Int @default(45)
   letterheadBottomMm Int @default(25)
+  /// The same for the optional invoice-only letterhead.
+  invoiceLetterheadTopMm    Int @default(45)
+  invoiceLetterheadBottomMm Int @default(25)
   id               String    @id @default(cuid())
 
   name    String  @default("Your Company")

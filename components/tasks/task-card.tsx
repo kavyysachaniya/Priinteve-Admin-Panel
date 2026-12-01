@@ -17,7 +17,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { TaskStatus } from "@prisma/client";
+import type { TaskStatus, UserRole } from "@prisma/client";
 
 const MOVE_TARGETS: Array<{ status: TaskStatus; label: string }> = [
   { status: "TODO", label: "To Do" },
@@ -30,7 +30,7 @@ import type { BoardTask } from "@/lib/services/tasks";
 
 export interface BoardViewer {
   id: string;
-  role: "ADMIN" | "EMPLOYEE" | "CLIENT";
+  role: UserRole;
 }
 
 function formatElapsed(startedAt: Date | string, now: number) {

@@ -101,10 +101,11 @@ The same exporter powers **Export PDF** on the report pages (`components/reports
 
 ## Uploaded letterhead
 
-Admins can upload a full-page letterhead in **Settings → Branding** (or during setup) as PNG, JPG or PDF. Without one, documents use the built-in layout described above.
+Admins and accountants (`settings:edit`) can upload a full-page letterhead in **Settings → Branding** (or during setup) as PNG, JPG or PDF. Without one, documents use the built-in layout described above.
 
 - **Upload:** `lib/pdf/letterhead-file.ts` turns the file into one A4 JPEG in the browser, using the first page of a PDF (`pdfjs-dist`). The server only ever receives and checks that image, stored as the `letterhead` kind in `CompanyAsset`. A file that isn't A4-shaped is fitted without stretching, with white space around it.
 - **Margins:** `CompanySettings.letterheadTopMm` and `letterheadBottomMm` keep the letterhead's header and footer clear on every page.
+- **Invoice letterhead:** an optional second upload (`invoiceLetterhead` kind, margins `invoiceLetterheadTopMm`/`invoiceLetterheadBottomMm`) for a separate bill format. When set, `app/(app)/invoices/[id]/page.tsx` passes it and its margins in place of the main letterhead; quotations and orders keep the main one. The preview, print and PDF code is shared, so nothing else changes.
 - **Layout:** the logo, company name and From block are hidden because the letterhead shows them. Bill To moves beside the title. The company's GSTIN, when set, stays under the dates, because tax documents must show it. Bank details, signature and the thank-you line are unchanged.
 - **Long documents:** a document too long for one page continues on a new page with the letterhead on it, breaking between table rows and between the bottom blocks, in the preview, print and Download PDF alike.
 - **Screen:** a fixed 210 mm sheet, with the image as a background repeating every 297 mm. Narrow windows scroll it sideways. `components/documents/document-page-breaks.tsx` measures the blocks in the browser and moves any block that would cross a page's bottom margin to the top of the next page, using screen-only gaps (`data-page-gap`). `pausePreviewPageBreaks()` in `lib/pdf/exporter.ts` removes them during a PDF capture.

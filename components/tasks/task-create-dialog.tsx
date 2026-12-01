@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { TaskPriority, TaskStatus } from "@prisma/client";
+import type { TaskPriority, TaskStatus, UserRole } from "@prisma/client";
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
   TODO: "To Do",
@@ -31,13 +31,14 @@ const STATUS_LABEL: Record<TaskStatus, string> = {
 interface AssignableUser {
   id: string;
   name: string;
-  role: "ADMIN" | "EMPLOYEE" | "CLIENT";
+  role: UserRole;
 }
 
 const ROLE_LABEL: Record<AssignableUser["role"], string> = {
   ADMIN: "Admin",
   EMPLOYEE: "Employee",
   CLIENT: "Client",
+  ACCOUNTANT: "Accountant",
 };
 
 export function TaskCreateDialog({

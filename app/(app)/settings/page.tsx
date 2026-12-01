@@ -37,7 +37,10 @@ export default async function SettingsPage() {
 
       <Separator className="my-8" />
 
-      <BrandingForm assets={assets} brandColor={settings.brandColor} letterheadTopMm={settings.letterheadTopMm} letterheadBottomMm={settings.letterheadBottomMm} />
+      <BrandingForm assets={assets} brandColor={settings.brandColor} letterheadTopMm={settings.letterheadTopMm} letterheadBottomMm={settings.letterheadBottomMm}
+        invoiceLetterheadTopMm={settings.invoiceLetterheadTopMm}
+        invoiceLetterheadBottomMm={settings.invoiceLetterheadBottomMm}
+      />
 
       <Separator className="my-8" />
 

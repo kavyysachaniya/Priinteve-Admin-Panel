@@ -4,7 +4,7 @@ import { passwordSchema } from "@/lib/validations/password";
 export const userFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
   email: z.string().email("Please enter a valid email address").toLowerCase(),
-  role: z.enum(["ADMIN", "EMPLOYEE", "CLIENT"]),
+  role: z.enum(["ADMIN", "EMPLOYEE", "CLIENT", "ACCOUNTANT"]),
   status: z.enum(["ACTIVE", "INACTIVE"]),
   customerId: z.string().optional().or(z.literal("")).nullable(),
   password: passwordSchema.optional().or(z.literal("")),

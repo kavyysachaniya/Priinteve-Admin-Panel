@@ -1,10 +1,10 @@
 // Branding rules with no database access, so client code can use them and they're tested offline
 // (scripts/test-branding.ts).
 
-export const BRAND_ASSET_KINDS = ["logo", "favicon", "signature", "stamp", "letterhead"] as const;
+export const BRAND_ASSET_KINDS = ["logo", "favicon", "signature", "stamp", "letterhead", "invoiceLetterhead"] as const;
 export type BrandAssetKind = (typeof BRAND_ASSET_KINDS)[number];
 
-/** The login page needs these before anyone signs in. Signature, stamp and letterhead need a staff session. */
+/** The login page needs these before anyone signs in. Signature, stamp and letterheads need a staff session. */
 export const PUBLIC_BRAND_ASSETS: readonly BrandAssetKind[] = ["logo", "favicon"];
 
 export const BRAND_ASSET_MAX_BYTES = 2 * 1024 * 1024;
@@ -15,7 +15,11 @@ export const BRAND_ASSET_LABELS: Record<BrandAssetKind, string> = {
   signature: "Signature",
   stamp: "Stamp",
   letterhead: "Letterhead",
+  invoiceLetterhead: "Invoice letterhead",
 };
+
+export const LETTERHEAD_KINDS = ["letterhead", "invoiceLetterhead"] as const;
+export type LetterheadKind = (typeof LETTERHEAD_KINDS)[number];
 
 /** A letterhead's clear space, in mm. What's left of the 297 mm page must still hold the document. */
 export const LETTERHEAD_MARGIN_MAX_MM = 120;

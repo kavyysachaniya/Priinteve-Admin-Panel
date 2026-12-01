@@ -59,7 +59,7 @@ export async function setLetterheadMarginsAction(input: unknown): Promise<FormAc
   const parsed = letterheadMarginsSchema.safeParse(input);
   if (!parsed.success) return { success: false, message: "Enter margins as whole numbers." };
   try {
-    await setLetterheadMargins(parsed.data.topMm, parsed.data.bottomMm);
+    await setLetterheadMargins(parsed.data.kind, parsed.data.topMm, parsed.data.bottomMm);
     refreshApp();
     return { success: true };
   } catch (err) {

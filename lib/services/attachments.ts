@@ -4,6 +4,7 @@ import type { SessionUser } from "@/lib/auth/session";
 import { logActivity } from "@/lib/services/activity";
 import { getTaskDetail, listTaskStaffRecipients } from "@/lib/services/tasks";
 import { createNotification } from "@/lib/services/notifications";
+import { getExpenseDetail } from "@/lib/services/expenses";
 import {
   createDownloadUrl,
   createUploadUrl,
@@ -163,4 +164,113 @@ export async function deleteTaskAttachment(user: SessionUser, attachmentId: stri
     taskId: attachment.entityId,
     userId: user.id,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Expense bills: vendor bills and receipts kept with an expense. Same S3 flow as task files.
+// Access follows the expenses permissions, which the actions and the download route check.
+// ---------------------------------------------------------------------------
+
+const EXPENSE_ENTITY = "expense";
+
+async function existingExpense(expenseId: string) {
+  const expense = await getExpenseDetail(expenseId);
+  if (!expense) throw new Error("That expense could not be found.");
+  return expense;
+}
+
+const expenseUploaderPrefix = (expenseId: string, userId: string) => `${storageKey("expenses", expenseId)}/${userId}/`;
+
+export async function listExpenseAttachments(expenseId: string) {
+  return prisma.attachment.findMany({
+    where: { entityType: EXPENSE_ENTITY, entityId: expenseId, storageKey: { not: null } },
+    select: { id: true, fileName: true, fileSize: true, mimeType: true, createdAt: true },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export async function requestExpenseAttachmentUpload(
+  user: SessionUser,
+  input: { expenseId: string; fileName: string; mimeType: string; size: number },
+) {
+  const expense = await existingExpense(input.expenseId);
+  const contentType = resolveAttachmentType(input.fileName, input.mimeType);
+  if (!contentType) throw new Error("Only images (PNG, JPG, WebP, GIF), PDF, Word (DOC, DOCX) and XML files can be attached.");
+
+  const key = `${expenseUploaderPrefix(expense.id, user.id)}${randomUUID()}/${safeFileName(input.fileName)}`;
+  return { key, contentType, uploadUrl: await createUploadUrl(key, contentType) };
+}
+
+export async function confirmExpenseAttachment(user: SessionUser, input: { expenseId: string; key: string; fileName: string }) {
+  const expense = await existingExpense(input.expenseId);
+  if (!isPanelKey(input.key) || !input.key.startsWith(expenseUploaderPrefix(expense.id, user.id))) {
+    throw new Error("That upload doesn't belong to this expense.");
+  }
+  const alreadyRecorded = await prisma.attachment.findFirst({ where: { storageKey: input.key }, select: { id: true } });
+  if (alreadyRecorded) throw new Error("That file has already been added.");
+
+  const head = await headObject(input.key);
+  if (!head) throw new Error("The upload didn't reach storage. Please try again.");
+  const contentType = head.contentType && ATTACHMENT_TYPES[head.contentType] ? head.contentType : null;
+  if (!contentType || head.size > ATTACHMENT_MAX_BYTES) {
+    await deleteObjectQuietly(input.key);
+    throw new Error("That file isn't allowed.");
+  }
+
+  const fileName = input.fileName.trim().slice(0, 200);
+  const attachment = await prisma.attachment.create({
+    data: {
+      fileName,
+      fileUrl: storageUrl(input.key),
+      fileSize: head.size,
+      mimeType: contentType,
+      entityType: EXPENSE_ENTITY,
+      entityId: expense.id,
+      storageKey: input.key,
+      uploadedById: user.id,
+    },
+  });
+  await logActivity({
+    type: "expense.bill_added",
+    message: `Bill "${fileName}" attached to ${expense.number}`,
+    entityType: "expense",
+    entityId: expense.id,
+    expenseId: expense.id,
+    userId: user.id,
+  });
+  return attachment.id;
+}
+
+async function expenseAttachment(attachmentId: string) {
+  const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } });
+  if (!attachment || attachment.entityType !== EXPENSE_ENTITY || !attachment.storageKey) {
+    throw new Error("That file could not be found.");
+  }
+  return attachment as typeof attachment & { storageKey: string };
+}
+
+/** A 5-minute link. Images and PDFs open in the browser; other types download. */
+export async function getExpenseAttachmentDownloadUrl(attachmentId: string) {
+  const attachment = await expenseAttachment(attachmentId);
+  const inline = attachment.mimeType ? ATTACHMENT_TYPES[attachment.mimeType]?.inline ?? false : false;
+  return createDownloadUrl(attachment.storageKey, attachment.fileName, {
+    inline,
+    contentType: attachment.mimeType ?? undefined,
+  });
+}
+
+/** Returns the expense id, so the caller can refresh its page. */
+export async function deleteExpenseAttachment(user: SessionUser, attachmentId: string) {
+  const attachment = await expenseAttachment(attachmentId);
+  await prisma.attachment.delete({ where: { id: attachment.id } });
+  await deleteObjectQuietly(attachment.storageKey);
+  await logActivity({
+    type: "expense.bill_removed",
+    message: `Bill "${attachment.fileName}" removed`,
+    entityType: "expense",
+    entityId: attachment.entityId,
+    expenseId: attachment.entityId,
+    userId: user.id,
+  });
+  return attachment.entityId;
 }

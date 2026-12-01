@@ -7,9 +7,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { removeBrandAssetAction, setLetterheadMarginsAction, uploadBrandAssetAction } from "@/lib/actions/branding";
-import { LETTERHEAD_MARGIN_MAX_MM } from "@/lib/branding";
+import { LETTERHEAD_MARGIN_MAX_MM, type LetterheadKind } from "@/lib/branding";
 
-export function LetterheadRow({ url, topMm, bottomMm }: { url: string | null; topMm: number; bottomMm: number }) {
+const COPY: Record<LetterheadKind, { title: string; hint: string; updated: string; removed: string }> = {
+  letterhead: {
+    title: "Letterhead",
+    hint: "Your full-page design, printed behind every page of quotations, invoices and orders. PNG, JPG or PDF, up to 25 MB. A4 works best.",
+    updated: "Letterhead updated",
+    removed: "Letterhead removed. Documents use the standard layout again.",
+  },
+  invoiceLetterhead: {
+    title: "Invoice letterhead",
+    hint: "Optional. A separate bill format for invoices only; quotations and orders keep the letterhead above. PNG, JPG or PDF, up to 25 MB.",
+    updated: "Invoice letterhead updated",
+    removed: "Invoice letterhead removed. Invoices use the main letterhead again.",
+  },
+};
+
+export function LetterheadRow({ kind = "letterhead", url, topMm, bottomMm }: { kind?: LetterheadKind; url: string | null; topMm: number; bottomMm: number }) {
+  const copy = COPY[kind];
   const router = useRouter();
   const [top, setTop] = useState(String(topMm));
   const [bottom, setBottom] = useState(String(bottomMm));
@@ -27,14 +43,14 @@ export function LetterheadRow({ url, topMm, bottomMm }: { url: string | null; to
         const { prepareLetterhead } = await import("@/lib/pdf/letterhead-file");
         const prepared = await prepareLetterhead(file);
         const formData = new FormData();
-        formData.set("kind", "letterhead");
+        formData.set("kind", kind);
         formData.set("file", prepared.file);
         const result = await uploadBrandAssetAction(formData);
         if (!result.success) {
           toast.error(result.message);
           return;
         }
-        toast.success("Letterhead updated", prepared.notice ? { description: prepared.notice } : undefined);
+        toast.success(copy.updated, prepared.notice ? { description: prepared.notice } : undefined);
         router.refresh();
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "We couldn't use this file.");
@@ -44,19 +60,19 @@ export function LetterheadRow({ url, topMm, bottomMm }: { url: string | null; to
 
   function remove() {
     startTransition(async () => {
-      const result = await removeBrandAssetAction("letterhead");
+      const result = await removeBrandAssetAction(kind);
       if (!result.success) {
         toast.error(result.message);
         return;
       }
-      toast.success("Letterhead removed. Documents use the standard layout again.");
+      toast.success(copy.removed);
       router.refresh();
     });
   }
 
   function saveMargins() {
     startTransition(async () => {
-      const result = await setLetterheadMarginsAction({ topMm: topValue, bottomMm: bottomValue });
+      const result = await setLetterheadMarginsAction({ kind, topMm: topValue, bottomMm: bottomValue });
       if (!result.success) {
         toast.error(result.message);
         return;
@@ -70,10 +86,8 @@ export function LetterheadRow({ url, topMm, bottomMm }: { url: string | null; to
     <div className="rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-4">
         <div className="min-w-40 flex-1">
-          <p className="text-sm font-medium">Letterhead</p>
-          <p className="text-xs text-muted-foreground">
-            Your full-page design, printed behind every page of quotations, invoices and orders. PNG, JPG or PDF, up to 25 MB. A4 works best.
-          </p>
+          <p className="text-sm font-medium">{copy.title}</p>
+          <p className="text-xs text-muted-foreground">{copy.hint}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button asChild type="button" size="sm" variant="outline" disabled={pending}>
@@ -103,7 +117,7 @@ export function LetterheadRow({ url, topMm, bottomMm }: { url: string | null; to
         <div className="mt-4 flex flex-wrap items-start gap-5 border-t pt-4">
           <div className="relative aspect-[210/297] w-36 shrink-0 overflow-hidden rounded-sm border bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt="Your letterhead" className="size-full object-contain" />
+            <img src={url} alt={`Your ${copy.title.toLowerCase()}`} className="size-full object-contain" />
             {/* Shows where document content will sit, updating as the margins are typed. */}
             <div
               aria-hidden="true"
@@ -117,12 +131,12 @@ export function LetterheadRow({ url, topMm, bottomMm }: { url: string | null; to
             </p>
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="letterhead-top">Top margin (mm)</Label>
-                <Input id="letterhead-top" type="number" inputMode="numeric" min={0} max={LETTERHEAD_MARGIN_MAX_MM} step={1} value={top} onChange={(e) => setTop(e.target.value)} className="w-28" />
+                <Label htmlFor={`${kind}-top`}>Top margin (mm)</Label>
+                <Input id={`${kind}-top`} type="number" inputMode="numeric" min={0} max={LETTERHEAD_MARGIN_MAX_MM} step={1} value={top} onChange={(e) => setTop(e.target.value)} className="w-28" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="letterhead-bottom">Bottom margin (mm)</Label>
-                <Input id="letterhead-bottom" type="number" inputMode="numeric" min={0} max={LETTERHEAD_MARGIN_MAX_MM} step={1} value={bottom} onChange={(e) => setBottom(e.target.value)} className="w-28" />
+                <Label htmlFor={`${kind}-bottom`}>Bottom margin (mm)</Label>
+                <Input id={`${kind}-bottom`} type="number" inputMode="numeric" min={0} max={LETTERHEAD_MARGIN_MAX_MM} step={1} value={bottom} onChange={(e) => setBottom(e.target.value)} className="w-28" />
               </div>
               <Button type="button" size="sm" disabled={pending || !changed} onClick={saveMargins}>
                 Save margins

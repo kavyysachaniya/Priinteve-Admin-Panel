@@ -70,11 +70,13 @@ async function run() {
     assert.strictEqual((await signedOut("/api/branding/signature")).status, 401, "signature needs a session");
     assert.strictEqual((await signedOut("/api/branding/stamp")).status, 401, "stamp needs a session");
     assert.strictEqual((await signedOut("/api/branding/letterhead")).status, 401, "letterhead needs a session");
+    assert.strictEqual((await signedOut("/api/branding/invoiceLetterhead")).status, 401, "invoice letterhead needs a session");
     assert.strictEqual((await signedOut("/api/branding/nonsense")).status, 404);
 
     const asClient = await login(client.email);
     assert.strictEqual((await asClient("/api/branding/signature")).status, 403, "clients can't fetch the signature");
     assert.strictEqual((await asClient("/api/branding/letterhead")).status, 403, "clients can't fetch the letterhead");
+    assert.strictEqual((await asClient("/api/branding/invoiceLetterhead")).status, 403, "clients can't fetch the invoice letterhead");
     assert.strictEqual((await asClient("/api/branding/logo")).status, 200, "clients see the logo");
     const asStaff = await login(staff.email);
     assert.strictEqual((await asStaff("/api/branding/signature")).status, 200, "staff can fetch the signature");

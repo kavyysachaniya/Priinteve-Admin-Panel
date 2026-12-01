@@ -1,7 +1,9 @@
 import { z } from "zod";
 import type { CompanySettings } from "@prisma/client";
+import { LETTERHEAD_KINDS } from "@/lib/branding";
 
 export const letterheadMarginsSchema = z.object({
+  kind: z.enum(LETTERHEAD_KINDS).default("letterhead"),
   topMm: z.number().int(),
   bottomMm: z.number().int(),
 });

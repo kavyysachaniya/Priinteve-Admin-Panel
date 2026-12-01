@@ -291,12 +291,13 @@ Services live in `lib/services/`, actions in `lib/actions/`, and module componen
 
 - **Purpose:** business spending.
 - **Routes:** `/expenses`, `/expenses/new`, `/expenses/[id]`, `/expenses/[id]/edit`.
-- **Components:** `components/expenses/expense-list.tsx`, `expense-form.tsx`, `expense-detail.tsx`, `delete-expense-item.tsx`.
+- **Components:** `components/expenses/expense-list.tsx`, `expense-form.tsx`, `expense-detail.tsx`, `expense-bills.tsx`, `delete-expense-item.tsx`.
 - **Models:** `Expense`, `ExpenseCategory` (seeded), optional `Vendor`.
 - **Rules:**
   - Only `RECORDED` expenses count toward totals.
   - A journal entry is posted on create and reversed on delete, but not adjusted on edit.
   - Amounts come from the form. See [BUSINESS-LOGIC.md](./BUSINESS-LOGIC.md#expenses).
+  - **Bills & receipts:** vendor bills (images, PDF, DOC/DOCX, XML, up to 25 MB) attached to an expense are stored in S3 and deleted with it. See [STORAGE.md](./STORAGE.md#expense-bills).
 
 ## Vendors
 

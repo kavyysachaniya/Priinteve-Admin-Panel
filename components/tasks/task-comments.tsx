@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { addTaskCommentAction, deleteTaskCommentAction, setTaskCommentInternalAction, updateTaskCommentAction } from "@/lib/actions/task-comments";
 import { TASK_COMMENT_MAX } from "@/lib/validations/task-comments";
 import { relativeTime } from "@/lib/format";
+import type { UserRole } from "@prisma/client";
 
 export interface CommentView {
   id: string;
@@ -20,7 +21,7 @@ export interface CommentView {
   internal: boolean;
   authorId: string;
   authorName: string;
-  authorRole: "ADMIN" | "EMPLOYEE" | "CLIENT";
+  authorRole: UserRole;
   createdAt: string;
   editedAt: string | null;
 }

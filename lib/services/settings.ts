@@ -35,6 +35,8 @@ const DEFAULT_SETTINGS: CompanySettings = {
   setupCompletedAt: null,
   letterheadTopMm: 45,
   letterheadBottomMm: 25,
+  invoiceLetterheadTopMm: 45,
+  invoiceLetterheadBottomMm: 25,
   updatedAt: new Date(),
 };
 

@@ -6,7 +6,7 @@ How a company sets up its details and letterhead, how sharing with clients works
 
 1. Sign in as an admin. Until setup is finished, the dashboard sends admins to `/setup`.
 2. **Company, tax and bank:** fill in the details and select **Save and continue**.
-3. **Branding and letterhead:** upload a logo, browser tab icon, signature, stamp and optional full-page letterhead, and pick a main colour. The letterhead preview updates after each change.
+3. **Branding and letterhead:** upload a logo, browser tab icon, signature, stamp, an optional full-page letterhead and an optional separate invoice letterhead, and pick a main colour. The letterhead preview updates after each change.
 4. Select **Finish setup**.
 
 Everything can be changed later in **Settings**.
@@ -18,7 +18,8 @@ Everything can be changed later in **Settings**.
 | Logo | App, login page, documents | Anyone |
 | Browser tab icon | Browser tab | Anyone |
 | Signature | Quotations, invoices, orders | Admins and employees |
-| Letterhead | Behind every page of quotations, invoices and orders | Admins and employees |
+| Letterhead | Behind every page of quotations, invoices and orders | Staff (not clients) |
+| Invoice letterhead (optional) | Behind every page of invoices, instead of the letterhead | Staff (not clients) |
 | Stamp | Quotations, invoices, orders | Admins and employees |
 
 PNG or JPG, up to 2 MB. The file's contents are checked, so a renamed file is refused, and SVG is never accepted. Images are stored in the database (`CompanyAsset`), so branding needs no file storage.

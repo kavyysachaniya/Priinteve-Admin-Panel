@@ -61,3 +61,13 @@ export const attachmentConfirmSchema = z.object({
   /** Staff choice; clients' files are always shared. */
   internal: z.boolean().optional(),
 });
+
+export const expenseAttachmentUploadRequestSchema = attachmentUploadRequestSchema.omit({ taskId: true }).extend({
+  expenseId: z.string().trim().min(1).max(40),
+});
+
+export const expenseAttachmentConfirmSchema = z.object({
+  expenseId: z.string().trim().min(1).max(40),
+  key: z.string().trim().min(1).max(400),
+  fileName: z.string().trim().min(1).max(200),
+});

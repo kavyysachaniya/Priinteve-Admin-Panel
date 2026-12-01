@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { generateExpenseNumber } from "@/lib/services/numbering";
 import { logActivity } from "@/lib/services/activity";
+import { deleteObjectQuietly } from "@/lib/services/storage";
 import { postExpenseJournal, reverseExpenseJournal } from "@/lib/services/accounting/auto-accounting";
 import { applyPercent, formatCurrency } from "@/lib/money";
 import type { ExpenseFormValues } from "@/lib/validations/expense";
@@ -195,6 +196,13 @@ export async function deleteExpense(id: string, userId?: string) {
     await reverseExpenseJournal(id, `Expense deleted`, userId, tx);
   }).catch((err) => console.warn("Expense journal reversal failed (non-fatal):", err));
 
-  return prisma.expense.delete({ where: { id } });
+  const bills = await prisma.attachment.findMany({ where: { entityType: "expense", entityId: id }, select: { storageKey: true } });
+  const deleted = await prisma.$transaction(async (tx) => {
+    await tx.attachment.deleteMany({ where: { entityType: "expense", entityId: id } });
+    return tx.expense.delete({ where: { id } });
+  });
+  // Uploaded bills go with the expense.
+  await Promise.all(bills.map((b) => (b.storageKey ? deleteObjectQuietly(b.storageKey) : null)));
+  return deleted;
 }
 

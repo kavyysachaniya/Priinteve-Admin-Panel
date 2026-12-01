@@ -13,7 +13,7 @@ Related: [ARCHITECTURE.md](./ARCHITECTURE.md) · [PROJECTS.md](./PROJECTS.md) ·
 | Provider | Auth.js v5 (`next-auth` `5.0.0-beta.32`), **Credentials** provider only (email + password) — `auth.ts` |
 | Password storage | bcrypt, 12 salt rounds — `lib/auth/password.ts` |
 | Session strategy | JWT in an encrypted cookie; no session table. Auth.js default lifetime: expires after 30 days idle, refreshed every 24 hours. |
-| Roles | `ADMIN`, `EMPLOYEE`, `CLIENT` (`UserRole` enum) |
+| Roles | `ADMIN`, `EMPLOYEE`, `ACCOUNTANT`, `CLIENT` (`UserRole` enum) |
 | Permissions | Static role → permission map in `lib/auth/permissions.ts` |
 | Server helpers | `requireAuth`, `requireRole`, `requirePermission`, `checkPermission`, `getSession` — `lib/auth/session.ts` |
 | Error types | `AuthenticationError` (401), `AuthorizationError` (403) — `lib/auth/session.ts` |
@@ -85,42 +85,42 @@ Calls `requireAuth()` and redirects to `/login` if there is no live session. Thi
 
 ## Roles and permissions
 
-`ADMIN` has every permission. `EMPLOYEE` has the staff operational subset below. `CLIENT` has only `projects:view` and `tasks:view`: their own customer's projects, the tasks staff share with them (read, comment and add files), and approved time.
+`ADMIN` has every permission. `EMPLOYEE` has the staff operational subset below. `ACCOUNTANT` has accounts, billing and sales: customers, products, quotations, orders, invoices, payments, expenses, vendors, finance and accounting, and Settings (including both letterheads); no projects, tasks, production, deliveries, notes, calendar, timesheet, companion or users. Rules that name the Admin role (for example changing a customer's status) still need an Admin. `CLIENT` has only `projects:view` and `tasks:view`: their own customer's projects, the tasks staff share with them (read, comment and add files), and approved time.
 
-| Area | Permission | Admin | Employee | Client |
-|---|---|:-:|:-:|:-:|
-| Customers | `customers:view`, `customers:create`, `customers:edit` | ✓ | ✓ | — |
-| | `customers:delete` | ✓ | — | — |
-| Products | `products:view` | ✓ | ✓ | — |
-| | `products:create`, `products:edit`, `products:delete` | ✓ | — | — |
-| Quotations | `quotations:view`, `quotations:create`, `quotations:edit`, `quotations:convert` | ✓ | ✓ | — |
-| | `quotations:delete` | ✓ | — | — |
-| Orders | `orders:view`, `orders:create`, `orders:edit`, `orders:update_status` | ✓ | ✓ | — |
-| | `orders:delete` | ✓ | — | — |
-| Invoices | `invoices:view` | ✓ | ✓ | — |
-| | `invoices:create`, `invoices:edit`, `invoices:delete` | ✓ | — | — |
-| Payments | `payments:view` | ✓ | ✓ | — |
-| | `payments:record`, `payments:delete` | ✓ | — | — |
-| Production | `production:view`, `production:update_assigned` | ✓ | ✓ | — |
-| | `production:create`, `production:update_any` | ✓ | — | — |
-| Deliveries | `deliveries:view`, `deliveries:create`, `deliveries:update_status` | ✓ | ✓ | — |
-| Expenses | `expenses:view`, `expenses:create`, `expenses:edit`, `expenses:delete` | ✓ | — | — |
-| Vendors | `vendors:view`, `vendors:create`, `vendors:edit` | ✓ | — | — |
-| Finance & accounting | `finance:view`, `accounting:view`, `accounting:manage`, `journal:view`, `journal:create`, `tax:view`, `reports:view`, `statements:view` | ✓ | — | — |
-| Tasks | `tasks:view`, `tasks:create` | ✓ | ✓ | ✓ (own projects) |
-| | `tasks:edit`, `tasks:delete` | ✓ | ✓ | ✓ (own created tasks only) |
-| Notes | `notes:view`, `notes:create`, `notes:edit`, `notes:delete` | ✓ | ✓ | — |
-| Calendar | `calendar:view`, `calendar:create` | ✓ | ✓ | — |
-| Projects | `projects:view` | ✓ | ✓ (assigned) | ✓ (own customer, read-only) |
-| | `projects:create`, `projects:edit` | ✓ | ✓ | — |
-| | `projects:timer` | ✓ | ✓ (assigned) | — |
-| | `projects:approve_time` | ✓ | — | — |
-| | `projects:delete` | ✓ | — | — |
-| Timesheet | `timesheet:view` (employees: own time only; admins: everyone) | ✓ | ✓ | — |
-| Companion | `companion:use` (own settings, accounts, devices; sections limited by the team policy) | ✓ | ✓ | — |
-| | `companion:manage` (team policy) | ✓ | — | — |
-| Settings | `settings:view`, `settings:edit` | ✓ | — | — |
-| Users | `users:manage` | ✓ | — | — |
+| Area | Permission | Admin | Employee | Accountant | Client |
+|---|---|:-:|:-:|:-:|:-:|
+| Customers | `customers:view`, `customers:create`, `customers:edit` | ✓ | ✓ | ✓ | — |
+| | `customers:delete` | ✓ | — | ✓ | — |
+| Products | `products:view` | ✓ | ✓ | ✓ | — |
+| | `products:create`, `products:edit`, `products:delete` | ✓ | — | ✓ | — |
+| Quotations | `quotations:view`, `quotations:create`, `quotations:edit`, `quotations:convert` | ✓ | ✓ | ✓ | — |
+| | `quotations:delete` | ✓ | — | ✓ | — |
+| Orders | `orders:view`, `orders:create`, `orders:edit`, `orders:update_status` | ✓ | ✓ | ✓ | — |
+| | `orders:delete` | ✓ | — | ✓ | — |
+| Invoices | `invoices:view` | ✓ | ✓ | ✓ | — |
+| | `invoices:create`, `invoices:edit`, `invoices:delete` | ✓ | — | ✓ | — |
+| Payments | `payments:view` | ✓ | ✓ | ✓ | — |
+| | `payments:record`, `payments:delete` | ✓ | — | ✓ | — |
+| Production | `production:view`, `production:update_assigned` | ✓ | ✓ | — | — |
+| | `production:create`, `production:update_any` | ✓ | — | — | — |
+| Deliveries | `deliveries:view`, `deliveries:create`, `deliveries:update_status` | ✓ | ✓ | — | — |
+| Expenses | `expenses:view`, `expenses:create`, `expenses:edit`, `expenses:delete` | ✓ | — | ✓ | — |
+| Vendors | `vendors:view`, `vendors:create`, `vendors:edit` | ✓ | — | ✓ | — |
+| Finance & accounting | `finance:view`, `accounting:view`, `accounting:manage`, `journal:view`, `journal:create`, `tax:view`, `reports:view`, `statements:view` | ✓ | — | ✓ | — |
+| Tasks | `tasks:view`, `tasks:create` | ✓ | ✓ | — | ✓ (own projects) |
+| | `tasks:edit`, `tasks:delete` | ✓ | ✓ | — | ✓ (own created tasks only) |
+| Notes | `notes:view`, `notes:create`, `notes:edit`, `notes:delete` | ✓ | ✓ | — | — |
+| Calendar | `calendar:view`, `calendar:create` | ✓ | ✓ | — | — |
+| Projects | `projects:view` | ✓ | ✓ (assigned) | — | ✓ (own customer, read-only) |
+| | `projects:create`, `projects:edit` | ✓ | ✓ | — | — |
+| | `projects:timer` | ✓ | ✓ (assigned) | — | — |
+| | `projects:approve_time` | ✓ | — | — | — |
+| | `projects:delete` | ✓ | — | — | — |
+| Timesheet | `timesheet:view` (employees: own time only; admins: everyone) | ✓ | ✓ | — | — |
+| Companion | `companion:use` (own settings, accounts, devices; sections limited by the team policy) | ✓ | ✓ | — | — |
+| | `companion:manage` (team policy) | ✓ | — | — | — |
+| Settings | `settings:view`, `settings:edit` | ✓ | — | ✓ | — |
+| Users | `users:manage` | ✓ | — | — | — |
 
 > [!NOTE]
 > `production:update_assigned` does **not** restrict updates to jobs assigned to the user. `updateProductionJobStatusAction` checks only the permission, and the service does not compare `assignedToId`. Any Employee can change the stage of any production job.

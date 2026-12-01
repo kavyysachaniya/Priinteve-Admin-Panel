@@ -141,6 +141,52 @@ const EMPLOYEE_PERMISSIONS: Permission[] = [
   "companion:use",
 ];
 
+// Accounts, billing and sales. No project, task, production or user management.
+const ACCOUNTANT_PERMISSIONS: Permission[] = [
+  "customers:view",
+  "customers:create",
+  "customers:edit",
+  "customers:delete",
+  "products:view",
+  "products:create",
+  "products:edit",
+  "products:delete",
+  "quotations:view",
+  "quotations:create",
+  "quotations:edit",
+  "quotations:convert",
+  "quotations:delete",
+  "orders:view",
+  "orders:create",
+  "orders:edit",
+  "orders:update_status",
+  "orders:delete",
+  "invoices:view",
+  "invoices:create",
+  "invoices:edit",
+  "invoices:delete",
+  "payments:view",
+  "payments:record",
+  "payments:delete",
+  "expenses:view",
+  "expenses:create",
+  "expenses:edit",
+  "expenses:delete",
+  "vendors:view",
+  "vendors:create",
+  "vendors:edit",
+  "finance:view",
+  "accounting:view",
+  "accounting:manage",
+  "journal:view",
+  "journal:create",
+  "tax:view",
+  "reports:view",
+  "statements:view",
+  "settings:view",
+  "settings:edit",
+];
+
 const CLIENT_PERMISSIONS: Permission[] = [
   "projects:view",
   "tasks:view",
@@ -150,6 +196,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   ADMIN: ADMIN_PERMISSIONS,
   EMPLOYEE: EMPLOYEE_PERMISSIONS,
   CLIENT: CLIENT_PERMISSIONS,
+  ACCOUNTANT: ACCOUNTANT_PERMISSIONS,
 };
 
 /**

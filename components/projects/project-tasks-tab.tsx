@@ -2,6 +2,7 @@
 
 import { TaskBoard } from "@/components/tasks/task-board";
 import { TaskCreateDialog } from "@/components/tasks/task-create-dialog";
+import type { UserRole } from "@prisma/client";
 import type { BoardTask } from "@/lib/services/tasks";
 
 export function ProjectTasksTab({
@@ -15,7 +16,7 @@ export function ProjectTasksTab({
   projectName: string;
   tasks: BoardTask[];
   currentUserId: string;
-  currentUserRole: "ADMIN" | "EMPLOYEE" | "CLIENT";
+  currentUserRole: UserRole;
 }) {
   return (
     <div className="space-y-4">

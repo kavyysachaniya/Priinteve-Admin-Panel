@@ -8,7 +8,7 @@ import { getOwnAccount } from "@/lib/services/account";
 export const metadata = { title: "My account" };
 export const dynamic = "force-dynamic";
 
-const ROLE_LABEL = { ADMIN: "Admin", EMPLOYEE: "Employee", CLIENT: "Client" } as const;
+const ROLE_LABEL = { ADMIN: "Admin", EMPLOYEE: "Employee", CLIENT: "Client", ACCOUNTANT: "Accountant" } as const;
 
 export default async function AccountPage() {
   let session;

@@ -2,7 +2,7 @@ import { currentCompany } from "@/lib/company-context";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { DEFAULT_COMPANY_NAME, getCompanySettings, getCompanySettingsForEditing, updateCompanySettings } from "@/lib/services/settings";
-import { sniffImageType, validateBrandAsset, validateLetterheadMargins, type BrandAssetKind } from "@/lib/branding";
+import { sniffImageType, validateBrandAsset, validateLetterheadMargins, type BrandAssetKind, type LetterheadKind } from "@/lib/branding";
 
 // Company branding: name, colour and images. Images are small (2 MB at most) and live in the
 // database, so a company needs no file storage set up, and they're served from this site so PDF
@@ -22,7 +22,7 @@ export interface Branding {
 
 export async function getBrandAssetUrls(): Promise<BrandAssetUrls> {
   const rows = await prisma.companyAsset.findMany({ select: { kind: true, updatedAt: true } });
-  const urls: BrandAssetUrls = { logo: null, favicon: null, signature: null, stamp: null, letterhead: null };
+  const urls: BrandAssetUrls = { logo: null, favicon: null, signature: null, stamp: null, letterhead: null, invoiceLetterhead: null };
   for (const row of rows) {
     if (row.kind in urls) urls[row.kind as BrandAssetKind] = `/api/branding/${row.kind}?v=${row.updatedAt.getTime()}`;
   }
@@ -68,10 +68,14 @@ export async function setBrandColor(brandColor: string | null) {
   await updateCompanySettings({ brandColor });
 }
 
-export async function setLetterheadMargins(topMm: number, bottomMm: number) {
+export async function setLetterheadMargins(kind: LetterheadKind, topMm: number, bottomMm: number) {
   const problem = validateLetterheadMargins(topMm, bottomMm);
   if (problem) throw new Error(problem);
-  await updateCompanySettings({ letterheadTopMm: topMm, letterheadBottomMm: bottomMm });
+  await updateCompanySettings(
+    kind === "invoiceLetterhead"
+      ? { invoiceLetterheadTopMm: topMm, invoiceLetterheadBottomMm: bottomMm }
+      : { letterheadTopMm: topMm, letterheadBottomMm: bottomMm },
+  );
 }
 
 export async function completeCompanySetup() {

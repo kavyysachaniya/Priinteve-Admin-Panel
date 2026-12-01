@@ -22,6 +22,15 @@ export default async function InvoiceDetailPage({ params }: PageProps<"/invoices
   const [invoice, company] = await Promise.all([getInvoiceDetail(id), getCompanySettings()]);
   if (!invoice) notFound();
 
+  // An invoice-only letterhead, if uploaded, replaces the main one on invoices.
+  const assets = await getBrandAssetUrls();
+  const branding = assets.invoiceLetterhead
+    ? {
+        assets: { ...assets, letterhead: assets.invoiceLetterhead },
+        company: { ...company, letterheadTopMm: company.invoiceLetterheadTopMm, letterheadBottomMm: company.invoiceLetterheadBottomMm },
+      }
+    : { assets, company };
+
   const outstandingPaise = invoice.totalPaise - invoice.amountPaidPaise;
   const isEditable = !invoice.sourceQuotationId && invoice.amountPaidPaise === 0 && invoice.status !== "CANCELLED";
 
@@ -41,8 +50,8 @@ export default async function InvoiceDetailPage({ params }: PageProps<"/invoices
     totalPaise: invoice.totalPaise,
     notes: invoice.notes,
     terms: invoice.terms,
-    company,
-    assets: await getBrandAssetUrls(),
+    company: branding.company,
+    assets: branding.assets,
     amountPaidPaise: invoice.amountPaidPaise,
   };
 

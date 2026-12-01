@@ -76,13 +76,14 @@ export function UserForm({ defaultValues, customers, onSubmit, submitLabel = "Cr
         {/* Role */}
         <div className="space-y-2">
           <Label>Role *</Label>
-          <Select value={selectedRole} onValueChange={(v) => form.setValue("role", v as "ADMIN" | "EMPLOYEE" | "CLIENT")}>
+          <Select value={selectedRole} onValueChange={(v) => form.setValue("role", v as UserFormValues["role"])}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ADMIN">Admin — Full access</SelectItem>
               <SelectItem value="EMPLOYEE">Employee — Permission-based</SelectItem>
+              <SelectItem value="ACCOUNTANT">Accountant — Accounts, billing and sales</SelectItem>
               <SelectItem value="CLIENT">Client — External customer portal</SelectItem>
             </SelectContent>
           </Select>

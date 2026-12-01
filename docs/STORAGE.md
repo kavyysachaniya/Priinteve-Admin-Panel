@@ -2,6 +2,7 @@
 
 The panel stores files in one AWS S3 bucket:
 - **task attachments** (images, PDF, DOC/DOCX and XML on the task page);
+- **expense bills** (vendor bills and receipts on the expense page);
 - **the Windows installer** for the desktop companion ([COMPANION.md](./COMPANION.md)).
 
 Files never pass through the Next.js server. The browser uploads straight to S3 with a short-lived **presigned PUT** URL, and downloads go through a permission-checked route that redirects to a 5-minute **presigned GET** URL. The bucket stays private.
@@ -9,8 +10,8 @@ Files never pass through the Next.js server. The browser uploads straight to S3 
 **Code:**
 - `lib/services/storage.ts`: client, presigned URLs, HEAD and delete, key prefix.
 - `lib/services/attachments.ts`, `lib/actions/attachments.ts`, `lib/validations/attachments.ts`.
-- `components/tasks/task-attachments.tsx`.
-- `app/api/attachments/[id]/route.ts`.
+- `components/tasks/task-attachments.tsx`, `components/expenses/expense-bills.tsx`.
+- `app/api/attachments/[id]/route.ts`, `app/api/expenses/attachments/[id]/route.ts`.
 - `lib/services/companion/installer.ts`, `app/api/companion/installer/route.ts`.
 
 ## Environment variables
@@ -22,7 +23,7 @@ Files never pass through the Next.js server. The browser uploads straight to S3 
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | An IAM user's access key |
 | `AWS_S3_KEY_PREFIX` | Optional; default `admin-panel`. Every object this panel writes is under `<prefix>/`, so the bucket can be shared with other apps. |
 
-Storage features switch on only when the bucket, region and both keys are set. Otherwise the task page and Companion page say "File storage isn't configured".
+Storage features switch on only when the bucket, region and both keys are set. Otherwise the task, expense and Companion pages say "File storage isn't configured".
 
 ## Bucket setup
 
@@ -73,6 +74,19 @@ Storage features switch on only when the bucket, region and both keys are set. O
 1. `requestTaskAttachmentUploadAction` checks the permission, the task access and the type and size, then returns a presigned PUT signed for that exact `Content-Type`.
 2. The browser PUTs the file to S3.
 3. `confirmTaskAttachmentAction` checks the key belongs to that task, HEADs the object to verify its real size and type, and creates the `Attachment` row. An object that fails the checks is deleted.
+
+## Expense bills
+
+Vendor bills and receipts kept with an expense, under **Bills & receipts** on `/expenses/[id]`. Same types, size limit, upload flow and checks as task attachments, with `Attachment.entityType = "expense"`.
+
+| Rule | Detail |
+|---|---|
+| Who can see and download | `expenses:view`, checked in `/api/expenses/attachments/[id]` on every download |
+| Who can add and remove | `expenses:edit` (Admin, Accountant) |
+| Deleting an expense | `deleteExpense()` removes the expense's bill records with the expense, then deletes the objects (best effort) |
+| Keys | `admin-panel/expenses/<expenseId>/<userId>/<uuid>/<sanitised file name>` |
+
+Activity: `expense.bill_added`, `expense.bill_removed`.
 
 ## Companion installer
 
