@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -64,6 +65,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </TooltipProvider>
           </SessionProvider>
         </ThemeProvider>
+        <Script id="google-analytics-init" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){window.dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-XS3BS401HZ');
+          `}
+        </Script>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-XS3BS401HZ"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
